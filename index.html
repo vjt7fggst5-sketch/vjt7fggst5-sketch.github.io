@@ -236,6 +236,13 @@ body.shake .app{animation:quake .35s}
 /* toasts */
 .toast.bump{animation:tbump .25s}@keyframes tbump{50%{transform:scale(1.06)}}
 .toast.stop{background:#2a0503;border:3px solid var(--red2);color:#fff;font:700 26px var(--hf);letter-spacing:.06em;padding:14px 22px}
+.nick{display:inline-flex;align-items:center;gap:12px;margin-top:16px;background:#000;border:3px solid #fff;padding:8px 14px}
+.nick span{font:600 12px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.nick input{background:none;border:0;outline:0;color:#ffd27a;font:700 26px var(--hf);width:240px}
+.nick i{font:500 11px var(--hf);color:#5d594c;font-style:normal}
+.art-rr,.art-mp{position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 20%,rgba(255,190,110,.18),transparent 70%),#0b0806}
+.art-rr{background:radial-gradient(60% 70% at 50% 20%,rgba(255,190,110,.18),transparent 70%),linear-gradient(transparent 40%,#21160d 40%),#0b0806}
+canvas.pix,img.pix{image-rendering:pixelated}
 
 </style>
 <style>
@@ -487,6 +494,115 @@ canvas.pix,img.pix{image-rendering:pixelated}
 .pc-note input{width:90px;background:rgba(0,0,0,.12);border:0;border-bottom:2px solid #2a2216;font:700 16px "Special Elite",monospace;color:#2a2216;padding:2px 4px}
 .pc-note input:focus{outline:0;background:rgba(255,255,255,.3)}
 .cs-int{font:500 14px var(--hf)!important;color:#c98a7a!important;margin:0}
+/* ---------- russian roulette ---------- */
+.booths.two{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center}
+.rr-stake{display:flex;justify-content:center;margin-top:16px}.rr-stake .bp{background:none}
+.rr-room{height:740px;cursor:default}
+.rr-table{position:absolute;left:3%;right:3%;top:292px;bottom:-30px;border-radius:30px 30px 0 0;z-index:2;
+  background:radial-gradient(60% 55% at 50% 30%,rgba(255,196,120,.16),transparent 70%),var(--dirt),linear-gradient(180deg,#2a1d12,#1a110a 60%,#0d0805);
+  box-shadow:inset 0 3px 0 #4a3420,inset 0 -40px 80px rgba(0,0,0,.8),0 -10px 30px rgba(0,0,0,.6)}
+.rr-table::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--noise);opacity:.16;mix-blend-mode:overlay}
+.rr-room canvas.bust{z-index:1}
+.rr-gun{position:absolute;left:0;top:0;z-index:35;pointer-events:none;filter:drop-shadow(0 14px 8px rgba(0,0,0,.75))}
+.rr-gun img{display:block;image-rendering:pixelated}
+.rr-gun.slugged img{filter:drop-shadow(0 0 6px rgba(255,80,40,.9)) drop-shadow(0 0 2px #ff6a3a)}
+.rr-room.myturn .rr-gun{filter:drop-shadow(0 14px 8px rgba(0,0,0,.75)) drop-shadow(0 0 10px rgba(255,214,140,.5))}
+img.jit{animation:jit .09s steps(2) infinite}
+@keyframes jit{0%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}100%{transform:translate(1px,1px)}}
+img.rattle{animation:rattle .11s steps(2) infinite}
+@keyframes rattle{0%{transform:translate(-6px,0) rotate(-3deg)}100%{transform:translate(6px,0) rotate(3deg)}}
+.rr-shell{position:absolute;left:0;top:0;width:30px;height:60px;image-rendering:pixelated;z-index:30;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.7))}
+.rr-shell.up{z-index:44}
+.rr-item{position:absolute;left:0;top:0;z-index:28;padding:0;border:0;background:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.75))}
+.rr-item img{width:100%;height:100%;image-rendering:pixelated;display:block}
+.rr-item.mine{cursor:pointer;z-index:50}
+.rr-item.mine::before{content:"";position:absolute;inset:-8px;border:2px dashed rgba(224,162,74,0);border-radius:6px}
+.myturn .rr-item.mine:hover::before{border-color:rgba(224,162,74,.8)}
+.rr-item.mine:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);width:240px;background:#000;border:3px solid #fff;color:#fff;font:500 14px/1.3 var(--hf);padding:8px 10px;z-index:80;pointer-events:none}
+.rr-item.gone{opacity:.25;filter:grayscale(1)}
+.rr-bottle{position:absolute;left:0;top:0;width:72px;height:156px;image-rendering:pixelated;z-index:26;transform-origin:50% 30%;filter:drop-shadow(0 8px 6px rgba(0,0,0,.7)) brightness(.9)}
+.rr-glass{position:absolute;left:0;top:0;width:40px;height:40px;image-rendering:pixelated;z-index:27;filter:drop-shadow(0 6px 4px rgba(0,0,0,.7))}
+.rr-flash{position:absolute;inset:0;background:#fff8e8;opacity:0;z-index:90;pointer-events:none;mix-blend-mode:screen}
+.rr-hurt{position:absolute;inset:0;opacity:0;z-index:89;pointer-events:none;background:radial-gradient(70% 70% at 50% 50%,transparent 30%,rgba(150,0,0,.55) 75%,rgba(60,0,0,.95))}
+.rr-black{position:absolute;inset:0;background:#000;opacity:0;z-index:88;pointer-events:none}
+.rr-room.quake{animation:quake2 .45s}
+@keyframes quake2{0%{transform:translate(0,0)}15%{transform:translate(-14px,8px)}30%{transform:translate(12px,-10px)}45%{transform:translate(-8px,6px)}60%{transform:translate(6px,-4px)}80%{transform:translate(-2px,2px)}100%{transform:none}}
+.rr-hud{position:absolute;left:20px;top:16px;z-index:5;display:flex;flex-direction:column;gap:8px;font:600 18px var(--hf);color:var(--bone)}
+.rr-left{display:flex;gap:5px}.rr-left i{width:14px;height:30px;background:#3b3a36;border:2px solid #000;border-radius:2px 2px 0 0;box-shadow:inset 0 -6px 0 #8a6a2a}
+.rr-me{position:absolute;left:22px;bottom:22px;z-index:60;display:flex;flex-direction:column;gap:6px;font:700 20px var(--hf);color:var(--bone);text-shadow:0 2px 0 #000}
+.pips{display:flex;gap:5px}
+.pip{width:16px;height:20px;background:linear-gradient(#ff6a50,#c8261c 60%,#7a120c);border:2px solid #000;box-shadow:0 0 8px rgba(255,60,40,.6),inset 2px 2px 0 rgba(255,220,200,.6)}
+.pip.off{background:#1a1412;box-shadow:inset 0 0 0 2px #2a1e1a}
+.rr-turnme{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:60;font:700 18px var(--hf);color:#ffd27a;letter-spacing:.2em;text-transform:uppercase;animation:pulse 1.2s ease-in-out infinite;pointer-events:none}
+.rr-turnme[hidden]{display:none}
+@keyframes pulse{50%{opacity:.35}}
+.rr-info{position:absolute;left:50%;top:300px;transform:translateX(-50%);z-index:85;background:#000;border:4px solid #fff;padding:14px 26px;display:flex;align-items:center;gap:16px;font:700 30px var(--hf);color:#cfd6da}
+.rr-info img{width:36px;height:72px;image-rendering:pixelated}.rr-info b.live{color:#ff6a50}.rr-info span{font-size:16px;color:var(--mute);font-weight:500}
+.rr-info[hidden]{display:none}.rr-info.on{animation:pop .25s steps(3)}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
+.mg-tag{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;z-index:6;pointer-events:none}
+.mg-tag b{font:700 16px var(--hf);color:var(--bone);background:rgba(0,0,0,.7);padding:2px 8px;border:2px solid #000}
+.mg-tag .pip{width:12px;height:15px}
+.mg-tag.turn b,.mguy.turn .mg-tag b{color:#000;background:#ffd27a}
+.dl-tag{top:16px;left:calc(50% + 190px);transform:none;align-items:flex-start}
+.mguy{position:absolute;z-index:1}.mguy .mg-bust{display:block;image-rendering:pixelated}
+.mguy .mg-tag{top:6px}
+.mguy.dead{filter:grayscale(1) brightness(.45)}.mguy.dead .mg-tag b{text-decoration:line-through}
+.rr-rail .rr-pot{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:baseline;font:500 14px var(--hf);color:var(--mute)}
+.rr-rail .rr-pot b{font:400 30px/1 var(--led);color:#ffd27a}
+.big-res{font:400 64px/1 var(--led);text-align:center;margin:10px 0}.big-res.up{color:#ffd27a}.big-res.down{color:#ff8a7a}
+
+.rr-room canvas.hand2{z-index:40!important}
+/* ---------- multiplayer ---------- */
+.mp-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mp-card{background:var(--dirt),linear-gradient(180deg,#15130f,#0b0a08);border:1px solid #000;border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 1px 0 rgba(217,210,189,.07),0 20px 40px rgba(0,0,0,.5)}
+.mp-card h2{font-size:28px;color:var(--bone);display:flex;align-items:center;gap:10px}
+.mp-field{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mp-field>span:first-child{width:120px;font:600 12px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.mp-field input{flex:1;min-width:140px;background:#000;border:3px solid #fff;color:#ffd27a;font:700 20px var(--hf);padding:6px 10px;outline:0}
+.mp-field .bp-field input{border:0;width:140px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:#1a1712;border:2px solid #2e2920;color:#a9a390;font:600 15px var(--hf);padding:8px 14px;cursor:pointer;border-radius:4px}
+.seg button.on{background:#e0a24a;border-color:#000;color:#1a0f00;box-shadow:inset 0 2px 0 #ffd68f}
+.mp-card .btn.big{align-self:flex-start;margin-top:6px}
+.mp-dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block}.mp-dot.on{background:#6dff9a;box-shadow:0 0 8px #6dff9a}.mp-dot.bad{background:#e0473c}
+.mp-rooms{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:300px;overflow:auto}
+.mp-room{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;align-items:center;gap:10px;text-align:left;background:#000;border:3px solid #fff;color:var(--bone);padding:10px 14px;cursor:pointer;font:500 14px var(--hf)}
+.mp-room b{font:700 18px var(--hf);color:#ffd27a}.mp-room em{font:400 24px var(--led);font-style:normal;color:#fff}
+.mp-room:hover{background:#1a1408}.mp-room:disabled{opacity:.4;cursor:not-allowed}
+.mp-empty{color:var(--mute);margin:20px 0}
+.mp-you{color:var(--mute);margin-top:14px}.mp-you b{color:#ffd27a}
+.mp-wait{background:var(--dirt),linear-gradient(180deg,#15130f,#0b0a08);border-radius:8px;padding:24px;border:1px solid #000}
+.mp-wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.mp-wtop h2{font-size:40px;color:var(--bone)}.mp-wtop p{color:var(--mute);margin-top:4px}
+.mp-wbtns{display:flex;gap:10px}
+.mp-seats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.mp-seat{height:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;background:radial-gradient(60% 50% at 50% 0,rgba(255,190,110,.14),transparent 70%),#070605;border:2px solid #1c1913;border-radius:8px;padding:10px;position:relative;overflow:hidden}
+.mp-seat canvas{width:160px;height:248px;margin-bottom:-6px}
+.mp-seat b{font:700 18px var(--hf);color:var(--bone);background:#000;padding:2px 10px;border:2px solid #fff;position:absolute;top:12px}
+.mp-seat span{position:absolute;top:46px;font:500 12px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
+.mp-seat.me b{color:#000;background:#ffd27a;border-color:#000}
+.mp-seat.empty{justify-content:center;border-style:dashed}.mp-seat.empty i{color:#4a463a;font-style:normal}
+.mp-hint{color:var(--mute);margin-top:16px}
+.mp-rail{justify-content:space-between}.mp-railin{display:flex;gap:14px;align-items:center;flex-wrap:wrap;flex:1}
+/* multiplayer card tables */
+.mpc-room{height:720px}
+.mpc-room .felt{top:230px}
+.mpc-status{position:absolute;left:50%;top:418px;transform:translateX(-50%);z-index:46;background:#000;border:3px solid #fff;color:#fff;font:600 19px var(--hf);padding:6px 16px;white-space:nowrap;pointer-events:none;opacity:.92}
+.mpc-room .mpc-status{top:14px;left:18px;transform:none}
+.mpc-status.mine{border-color:var(--amber);color:#ffd27a;box-shadow:0 0 18px rgba(224,162,74,.35)}
+.mpc-trump{left:40px;top:470px}
+.mpc-deckn{position:absolute;left:84px;top:446px;z-index:30;font:400 26px var(--led);color:var(--mute)}
+.mguy.mini{z-index:3}
+.mguy.mini .mg-tag{top:4px}
+.mg-state{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);font:700 13px var(--hf);letter-spacing:.08em;color:var(--mute);white-space:nowrap;z-index:7}
+.mg-state.att{color:#ffd27a}.mg-state.def{color:#ff8a7a}
+.mpb .mpb-shoe{left:calc(50% + 330px);top:150px}
+.mpb-round{position:absolute;left:18px;top:62px;z-index:5;color:var(--bone);font:600 18px var(--hf);white-space:pre}
+.mpb-ptot.mine{border-color:var(--amber);color:#ffd27a}
+.mpb-dtot{z-index:45}
+.tot[hidden]{display:none}
+.mpb .say{display:none}
 
 </style>
 </head>
@@ -507,6 +623,8 @@ canvas.pix,img.pix{image-rendering:pixelated}
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="11" height="15" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-10 8 13)"/><rect x="10" y="4" width="11" height="15" rx="1.8" fill="currentColor" opacity=".9" transform="rotate(8 15 11)"/></symbol>
   <symbol id="i-fan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="7" height="12" rx="1.2" transform="rotate(-28 12 20)"/><rect x="9" y="3" width="7" height="12" rx="1.2" transform="rotate(-8 12 20)"/><rect x="9" y="3" width="7" height="12" rx="1.2" transform="rotate(14 12 20)"/></g><path d="M8 17h9" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M3 20c6-1 11-5 14-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 4l6-1-1 6-3 1-3-3 1-3Z" fill="currentColor"/></symbol>
+  <symbol id="i-gun" viewBox="0 0 24 24"><path d="M2 10h15l1-2h4v4h-9l-2 2H7l-1 5H3l1-5H2Z" fill="currentColor"/></symbol>
+  <symbol id="i-mp" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M13.5 14.5c.9-.6 1.9-.9 3-.9 2.2 0 4.2 1.7 4.6 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9 12 4l9 5H3Zm2 2v7m4.7-7v7m4.6-7v7M19 11v7M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5c1.4 1 1.4 6 0 7M18.6 6c3 2.6 3 9.4 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="m16.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
@@ -524,6 +642,8 @@ canvas.pix,img.pix{image-rendering:pixelated}
       <a href="#roulette" data-v="roulette"><svg><use href="#i-wheel"/></svg><span>Roulette</span></a>
       <a href="#blackjack" data-v="blackjack"><svg><use href="#i-cards"/></svg><span>Blackjack</span></a>
       <a href="#durak" data-v="durak"><svg><use href="#i-fan"/></svg><span>Durak</span></a>
+      <a href="#rr" data-v="rr"><svg><use href="#i-gun"/></svg><span>Russian Roulette</span></a>
+      <a href="#mp" data-v="mp"><svg><use href="#i-mp"/></svg><span>Multiplayer</span></a>
       <a href="#crash" data-v="crash"><svg><use href="#i-rocket"/></svg><span>Crash</span></a>
       <a href="#cashier" data-v="cashier" class="nav-cash"><svg><use href="#i-bank"/></svg><span>Cashier</span><i id="nav-debt"></i></a>
     </nav>
@@ -543,6 +663,8 @@ canvas.pix,img.pix{image-rendering:pixelated}
     <section class="view" id="v-blackjack" hidden></section>
     <section class="view" id="v-durak" hidden></section>
     <section class="view" id="v-crash" hidden></section>
+    <section class="view" id="v-rr" hidden></section>
+    <section class="view" id="v-mp" hidden></section>
     <section class="view" id="v-cashier" hidden></section>
   </main>
 </div>
@@ -564,7 +686,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const App = (() => {
   const MIN_BET = 10, MAX_LOANS = 5, KEY = 'tilt-save';
-  const fresh = () => ({ bal: 1000, best: 1000, rounds: 0, bigWin: 0, debt: 0, loans: 0, life: 0, repaid: 0, ledger: [], tick: 0, sound: false, mood: null });
+  const fresh = () => ({ bal: 1000, best: 1000, rounds: 0, bigWin: 0, debt: 0, loans: 0, life: 0, repaid: 0, ledger: [], tick: 0, sound: false, mood: null, nick: '' });
   let S = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.bal === 'number') S = Object.assign(fresh(), s); } catch (e) {}
 
@@ -667,7 +789,7 @@ const App = (() => {
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 
   /* ---------- routing ---------- */
-  const VIEWS = ['lobby', 'slots', 'roulette', 'blackjack', 'durak', 'crash', 'cashier'];
+  const VIEWS = ['lobby', 'slots', 'roulette', 'blackjack', 'durak', 'rr', 'mp', 'crash', 'cashier'];
   let cur = null;
   function route() {
     let h = location.hash.slice(1); if (!VIEWS.includes(h)) h = 'lobby';
@@ -734,7 +856,7 @@ const App = (() => {
   addEventListener('pointerdown', () => { if (autoFS) return; autoFS = true; if (!isFS() && matchMedia('(pointer:fine)').matches) enterFS(); }, { once: true });
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f' && !(e.target.closest && e.target.closest('input')) && $('#modal').hidden) { isFS() ? exitFS() : enterFS(); } });
   function start() { emit(); route(); }
-  return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, start, save, reset() { Object.assign(S, fresh(), { sound: S.sound }); emit(); } };
+  return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, start, save, reset() { Object.assign(S, fresh(), { sound: S.sound, nick: S.nick }); emit(); } };
 })();
 
 /* ---------- Sound: synthesized with WebAudio ---------- */
@@ -1161,7 +1283,8 @@ function createSpriteDealer(kind, host, o = {}) {
     hush();
   }
   function destroy() { alive = false; clearInterval(iv); cv.remove(); say.remove(); L.remove(); R.remove(); }
-  return { kind, L, R, cv, st, setRest, home, use, talk, hush, turn, mood, drink, dealerWins, dealerLoses, destroy, draw, get busy() { return busy; } };
+  function pose(f) { override = f; draw(); }
+  return { kind, L, R, cv, st, setRest, home, use, talk, hush, turn, mood, drink, dealerWins, dealerLoses, destroy, draw, pose, frames: async seq => { await frames(seq); override = null; draw(); }, get rest() { return rest; }, get busy() { return busy; }, set busy(v) { busy = v; } };
 }
 
 /* the player's own hands at the bottom of the screen, first person */
@@ -1714,6 +1837,1637 @@ const Cashier = (() => {
   SpriteKit.ready(imgs.bust).then(draw);
   return { portrait, gameOver, sceneURL, canBorrowAny, room, level, nextOwe: () => LOANS[0].owe };
 })();
+
+</script>
+<script>
+'use strict';
+const RR_ART = {"gunSide": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEIAAAAMCAYAAADWBmv0AAABfUlEQVR42mNgGGHg3pGK//eOVPxHF2ekpiWcnBz/h2LgfP/+g5GF2oaW1vaQpP7WjRsD4vmNq+cwfP/+A54QWKgdi6R67MmjB4MiVbAwMDAwSIoKMxRYCTOoyIngVXzn0Rvcee/VZwYGBgaGF0hiB/ZsRlHj4OKLoe/syT2DJyDQPQrzlJIYL1ZNsADDFjDIMayipktU7PuHpjBsXD2HYW2uFdxMFTkRvOx7rz4zzDz+nME/NAWe1Etrexi6m0vg+Z6sgIB5HlssP3rzFS4mJ8KNVS1MzZu/z0mODVgAwTyIzU3obJh9yIFLSXnDgs1DciLcKGLofGwBQAmAZQ9kD6Kbjc5+9uEHRtbauHoO2W5g5OTk+C8pKszgp8KG05PYAgKX3Mzjz0muuiipeknNAgRTBL6YRZbbfvsTnJ1uKYkiv/32J4bv338wcnJy/Ic50MbB5/+RA1vgnsXlcGp5iKIUQW4McHJy/E+3lMQaELSOQaoHBLVbkoPVo4QAAGB738brGb+FAAAAAElFTkSuQmCC", "gunFront": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAABkCAYAAAALxleYAAAFj0lEQVR42u2dvWpUQRSAZ5ZbZBtDQlywCgRMs2ChhT+1KaxS+QaClWAjVj5AwCIPkDcIFqks9AG0UFAILFEWswRDdpdsokiCTSzkhpvZ+Z9zzszsvacyIbJ3v/vtmbkzZ85ylnC023MXu++ea/+mu7bJzs7OOcskeKqgqz+roHfXNq/8nAP4ImXQvv8/ZfA8J9Cl6aLZqkgRPM/JYKiIeSN4nUCnAJ7XEXRM8LzOoGOA55SgX7x6Df4G9no9p78/GPxgnz6+jwae5wraF3Y1YoAvcgQNFXfuPtSCx5jXcwzY2KBdzZbZLQud8VDQQYG7gvYB5xs2wHXgowIXYacM2hW2DjwE9GKWQWNNd0PAcwrYMUH72m3K677Qi5iD2872FvkNWH/8xOkmLK902X5/l3Ye7mp3iqBF6C72j0eHjDE2Bd7H8qJOoENjeaV7BbxPTucUsFMF7ZJeSsvL8LUdNYebQM8vdEjAnk6G1tfnmuNBcnio3amAtgVvm+MhLC8gZyGpghZf3xY8ieG2drvAjg3a13hZegm1vKAwShXHYxrTFpc6XsbvbG9drihCRQvD7vmFjhb28XhIBtvm9UzXazNVtF2yJq1LoYSse32V8RTRwrA7Rdg210JheYs1QW94nex2tVxcLVy6fiPI8mKWc3aKOb2FZXfqsHXXiml5k8NjzVJCHuFzthvachDgTRAaXge7KS0Hn6Xcun3v8t9fP3/IAnT1mg8G/fg5HOKN5AA7mUGziUyA55BSqK+xqCNk3TVjP3U2KWWWUkoTDfAGeAPcsepV3ICNuX3FgDebxfcmbiiLO/iN4SyT5gau9dynk+GVdYfFpU52ayoUdksNN8GGrtNQPW7nsCzAfCuvxJ2JsraOGU4UiKtnECuHImiKBykou22qsAqKN5JqenEd4H3TyFRKEe+EbT23eOdVJWMub6xqNKbdqmuS2T0eHRph29YYFqxZUEK3WjpopmR5rFQiXru4Cx9qN7nhsXN6CjfdWB8uzlhUxzFk5xlTL1fWfSox7EY3vHwjKvCxjYtxEsLqjE/Vct2BI1P/kVROQphAY9lNnsNNxucCGuUksqwuzuZIncnylI4N+oKWHQW3PafJXRvQmNZSZPNWyLPqDOFksW2cTMbsdHLEQpodcJ+uPz7QUwLvA/r/J+UouLNEYdNkC6otnnhWPfUoQUO2ZfLul+JreWzjbeyWgRbtTrJfCvRHG8JSk7UslU1k8Y6aZiO+9dMsyRPLR2C9rzhE6zxVeoFeacPIwy6gyYGbBlAZ+NjQfYCrQEN0duN1aeTLEmkI3GpgN5VXDfDGbpZGffibZw+mfvd9oB6kXu7sMVM35tCmkjb9wct4en966joY/2Fvv/1iUfuHi3bLQJtg66CXp58hYNs8K8hAV4GXoQIfMnAWEKB9I/X+4o9uXtOCR10PN8F2tVuEHWK3yy6Uzm7R8GqI0LNcS8Fu1JvCk64VcGi7xbxtsjsWaJXdZXqpWt5uz12A9541hU0aYQ4F/7NotHEeDjkjUdm91+slB1tntziIhjyboD5p9oe/QZq32xRTUsTPk/M4Dz4mu2WgfQZHEfJ4dChdZ8e2GwK0F3Aq0FRBCdoJuE2+doFtA1plbdVyjNkIJmwr4KEzEQyrQ1KIDWzSWYo4tzQtOLnabbOwBDVA+lYFqOz+MvqL+x0QdQusNGKcFrpY7jpQlparTIewe7+/62y3CTaE3SSGi4/EvoWfbNZ3fHxyuQ66+JTGIi63xrKbMc8NiI31VeuUIpsVYO6ouAB3BU1alyJbN9hYX/UCTg1eZnYM2MHAmeOWVU4zkujAbVbHVJuyDWzgLzDVgc8JuAp0dOAu4FMDLoNNAZr0a9ZZTesI0YDPGngM0CjAcwePCRoVeG7gKUCX8Q/ZukdDFBuzTwAAAABJRU5ErkJggg==", "gunBack": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAnCAYAAAA/63kvAAABNUlEQVR42mNgwAHuHan4f+9IxX9c8izYBDk5Of4vOCTDcOvGDQZOTo7/37//YERXw8RAJhjRGm/duMHw5NGDQeRURmyRj00heiLAmnLW5lox3Hn0BpL0Xn1mmHn8OXFJbteZ+wyP3nxlYGBgYHj24QfxadXNRBHFxouvR6aNZMcjI7qm0toehls3bsDFYOn17Mk9KJpZcCWpA3s2MzAwMDAICIowiIhK0iGRO7j4Mqio6ZKuETkvvsESqtTJVriiAluUsGDLUgwMDAx3Hr1huPfqMwMDAwPDozdfGbbf/kTlUOXk5PgPsw0b8FTlQ/EKVhth6ZSiwgqWS7BqxOdMORFurM5lIsaZyJopD1VCoYkO9EXZGDg5Of4zkRqaJDkVW8gycnJy/JcUFSbJf89fv4VoJCdwALWtnP/GDH6FAAAAAElFTkSuQmCC", "shellLive": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAMCAYAAABBV8wuAAAAbElEQVR42rWQLQqAQBgFZ2WD2w0iNusexavpHYzeRL4sRjEYF5OgbU2LP2h00oNhylMAxsSeC9u2K21M7NsixeYJ/eyQZaUCHwHYPOFJFEY/u3fxWfwoNEBWl2TAIMLUjdCsZzGI3Ar1vCNwAJ7GG2ZJs6N2AAAAAElFTkSuQmCC", "shellBlank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAMCAYAAABBV8wuAAAAbElEQVR42rWQIQqAMABF34bBVQ8xdpRVD2D1DJ7OJIaVtTFExewFtGkaqGj0pQ+PV74AUCo/uLBtuxBK5UdZ1WhjGGJkmUZ83yIBtDE8kWkMMb6Lz+JHkQE0dgVbEJyjkzO+vxTBuVshnnckTpQ/HFuRocIoAAAAAElFTkSuQmCC", "items": {"listen": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAAiklEQVR42mNggAJOTo7/DHgATvm6tin/cUlycnL8r2ub8h+vqW5uPigK3Nx8sBrIxEAtgGwrLtsIaiZJEz7/0saPxNrKSEqEf//+A66eBZem0toeOP/WjRsMG1fPId6Pt27cYLh14wbDk0cPGPxDU1BcwYJP05NHD+D8javnoDiVaD8ia2JgYGAAAJbzQk9XQVmZAAAAAElFTkSuQmCC", "tally": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAAw0lEQVR42mNkYGBg4OTk+M9ABPj+/QcjjM0CY9w8vw2vJnVDLxQ+EzLHzScBJ33z/DYUlzERct6xgASs4kyENFhtWECcRkIaYIARFqo3z29jOBaQgFeDuqEXPGRRbCRkCzJgQeZcuXIFqyIdHR0UPicnx38WfAqwxeO5BV7/rTP3IWy8cuUKTo3qhl4MR6c7MTAwMDBYZ+5j+P79ByMjsvW4bDs63YnhyIl7DOULH6AkO7yAk5Pj/woNuf/EpmcMzehiAP3ZQ3ZNhhWkAAAAAElFTkSuQmCC", "pliers": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAAkElEQVR42mNgIBJwcnL85+Tk+A/jMxGrqbS2h8E/NIUBWTNBTXVtU/5HxOX8p74mZH+QpKmubcr/urYp/2EGEO08mAYbB5//MINI8heyJpI0rtCQg2uCsYnSlCEmgBJI2DQzIWuaLy/GcODdJ4aFn38wfP/+gxFZYTwvB2bkY7OJKHlOTg6cmgiqISb0kNUAADsWa+1/u7F6AAAAAElFTkSuQmCC", "vodka": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAALCAYAAABPhbxiAAAAhElEQVR42mNkgAJOTo7/DESA799/MDIwMDCwIAt+/PadYcPR41g1nDtxgmFibRWcj6Jxw9HjDOdOnCDGYlSNAdaWDBY6OlgVnrhyBbcpnJwc/3/9////0YdPKHjVkWP/0cOAiYFMQD2N2EIVW4CRbSMLMSFoZGGBoYYRPVSJSTUMDAwMANyKOY1fN2eHAAAAAElFTkSuQmCC", "shake": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAMCAYAAABSgIzaAAAAe0lEQVR42mNkQAKcnBz/GfCA799/MMLYjMiant49g08fg7SyCVwzE7GaGBgYGCZ3lsBdxYJsGjEaYQCukRhnIgMmZM4uJy8MDdjEMDS67duGoQCbGIZGYmwiqBGXTWT5Mbe8Bx6PjLB43L91AV4bHL0TMFMOoaSGLckBAMPIMU78dkdAAAAAAElFTkSuQmCC", "slug": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAANCAYAAACZ3F9/AAAAoklEQVR42mNgwAE4OTn+c3Jy/GcgBXBycvz/ca3h/7kFXjg1M2HT9P5sBZzfGa/AgE0zEy5br506hddVjNhsxKbw+/cfKGpZsCmSV9JmEBGVZHjz+jkDAwMDw8N7VzHUYNXY8Pc1A8OL1wwH3n1iYGBgYFiIRQ12jcyiEBuZITYyfB60Nl5Y7QuPkiMn7jGU3yOQAJCjAj0e0aOJkZg4xBaXAPu1RNajFy0bAAAAAElFTkSuQmCC"}, "bottle": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAaCAYAAACD+r1hAAAA90lEQVR42mNkQAOcnBz/kfnfv/9gROYzMWAB8+XFGObLi2GTYmDBJnjg3ScGXICRKk66+fwVQ35zG1YbsGqQ4OfF6SSsGl58/EyaBnw2MKN7+ObzVwxffv5i+MvGxiCvps5w9vDBhj9//jRi2MDJyfH/47fvKKYZWVgw5De3oYQcE7JiXG5H1oThhxNXrjCcuHIFxRaCnsYHSNYAT0svbu5nYGBgYLAQwVTEo8DCMBFb4jsWkIDVVL6WEuyp1WrDAqwariAFAooGNx9MG3ZtWYA7P6BL4vW0hLojw4ajxzEUnDtxgs7xQEcN2DyMt9RALy3QAaz0AAA7l1K35puFgwAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAaCAYAAACD+r1hAAAA60lEQVR42mNkQAOcnBz/kfnfv/9gROYzMWAB8+XFGObLi2GTYmDBJnjg3ScGXICRKk66+fwVQ35zG1YbsGqQ4OfF6SSsGl58/EyaBnw2MKJ7WFvfAs53CfFjmFhbheJxJmTFH799RzFtz5pNDPnNbSghx4Ss2MrSEaszkDWhRNy6HZsYTly5gqHh3IkT+D2ND5CsAe6kFzf3MzAwMDBYiGAq4lFgYZiILfEdC0jAaipfSwn21Gq1YQFWDVeQAgJFg5sPpg27tizAnR/QJfF6WkLdkWHD0eN444A+8UBHDdg8jDcDoZcW6ACWiQCUg0wWJPFKawAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAaCAYAAACD+r1hAAAA5ElEQVR42mNkQAOcnBz/kfnfv/9gROYzMWAB8+XFGObLi2GTYmDBJnjg3ScGXICRKk66+fwVQ35zG1YbsGqQ4OfF6SSsGl58/EyaBnw2MKJ7WFvfAs53CfFjmFhbheJxJmTFH799RzFtz5pNDPnNbSghx4Ss2MrSEaszkDUxMRAAe9ZsIuxpfIBkDYwwP9w8vw2noitXrjAEx5YxfP/+gxEl8R0LSMCqga+lBHtqtdqwAKcNWDW4+WDasGvLAtz5AV0SbwaSUHdk2HD0OIaCcydO0Dke6KgBm4fxZiD00gIdwDIRAPX1TbgN0EOlAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAaCAYAAACD+r1hAAAA5ElEQVR42mNkQAOcnBz/kfnfv/9gROYzMWAB8+XFGObLi2GTYmDBJnjg3ScGXICRKk66+fwVQ35zG1YbsGqQ4OfF6SSsGl58/EyaBnw2MKJ7WFvfAs53CfFjmFhbheJxJmTFH799RzFtz5pNDPnNbSghx4Ss2MrSEaszkDUxMRAAe9ZsIuxpfIBkDYwwP9w8vw2noitXrjAEx5YxfP/+gxEl8R0LSMCqga+lBHtqtdqwAKcNWDW4+WDasGvLAtz5AV0SbwaSUHdk2HD0OIaCcydO0Dke6KgBm4fxZiD00gIdwDIRAPX1TbgN0EOlAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAaCAYAAACD+r1hAAAA60lEQVR42mNkQAOcnBz/kfnfv/9gROYzMWAB8+XFGObLi2GTYmDBJnjg3ScGXICRKk66+fwVQ35zG1YbsGqQ4OfF6SSsGl58/EyaBnw2MKJ7WFvfAs53CfFjmFhbheJxJmTFH799RzFtz5pNDPnNbSghx4Ss2MrSEaszkDUxMRAAe9ZsIuxpfIBkDYwwP9w8vw2noitXrjAEx5YxfP/+gxEl8R0LSMCqga+lBHtqtdqwAKcNWDW4+WDasGvLAtz5AV0SbwaSUHfEGnEuIX64bSjrwcwD506coHPEka9hw9HjxCcNbKUFOoBlIgBO3k6gtUILKwAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAaCAYAAACD+r1hAAAA7ElEQVR42mNkQAOcnBz/kfnfv/9gROYzMWAB8+XFGObLi2GTYmDBJnjg3ScGXICRKk66+fwVQ35zG1YbsGqQ4OfF6SSsGl58/EyaBnw2MKJ7WFvfAs53CfFjmFhbheJxJmTFH799RzFtz5pNDPnNbSghx4Ss2MrSEaszkDUxMRAAe9ZsIuxpfIBkDYwwP9w8vw2noitXrjAEx5YxfP/+gxEl8R0LSMCqga+lBHtqtdqwAKcNWDW4+WDasGvLAtz5AV0SbwaSUHfEGnEuIX50jgfaa4B7esPR4wxlPZj5+NyJE9gzEHppgQ5gmQgAURFOoPiJIjgAAAAASUVORK5CYII="], "glass": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAU0lEQVR42mPk5OT4z4AHsDAwMDB8/Padoa63H0NyYm0VAwMnJ8f/X///Y5hS0dP3n5OT4z8TAzEA3RSYbgYGBgaCJrAgc1YdOfYfpwJ+Lk6sJgAAGNAb9CJDf6gAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAX0lEQVR42mPk5OT4z4AHsDAwMDB8/Padoa63H0NyYm0VAwMnJ8f/X///Y5hS0dP3n5OT4z8TAzEA3RSYbgYGBgYUE379/49hHQsyZ8PR4wwMDAwMRhYWmAr4uTixWg8AkrsjjQXY4BsAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAXUlEQVR42mPk5OT4z4AHsDAwMDB8/Padoa63H0NyYm0VAwMnJ8f/X///Y5hS0dP3n5OT4z8TAzEAZgoMw3TD3QADLz5+xu5IGDhx5QoDAwMDg5GFBaYCfi5OrNYDAJGZJo9kg/iFAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAa0lEQVR42mPk5OT4z4AHsDAwMDB8/Padoa63H0NyYm0VAwMnJ8f/X///Y5hS0dP3n5OT4z8TTODX////kTGKapgpjz58+v/ow6f/MN0MDAwMTAwEAAsy58SVKwwMDAwMRhYWmAr4uTixmgAAp2QzNaH1AiAAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAZ0lEQVR42mPk5OT4z4AHsDAwMDB8/Padoa63H0NyYm0VAwMnJ8f/X///Y+CKnr7/nJwc/1lgql98/IzbHpgpjz58+v/owye4bgYGBgYmBgKABZlz4soVBgYGBgYjCwtMBfxcnFhNAABlvzYDUqtEOAAAAABJRU5ErkJggg=="], "guys": {"ash": {"bust": "data:image/png;base64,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", "frames": {"idle": 0, "breath": 1, "lookL": 2, "lookR": 3, "down": 4, "shake1": 5, "shake2": 6, "hit": 7, "hurt": 8, "out": 9}, "fw": 80, "fh": 124}, "olive": {"bust": "data:image/png;base64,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", "frames": {"idle": 0, "breath": 1, "lookL": 2, "lookR": 3, "down": 4, "shake1": 5, "shake2": 6, "hit": 7, "hurt": 8, "out": 9}, "fw": 80, "fh": 124}, "rust": {"bust": "data:image/png;base64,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", "frames": {"idle": 0, "breath": 1, "lookL": 2, "lookR": 3, "down": 4, "shake1": 5, "shake2": 6, "hit": 7, "hurt": 8, "out": 9}, "fw": 80, "fh": 124}, "navy": {"bust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyAAAAB8CAYAAACR1NR5AAAcBklEQVR42u2dX2wV153Hv3YsYQMrw3XAXghlgxVQrChaoQSlCERT7WqlNCr0qRUqeSjapltt9yFS+1CpDxtF+7Ar8tCutmornqiqZFeqoKKqorTbdEEkoikPbEoSpyYKxHAxYPtWJnbQRt4HZy5zx3Pnz50zf86Zz1eyYuN7x87Hv3Nmfn9PnxBCCCGEUFcNDQ0uHzl6qOPftmwZC33ttWvNju//5tWzkqSR+zeGvv72rbnQf5+bbUmSpiavanFxqY+/AnJJ/SBACCGEEAp3PHpxPkxoY2NYkjS+c1v79+AvglzRQNkL28R16hoZgB/c4ImwN+wNnsWpm+OBELLAATHtxQ8NDS7X6WYCP7jBE2Fv2Bs88+fjz3zEOR8msx9alQWRV461jAONcEAybnjBlGZYlCFF7eSyJL35xltyNSIDP7jBE9X9QRl7gyfCAca+cECMb3hZ9dgTj7Q3P+/n2m6g8IMbPLnR4Hhgb/CsV/ZDgUzI3GxL4zu3aWryqrUZJzJvqJQMSJImLhOL+LEnHtHcbEtTk1ed+mPBD27wJAKomkUAsTd4Vll5Ox5k3si84YAYiiIU1cS1sTFsfc0k/OAGT3d5EgHE3uBpb/YjieNx7VozlnO3EbxRsikLQuYNVSIDUnYKU45P34Af3OBJBFCORQCxN3jappkbtyVJm0dH4EnmDRXpgDA9An5wk5MZOHgSAcTeWL+u8uyWLfJnMuIYec5HEvWS/ZAlWRAyb6jS54AghJCIABIBREj0eojMGxInoTs3PcKLGORRgw0/uNlud/DM9wTlIMe8o4ArEcBt1pygjL3BUw6UXaXJfqgGJ8d79ldW5s22fVBkQIgoiIgM3BA8RQQQe4MnQgip6hmQNNMj4ja9JJtir9MjbI/iww9u8Kz2OiYCiL3B0w2eypD58P97t0EScnDQBpk3JBt7QJgeAT+4wRMh7A2errDMw/lozS+IzBsSGZDo6RFKGHEpcnqEDVF8+MENnm5m44gAYm/wtD8inaXnIy27udlWpZ0PMm9IVcyA4OnCD27wRPCEDzxdcDCyOF5JHAwyb2TeyjrgtshxxQO2RxEQ/OAGT05QlnMnKGNv8KyLbHc+OD/FfsfDf72iuHAOCEIIEQFECAW0eXRk1YPx0vSU9k9sCX39hUvXJEmDW8cTXX9pekqStP/x6OvdWdOw1klhHyv/gFvPCfzNq2cldR+I4HPsliW1D7WV8smM9IvpEUzfgBvc4EntPfbG+oVnqBMSdBiSOhamtO7j2XYvV53sD3Wfsuh3PKKcD2U81Lbbz5XrGRCmR8APbvC0nScRQOwNnnbznBhelCTtObBXkvTU1/+962u/+LndbSfkM7v3SJLe/uOfVjGcGF5Mdb11H89qTvexwFFoxqPXct8kTsjcbEtTk1flTAkW0yPgBzfsEJ7U3mNv8Kyy7l/6cMX5+Ou/inUWJOkXr11oOw1BXiP3b7znzGS8nsu2N3PjdjvzRCZTkVn2uF5BGZqkOL5z5fOpyavLkpmSrAGmRzB9wyV+cIMnwt6wN3iqwpkUROYtq8oe7y6a0Nn04Ac3eBIBRNgbPJVr9iMuU5FGpq9H5s3dTGZVzpa6d56UjGVCBpgeIaZvOMTPe2i7cuG8JGm3x2t40Aiv9vXGB7vycummHGaH0ko9cgePjPaY5Hof3rmPCKDcjgCy78GzijLtLLjufJB5Qyp7ChbTI+BXdeXBKxgxcGkKTJl8H1j3iR5Y9wkRQMcjgOx78EQI56M62Q+FZkKyT1McKHp6xDPf+1XX1+59eDj19Igk17N5egT81FPa/KnD5fFSDeqYy7THB9Z9otY8EUCXb8Lse/C0VX9emK309ci8uSkbpy32Fzk9Ik7n3m5F3rQnhhdXNr2M17N1+gb84nndv/Rh6bz8WRDXHgpN2E9d17OIALLvwdNpx8Oks2D6emTe5GT2I+58qaTOSS/BsaxZkEKb0Pcdfl6XDz8vSdox/njm6RH7Dj8vRUReXBP84m+y8Cpuegt8iQCy78HTZZ7eOqrq9ci8kXlTgkz85tGRSmZIBoqIuuz7dLOToekR3qaXdvO0NWoFv3T/f/CCb9WckDQRwKROiJL2JDXscULY9+BZJX1m9x5duXBeX/zcbv3itQtKUiL11af/Jva6pq/nSuYtrIy52/kpvV5PFp/5ce1as50FiXMo0vQZZikNHt+5TVOTVzU0NLicdiLWQBHRlqCybFhtjzdBxOVr33pW7/z6JdkerYIfvOBrJ18igNgZPN3fF8M0uHW8/RB4bw1v7LnM6M6ahnSnZX3mrRe7I5Npd69HJUqwioyUfO1bzzpnePCDF3xFBLAGEUDsDJ6qYBZEUkfmwp+t8DIVcRlM7/tJr+cf7e5C5u3y1O97tkEqEpTrhEXnHJA0RrJhdJOku0Z+7s//8+crnnNDtblZwA9e8BW199gZ6xieMp3N8DIXnuNgSqavV/XMWxaReXNLlTgJfWXDq+71qi74wQu+ovYeO2Mdw1N5RZS9zEW3Eqq0vVtx1wtmPrw+LhtP8y5adaxIiMp8zNy43Z5KlsfhtpVzQJgeAT94wbfufKm9x87g6dZDXVJH45XTZ0L//e+e3r/qenmcD6SKZd4uT/2ezFvJtpyH85HFIe7Ps25Sij6cbcPopo4oyUQj3vhMX08VrjuFX3pVgZeNNbs28bX5ZlxU1sLWCCD7HjzLlDfF58Txkz1f45XTZ7o6H0m+r4jzfvwPe7dm5jp+Z5udEZPZsjpmMrP0faR1fv0TFbNm4wbE9AgxfcN+fl6jYBV4uWpTvfIwzffDO/dRey8igOx78FQJ5/kk1ZGjh9rv9R7y5mZbmpq8qrpm3naMP95uQvc7Ibv3PkXmrQcHI4/MWZEj2weKeCj0oiX+E1HDIiRJp0fs1VSi69keiYZfb9E+6Ty8cnogScPDNF/bnA9q79n34Gkfz8XFpb6hocHlE8dP6sjRQ4mdEC+r4Z3dEPaejY1hje/sfH2wJCvJA2HVsx9+m/Pbh98JCTofSTNvwet12/dcymQWpaLPixooMnLamba9a7gc5K7zkWf4lfv/Vwd7qzJfmyKo1N6z78GzfgoeHKcEB7i9cvqMHnvikVpxisp4kHlTokzc0vSU9k9sibxfJO1X8tjufzz6enfWmD3Utl8FTY+IAhH3/bSvv7Om0RF1sXV6BPyyZkLK4eXa1JLgxpeHPcbdQPwbnw08qb1n34OnvTyDvSDeBCElbDiPyphsbAxnqre3pffDvwdG7VsTjbuaaNxNbJ9h1wvuexONu13vyzY7IUGHIaljYUrrPp5NZb8qKwPC9Aj4VWFkomleyrH20rbmNpP26Hr5mqi9Z9+Dp/PK0rxO5k1k3pTsPKg9B/ZK8k1FjOCzND3Vdgbf/uOfVk3CmhheTHW9dR/Pak5mSqGNetBDQ4PLUmfzlVJOj0gi/wYYt/HZND0CfsVy64WXi3Zn2g574Ws7Tz8zv/yDEbLW3isQ1UpTex/kV1V27HvwrCrLqIBM2qlWQXUrwaryuo3b/8JKhkycnxJ3vSTnp1Td9sJ4+s+WUnAse4zT4HdApJXAVtuZ+fR6zyQY7e5dz+vFzGqXA0yPENM3as4Ne8vHDpPydbkGmggg+x4866VjP/iGms1bod+7cqXZ/vzlE2dF5o3Mm7KcMZXAaVBEJqVs9ZUVMUg6PcJvYJ4n622AcZFTG+sn4Zc/tyy80kT7bKzbzWKHWfnGRQGrzJMIIPse9xE3ecax9Lgd+8E3JCmR8xHmhAT3P1uyH2Te8re5YPZj3+HnO0Yap82A7B8fbF/vmRROjDUZEKZHVF915oe9VY+viAASAWQdw9MxhTkenvZ//mGd+e+3ReaNzFsStZ2F7/2qPco4zglJdL2S1M/0CDkxfcNbtN2iVn5+4zu3OccvKbe87M2l6GkvdmiC75tvvGUtT05Q5r7BFCc3eS4uLvUtLi71nTh+UieOn9Tm0ZE2T3/2o9m8tSr7EeV8+J0Q//43N9vS3GxLrfkFteYXdGtmTrdm5tq/h4v3jFdOn9GRo4e6Zk9Wzk/ZpvGd2xLvgzaen6KcDrmtqgaYHiHnpxUh7A2+IgKInSF45jIW1e94XLnS1Mn/ekOStGfvQ5Kk8+fei/y6rIPgROYNyaEMSBZPOA/ZGHXphV8wIhBVmhFXc28rP+wOnkQA7Y0AYm/wtCUToohyK8/5SCLPEQnem23KfJB5K1/+k+VFBkRMjyhI/rrwNOUZRA6wN/iKCCB2huApU5kiv/OxfccmHfrSAUlq//dHPzyl0bEN2rP3obbz0c0JgSdS4CRyhZRh+XtBkpZndbueXMiAJPWE/fWTSTc9SfrykX1KUjde5xreLLKZXxS3vOzNJbvLYoem+drIkwgg9w14usvTnwmJes32HZu6fu9Gc143mvOryq96+Tlk3uR85k3qPFU+aS9I1OnzaV7Ty2tlYwaE6RHKdOBbmsjVm2+8VZvo6ebRkUQRFuytGuv5zTfeSjQoQUQAEesYnhVi5DkVN5rzse/xOyF+hi6WCInMm8pqSB/cOt4ObN07BX1j1zHucbqzpiHdaVXzHBAlnKMd99AcNz3i2vTtjoX72BOPOBtx6TaH3PT8cdf4DQ0NLnvMvAc8k/YmxyN9aebhm17P4zu3Wc2TE5S5b8DT/dp7j6mXDfJ4+B2QZ//hoKSV8qugRsc2dPBziRHnp5g9V0qSrlw43/783NutyExF0rHvniMSdz3/+VKmGA8wPUK1j+i7HHEOcjJlb3XU4uJSn7cxdpMpvv6xsSICSASQ+4bx9QtP8/K4+EuwwhwPv/MR7AFBZN4Ukc3wHAbTJVF5lFiprB6QtDPy6z49old+JuaPu8ov6vfPam/+ee2u2l2UU+fNw5fCo/gm+HqRFRt5UnvP1CEby/3gqdRR6jB9cPlm1/eNjm3Q6NgGnT/3ntPOB+enKJejFga3jkdmN+K+n/b1d9Y0IrMfsqkHpKjpEa7eQPKM6LvKLyxyn9Xe/JG+Othd2A036kEmK1/vodn1jJGIACbieOL4yWXuG+bWL1OczDocnvxcPrh8M9F9d/uOTZq8dJ3MG5m3VOe8JXUyupX5+ieoeteLOr5BtmZA0tyETUyPqOPGZyriXDdltbc6jEwcGhpc7vVBOitfFx4IiQBWfx2zfvPh6YLdJeHnL4tMwuX8ufe0fcemVc5HloAFmbfOzJvN9pekaijp+VK9fl8JegulbBn2gSIfnJ88+Jwk6benXjQ+PcLrYfAMcWhocNmV5vMofjIUuaoDP9PTSiRpZGxCt5uXQn+mq/YnSbdn7s0Rv/j6S7nxdTFwUGQE0GYb9PML7n2m7GxkbGLFnj9dw3Vav3ms2+B9pE7738snzraDAsH16f/6RnM+0sHzfq5L9uexO3H8RZF5U0/9b1Ej2hVzxpT3Xi/DMTfbqgSv/iIiBk8efK5j8fo/7yZ/41a3Jq48I7dVirik4WcyEugKvyRKa2/+xTsyNtF+kKmD/UnSyOYt7c8f/exXclvPLtlfGRFAFyLOSe4XWe2sjus3z3Xr0vpNs//FBVD8jt3kpeuRpVcu2V/StWw6k2lzRqnX81S8zMaRo4c6nA8FzpQa37lN4zu3Jc6EhAW5smaacs2APPrZr3Qs1DynR8z/+S86biQfLcxqcaEpm5WEn6nIlcv8wjJGJqaVTE1e7Xhw8X9eF/vLaz0PrR9b2dgsZhjk99tTLxZWe+/xk5rWZjKT2J/JqUN1W79h3zN1Hx5aP1bb/S9tFjfM+eX5JX3G3LX1m0XB8b1RGt+5TVOTV/XK6TOFnw03kEfKLUlkRRHTI7p5wUnH1n20MKu16xvtBxhbUpom+PlvGlHzx+vE78mDz4U6Iabsra72N7J5S0cpQl58XeEXVUKZNAIYbHQN/T3azodb/PK2M+4fZniy/2V3PlzmF3U/7vX5Jeh82MgvbmjEkaOHYkuxgpmMqNdubAwnbt73v87kdMXKnISedXrE+uGVzXJm+l2tXd9oG+Ha9Y1V9b0uNmRmjVzVjZ+JaSXbdx1Y9Zo62d/ld/6QG1/vBuL6+jUZAdy+64Bmpt9tf12H/c/UfYP1a4anx61u/LbvOqAP3v1dqvfX/f7B84tKafivkvrLjr6YmB7hX8ibt+7q8IDDogxVrAs0Fb3KOn/cdX6m7C3s5lEX+7v8zh9WPbx4PExNg4mKEtrOL48eOI//5q27Ohw4V/c/0/eNuq7fPNZtHfe/uPtC0tfx/FLP55c0PYRJe0HykOmzpQaqEDEwNT3Cb4QLrZuryhJsrwnMM+LsOr887Q37W/1wmIXv9l0HasfPZC+Dy/ZXxDqu6/o1sW491Xn/S+KEYH88vyhDD2sSJT3c1h98KFp9eXu/XhNSlPF5NxT/ydyKmR4Rt9CDBuhFZvyNrVVJxfXKz+P25SP7dG36dqKxnV7kKo6jy/zysLc62l+e69l1fv61K61uQk/qeHy89H+htlmn/S+PdVzH9WuSZ533PxPi+aU+zy9RHINDTKR7DebB/g7/2VKSEjkfYU5IsBE9ePaHyTNWBoo6YFA5TI8w9QcvyxBN8cs7ou8qv7LPnHDF/sri6xK/Mk5QdoVfWevY1fVbFE/X9z/48fyiCvYbqsuhtmXso32mDC+q9m9k85ZUERgZSHGGecB+LzhsxGdRhmiaX1EZJNf4mbS3OttfHuu5TvZXVATQ9f3P5Dqu8/o1wZP9T8YzIDy/uPH8kiaLFBxj7C/H8mdC/NmPsMxHlPMhqX3/8ZyQx554pGvmwySrnjMgSUZKKuTU0DxrJ1P/0UusC8yDX+EZJMv5FW1vrttf0Xxd4VdaBNARfmWtY1fXb1E8Xd//4Mfzi3LsgZPvlHRPfufDf7htVEAr7L6TdDyvipyC5XXnh51sefH1lyr/B/R7v2Ez8/M+eTQvfkmnb/T6etf5YX/wK4Offw32eoJymnWM/WF/8IMfzy/l8MsyQSw4wGn7rgORo3b9zodSjEFW4FDb1vyCbs3MdWQ/TJbfGZ2CdfH1l1KPYfuPf/17SdI3v/OTQt6nkPRbVU5dzsovzaKEH/YHv/L5/fLUT/WFg1/tKQL4y1M/xf6wP/jBj+cXC/mZeIjv5oQEh5oc+tIKW++/P/rhKY2ObejoPezmhMg3zth/wryJHpr+tJ5v2Ax7/79VNZLQrfavwwNeP7byYdgThh/84Ae/KEci7/dgf9gf/OAHv+L5JTnno5vjFlW+liQTFFWye6M533GorSJOmfefpeJxMpE5MnIQ4e2Zax0AL77+Uvsji2am39U/ff1vjfzRFxea7Q8/WP+BNWUJfvCDX735eTcT78Pb5I8de0HHjr2w6vvww/7gBz/42cmvmzOXtQfpypWmrlxpas/ehxIdKOo5ImGvDzoeUeVryiMDEuf53p651gEn6ymYQePzZMII/SCDYNeub3QYoilPGH7wgx/8qiDsD37wgx/8iuNXZA9NnPyH2nY74LYbL+XYQzOQx+mNJvUv//YzSdL64U1GjVAVPv0SfvCDH/zgBz/4wQ9+9eDXSw+NtNIP84WDvwttKveXYHVzPMIOuFVBPTQDUc0x3VJEVR1Ll1WeF+x5eve8u2aqZhv4wQ9+8IMf/OAHP/jVi19ank8efK49zjitE+I143fTB5dvdu0DSeN4JO2hSctroOpG8d1vH5Ykff/HrwrBD37wgx+CH/zgBz8X5PXQeGVY/nKsXjNK/ulWH1y+GXvuh7SSLfHGuysi46FARimsNEu99oDU1fsN84SDnl2S+jb4wQ9+8IMf/OAHP/jVi1/ZPTQvnzgbeoitIs7/2L5jU6TzkWcPTeUzICZrAOso+MEPfvCDH/zgBz/4yckeGv8J6S+fOKv9n3841Anxf32jOR9anrV91wEttG4W0kPTn+ZglDp4v1m8YPjBD37wgx/84Ac/+NU3i5Qm82FK/hHtcYfa3mjOtz+fvHRdk5eu9zziPUsmZKCbF1YVY7OxBhB+8IMf/OAHP/jBD370gJShOCekCuoPer9VnmVfZS8YfvCDH/zgBz/4wQ9+9c4ildlDkzaLkTXzkYUbPSCihhLBD37wgx+CH/zgZ7+8h37PGQjy88b3fvM7P1HpGRCbvd+4OchFeHPwgx/84Ac/+MEPfvCrFz/RQ9Mzt35ZMAfaqwP0y++55W2EsnyONvzgBz/4wQ9+8IMf/FRID03wo0r8qqJ+m73fotJHUd4c/OAHP/jBD37wgx/86sWPHpps3OgBETWUCH7wgx/8EPzgBz/4qegpWAghhBBCCCElPvFcoodGPWRBrO0ByaqPFmb10cKs6lpDCT/4wQ9+8IMf/OAHP3poRAakeNXBCOEHP/gh+MEPfvBD5vjRQ6NMWZCee0Cm378oSdr64KOysYZt7fpG2/g+WphdBSlvwQ9+8IMf/OAHP/jBr178RA+IJAMZEM8Q5UCXfhmCH/zgBz/4wQ9+8INfvfjVXT1nQLY++Gjb+Kbfv9izJ3z2f36tuBo2Sfr+j1/t6f1VNUL4wQ9+8IMf/OAHP/jVi58K7AGJ4qeMpWtZ+fVnNUIXPOGyBD/4wQ9+8IMf/OAHP6Sa9dAMVMUTVk3nQMMPfvCDH/zgBz/4wa8e/OihkbkpWHjC8IMf/OAHP/jBD37wQ/TQJFGfyTFifphBz641ez3VtWam35UkvfDP/ygpfQ3bQuum8kw1LS40O76GH/zgBz/4wQ9+8IMf/LLwCqobv8NPPyhJ+tnp93vi1+39RfHrz8sTRvCDH/zgh+AHP/jBD5E5kukekLyN0PUaSvjBD37wgx/84Ac/+NFDwzkgCCGEEEIIITIhsiADIkvmGNdF8IMf/OAHP/jBD37wcysTEuzdSMsv7v0iA4IQQgghhBDlayIDUoxM17CZOsHRFsEPfvCDH/zgBz/4wa/a/OgBQQghhBBCCCHRA6KqHJ6iGtdQwg9+8IMf/OAHP/jBjx4akQFBCCGEEEIIycUMiHci43DjL2VjDWDZgh/84Ac/+MEPfvCDH+eo1LmHpj+rISL4wQ9+8EPwgx/84IdQbg6I3/Mtwgi/++3D7To2FwQ/+MEPfvCDH/zgB7968VMJPSAm+a1d3zDaR9Of1QgR/OAHP/gh+MEPfvBDSHlPwaIG0I5FDD/4wQ9+8IMf/OAHP9FDI6ZgIYQQQgghJHpoRAZEzDEWc6AR/OAHP/jBD37wg58MZo4856M1ez33TAjngJSghdZNVi784Ac/+CH4wQ9+8KOHRg5nQKbfv6g8a9hcF/zgBz/4wQ9+8IMf/NzmRw+I6AFBCCGEEEIIyc4MyNYHHzX6i733v69JMlfDVvW0HPzgBz/4wQ9+8IMf/OrFT/SAIIQQQgghhEQPjZyZgtXL6LEsNWyueb3wgx/84Ac/+MEPfvBzh19de2j6XZ17zOKFH/zgBz/4wQ9+8IMfEueAiDna8IMf/BD84Ac/+CH41baHhh4QhBBCCCGEkMiAyI45xvCDH4If/OAHPwQ/+IkeGpEBQQghhBBCiB6ayvXQ0AMiaigR/OAHP/gh+MEPfvArSv2Li0t9/Jl60+LiUh/84Ac/+MEPwQ9+8IMfSs7v/wH0xDZwQhXmIAAAAABJRU5ErkJggg==", "frames": {"idle": 0, "breath": 1, "lookL": 2, "lookR": 3, "down": 4, "shake1": 5, "shake2": 6, "hit": 7, "hurt": 8, "out": 9}, "fw": 80, "fh": 124}}};
+
+</script>
+<script>
+'use strict';
+/* Players in gas masks: pixel bust with a few frames, a name tag over the head, lives under it, floating gloved hands. */
+const JACKETS = ['ash', 'rust', 'olive', 'navy'];
+function createMaskGuy(host, { jacket = 'ash', nick = 'Player', scale = 2.2, x = 0, y = 0, hands = true } = {}) {
+  const A = RR_ART.guys[jacket], SC = scale;
+  const wrap = document.createElement('div'); wrap.className = 'mguy'; wrap.style.left = x + 'px'; wrap.style.top = y + 'px';
+  wrap.style.width = A.fw * SC + 'px'; wrap.style.height = A.fh * SC + 'px';
+  const cv = document.createElement('canvas'); cv.width = A.fw; cv.height = A.fh; cv.className = 'mg-bust';
+  cv.style.width = A.fw * SC + 'px'; cv.style.height = A.fh * SC + 'px';
+  const tag = document.createElement('div'); tag.className = 'mg-tag'; tag.innerHTML = `<b>${esc(nick)}</b><span class="pips"></span>`;
+  wrap.append(tag, cv); host.appendChild(wrap);
+  const im = SpriteKit.img(A.bust);
+  let frame = 'idle', override = null, alive = true, out = false, tick = (Math.random() * 40) | 0, look = 0, tremble = 0;
+  function draw() {
+    const c = cv.getContext('2d'); c.clearRect(0, 0, A.fw, A.fh); c.imageSmoothingEnabled = false;
+    if (im.complete) c.drawImage(im, A.frames[override || frame] * A.fw, 0, A.fw, A.fh, 0, 0, A.fw, A.fh);
+    c.save(); c.globalCompositeOperation = 'source-atop';
+    const g = c.createLinearGradient(0, 0, 0, A.fh); g.addColorStop(0, 'rgba(255,214,150,.05)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
+    c.fillStyle = g; c.fillRect(0, 0, A.fw, A.fh); c.restore();
+  }
+  SpriteKit.ready(im).then(draw);
+  /* breathing through the filter, looking around, a nervous tremble when the gun is near */
+  const iv = setInterval(() => {
+    if (!alive || override || out) return;
+    tick++;
+    let f = tick % 26 < 13 ? 'idle' : 'breath';
+    if (look > 0) { look--; f = look > 100 ? 'lookR' : 'lookL'; if (look === 100 || look === 0) look = 0; }
+    else if (Math.random() < .012) look = Math.random() < .5 ? 5 + (Math.random() * 6 | 0) : 105 + (Math.random() * 6 | 0);
+    if (tremble) f = tick % 2 ? 'shake1' : 'shake2';
+    if (f !== frame) { frame = f; draw(); }
+  }, 110);
+  const L = hands ? new PixHand(host, SPRITES.player, { flip: true, scale: SC * 1.05, anchor: [24, 8], z: 30, cls: 'hand2 mg-hand' }) : null;
+  const R = hands ? new PixHand(host, SPRITES.player, { flip: false, scale: SC * 1.05, anchor: [24, 8], z: 30, cls: 'hand2 mg-hand' }) : null;
+  const cx = () => x + A.fw * SC / 2, by = () => y + A.fh * SC;
+  function home(ms = 300) { if (!L) return; L.set('rest'); R.set('rest'); return Promise.all([L.to(cx() - 70 * SC / 2.2, by() + 26, ms), R.to(cx() + 70 * SC / 2.2, by() + 26, ms)]); }
+  home(0);
+  async function frames(seq) { for (const [f, ms] of seq) { override = f; draw(); await wait(ms); } override = null; draw(); }
+  function pips(n, max) { $('.pips', tag).innerHTML = Array.from({ length: max }, (_, i) => `<i class="pip${i < n ? '' : ' off'}"></i>`).join(''); }
+  return {
+    wrap, cv, L, R, get cx() { return cx(); }, get by() { return by(); }, get top() { return y; }, home, pips,
+    set tremble(v) { tremble = v; },
+    turn(on) { wrap.classList.toggle('turn', !!on); },
+    async hit() { await frames([['hit', 140], ['hurt', 700], ['down', 500]]); },
+    async flinch() { await frames([['shake1', 80], ['shake2', 80], ['shake1', 80], ['down', 400]]); },
+    knockOut() { out = true; override = 'out'; draw(); wrap.classList.add('dead'); if (L) { L.show(false); R.show(false); } },
+    destroy() { alive = false; clearInterval(iv); wrap.remove(); if (L) { L.remove(); R.remove(); } }
+  };
+}
+
+</script>
+<script>
+'use strict';
+/* Russian roulette with a pump shotgun. Pure rules: no DOM. The host runs it; everyone else only sees views. */
+const RREngine = (() => {
+  const ITEMS = ['listen', 'tally', 'pliers', 'vodka', 'shake', 'slug'];
+  const INFO = {
+    listen: { name: 'Stethoscope', text: 'Listen to the chamber. Only you hear what is in it.' },
+    tally: { name: 'Crib note', text: 'Someone wrote the order down. Shows you one random shell further in.' },
+    pliers: { name: 'Pliers', text: 'Pull the next shell out without firing it.' },
+    vodka: { name: 'Vodka', text: 'One shot. Gives back one life.' },
+    shake: { name: 'Die', text: 'Shake the gun. The shells left inside are shuffled.' },
+    slug: { name: 'Heavy slug', text: 'Your next shot, if it is live, takes two lives.' }
+  };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+  function create({ players, lives = 3, itemsPer = 2, maxItems = 6 }) {
+    const G = {
+      seats: players.map(p => ({ nick: p.nick, lives, max: lives, items: [], out: false })),
+      turn: 0, shells: [], round: 0, slug: false, over: false, winner: null, know: players.map(() => ({})), loadInfo: null
+    };
+    const alive = () => G.seats.map((s, i) => i).filter(i => !G.seats[i].out);
+    const next = from => { const n = G.seats.length; for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (!G.seats[i].out) return i; } return from; };
+    function shiftKnow() { G.know = G.know.map(k => { const o = {}; for (const p in k) if (+p > 0) o[+p - 1] = k[p]; return o; }); }
+    function load(evs) {
+      const n = ri(2, 8), live = Math.max(1, Math.min(n - 1, ri(Math.ceil(n * .3), Math.floor(n * .65) || 1)));
+      G.shells = shuffle([...Array(live).fill('L'), ...Array(n - live).fill('B')]);
+      G.round++; G.know = G.seats.map(() => ({}));
+      const dealt = G.seats.map(s => {
+        if (s.out) return [];
+        const got = [];
+        for (let i = 0; i < itemsPer && s.items.length < maxItems; i++) { const it = ITEMS[Math.random() * ITEMS.length | 0]; s.items.push(it); got.push(it); }
+        return got;
+      });
+      G.loadInfo = { live, blank: n - live };
+      evs.push({ k: 'load', live, blank: n - live, dealt, round: G.round });
+    }
+    function start() {
+      const evs = []; load(evs); G.turn = Math.random() * G.seats.length | 0; evs.push({ k: 'turn', s: G.turn }); return evs;
+    }
+    function act(seat, a) {
+      if (G.over || seat !== G.turn || G.seats[seat].out || !a) return null;
+      const evs = [], me = G.seats[seat];
+      if (a.t === 'item') {
+        const it = me.items[a.i]; if (!it) return null;
+        if (it === 'vodka' && me.lives >= me.max) return null;
+        if (it === 'slug' && G.slug) return null;
+        me.items.splice(a.i, 1);
+        const ev = { k: 'item', s: seat, it, i: a.i };
+        if (it === 'listen') { G.know[seat][0] = G.shells[0]; ev.priv = { [seat]: { pos: 0, shell: G.shells[0] } }; }
+        else if (it === 'tally') { const j = G.shells.length > 1 ? ri(1, G.shells.length - 1) : 0; G.know[seat][j] = G.shells[j]; ev.priv = { [seat]: { pos: j, shell: G.shells[j] } }; }
+        else if (it === 'pliers') { ev.shell = G.shells.shift(); shiftKnow(); }
+        else if (it === 'vodka') { me.lives = Math.min(me.max, me.lives + 1); ev.lives = me.lives; }
+        else if (it === 'shake') { shuffle(G.shells); G.know = G.seats.map(() => ({})); }
+        else if (it === 'slug') G.slug = true;
+        evs.push(ev);
+        if (!G.shells.length) { load(evs); evs.push({ k: 'turn', s: G.turn }); }
+        return evs;
+      }
+      if (a.t === 'shoot') {
+        const at = a.at; if (at == null || !G.seats[at] || G.seats[at].out) return null;
+        const shell = G.shells.shift(); shiftKnow();
+        const dmg = shell === 'L' ? (G.slug ? 2 : 1) : 0; G.slug = false;
+        const tg = G.seats[at]; tg.lives = Math.max(0, tg.lives - dmg);
+        evs.push({ k: 'shot', s: seat, at, shell, dmg, lives: tg.lives });
+        if (!tg.lives) { tg.out = true; evs.push({ k: 'out', s: at }); }
+        const al = alive();
+        if (al.length <= 1) { G.over = true; G.winner = al[0] ?? null; evs.push({ k: 'over', winner: G.winner }); return evs; }
+        if (!(at === seat && shell === 'B' && !me.out)) G.turn = next(seat);
+        if (!G.shells.length) load(evs);
+        evs.push({ k: 'turn', s: G.turn });
+        return evs;
+      }
+      return null;
+    }
+    /* someone left: they are out, the game goes on */
+    function drop(seat) {
+      const s = G.seats[seat]; if (!s || s.out || G.over) return [];
+      s.out = true; s.lives = 0; const evs = [{ k: 'out', s: seat, left: true }];
+      const al = alive();
+      if (al.length <= 1) { G.over = true; G.winner = al[0] ?? null; evs.push({ k: 'over', winner: G.winner }); return evs; }
+      if (G.turn === seat) { G.turn = next(seat); G.slug = false; evs.push({ k: 'turn', s: G.turn }); }
+      return evs;
+    }
+    function view(seat) {
+      return { seats: G.seats.map(s => ({ nick: s.nick, lives: s.lives, max: s.max, items: s.items.slice(), out: s.out })), turn: G.turn, left: G.shells.length, round: G.round, slug: G.slug, over: G.over, winner: G.winner };
+    }
+    /* what a bot is allowed to know: counts it could have tracked and what it has seen itself */
+    function peek(seat) {
+      const live = G.shells.filter(x => x === 'L').length;
+      return { live, blank: G.shells.length - live, n: G.shells.length, known: G.know[seat][0] || null, knowAt: G.know[seat] };
+    }
+    return { G, start, act, drop, view, peek };
+  }
+  function viewEvent(e, seat) {
+    if (!e.priv) return e;
+    const o = Object.assign({}, e); delete o.priv;
+    if (e.priv[seat]) o.info = e.priv[seat];
+    return o;
+  }
+
+  /* the dealers' heads. level 1 = nervous student, 2 = the man with the sack, who counts every shell */
+  function decide(eng, seat, level) {
+    const G = eng.G, me = G.seats[seat], P = eng.peek(seat);
+    const opps = G.seats.map((s, i) => i).filter(i => i !== seat && !G.seats[i].out);
+    const foe = opps.sort((a, b) => G.seats[a].lives - G.seats[b].lives)[0];
+    const has = it => me.items.indexOf(it);
+    const use = it => ({ t: 'item', i: has(it) });
+    const pLive = P.n ? P.live / P.n : 0;
+    let known = P.known;
+    if (!known && P.live === 0) known = 'B';
+    if (!known && P.live === P.n) known = 'L';
+    const sloppy = level === 1;
+    // heal first
+    if (has('vodka') >= 0 && me.lives < me.max && (!sloppy || Math.random() < .7)) return use('vodka');
+    if (!known && has('listen') >= 0 && (!sloppy || Math.random() < .6)) return use('listen');
+    if (!known && has('tally') >= 0 && P.n > 2 && !sloppy && Math.random() < .5) return use('tally');
+    if (known === 'B' && has('pliers') >= 0 && !sloppy && P.live > 0 && Math.random() < .3) return use('pliers');
+    if (!known && has('pliers') >= 0 && pLive >= .5 && P.n > 1 && (!sloppy || Math.random() < .4)) return use('pliers');
+    if (!known && has('shake') >= 0 && !sloppy && P.n > 2 && Math.random() < .2) return use('shake');
+    let target;
+    if (known === 'L') target = foe;
+    else if (known === 'B') target = sloppy && Math.random() < .25 ? foe : seat;
+    else if (pLive > .5) target = foe;
+    else if (pLive < .5) target = sloppy ? (Math.random() < .5 ? seat : foe) : seat;
+    else target = sloppy ? (Math.random() < .5 ? seat : foe) : foe;
+    if (sloppy && Math.random() < .12) target = target === seat ? foe : seat;   // panics
+    if (target !== seat && has('slug') >= 0 && !G.slug && (known === 'L' || (!sloppy && pLive >= .66))) return use('slug');
+    return { t: 'shoot', at: target };
+  }
+  return { create, viewEvent, decide, ITEMS, INFO };
+})();
+
+</script>
+<script>
+'use strict';
+/* Russian roulette: the table, the gun, the shells, every animation. Works for one dealer or for up to three masked players. */
+Object.assign(Snd, {
+  bang() { Snd.noise(1.1, { type: 'lowpass', freq: 1400, vol: 1, attack: .001, rate: .8 }); Snd.noise(.25, { freq: 3000, q: .4, vol: .7 }); Snd.tone(48, .9, { vol: .7, slide: -20 }); },
+  dry() { Snd.noise(.03, { freq: 3800, q: 5, vol: .5, wet: false }); Snd.tone(1800, .03, { type: 'square', vol: .05, wet: false }); },
+  pump() { Snd.noise(.09, { freq: 1200, q: 2, vol: .45 }); Snd.noise(.08, { freq: 2200, q: 3, vol: .4, at: .16 }); Snd.tone(160, .06, { vol: .2, at: .16, type: 'square' }); },
+  shell() { Snd.noise(.03, { freq: 5200, q: 6, vol: .3 }); Snd.tone(2600, .06, { type: 'triangle', vol: .05 }); Snd.noise(.03, { freq: 4800, q: 6, vol: .2, at: .09 }); },
+  load() { Snd.noise(.05, { freq: 1600, q: 3, vol: .4 }); Snd.tone(220, .05, { vol: .1, type: 'square', at: .02 }); },
+  heart() { Snd.tone(52, .16, { vol: .5 }); Snd.tone(46, .2, { vol: .4, at: .2 }); },
+  pour() { for (let i = 0; i < 10; i++) Snd.noise(.07, { freq: 900 + Math.random() * 700, q: 6, vol: .14, at: i * .07 }); },
+  gulp() { Snd.tone(180, .12, { vol: .2, slide: -80 }); Snd.tone(150, .12, { vol: .18, at: .3, slide: -60 }); }
+});
+
+function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onIdle = () => {} }) {
+  const N = seats.length, ART = RR_ART;
+  const W = () => room.clientWidth, H = () => room.clientHeight, CX = () => W() / 2;
+  const others = []; for (let k = 1; k < N; k++) others.push((mySeat + k) % N);
+  room.insertAdjacentHTML('beforeend', `<div class="rr-hud"><span class="rr-rnd"></span><span class="rr-left"></span></div>
+    <div class="rr-flash"></div><div class="rr-hurt"></div><div class="rr-black"></div><div class="rr-info" hidden></div>
+    <div class="rr-me"><b>${esc(seats[mySeat].nick)}</b><span class="pips"></span></div><div class="rr-turnme" hidden>Your turn</div>`);
+  const flashEl = $('.rr-flash', room), hurtEl = $('.rr-hurt', room), blackEl = $('.rr-black', room), infoEl = $('.rr-info', room);
+  const mk = (cls, src) => { const e = document.createElement('img'); e.className = cls; e.src = src; e.draggable = false; room.appendChild(e); return e; };
+  /* ---------- seats ---------- */
+  const actors = {};
+  let dealer = null;
+  const ph = createPlayerHands(room);
+  const meActor = { kind: 'me', seat: mySeat, get cx() { return CX(); }, get chinY() { return H(); }, L: ph.L, R: ph.R,
+    home(ms = 300) { ph.L.set('rest'); ph.R.set('rest'); return Promise.all([ph.L.to(CX() - 300, H() - 80, ms), ph.R.to(CX() + 300, H() - 80, ms)]); },
+    pips(n, max) { $('.rr-me .pips', room).innerHTML = pipHTML(n, max); }, turn(on) { $('.rr-turnme', room).hidden = !on; room.classList.toggle('myturn', !!on); } };
+  actors[mySeat] = meActor;
+  if (dealerKind) {
+    const s = others[0];
+    dealer = Dealers.create(dealerKind, room, { top: 6, reachY: 560 });
+    dealer.mood(dealerKind === 'pale' ? .8 : .1, false);
+    const tag = document.createElement('div'); tag.className = 'mg-tag dl-tag'; tag.innerHTML = `<b>${esc(seats[s].nick)}</b><span class="pips"></span>`; room.appendChild(tag);
+    actors[s] = { kind: 'dealer', seat: s, get cx() { return CX(); }, chinY: 160, get by() { return 300; }, L: dealer.L, R: dealer.R,
+      home(ms) { return dealer.home(ms); }, pips(n, max) { $('.pips', tag).innerHTML = pipHTML(n, max); }, turn(on) { tag.classList.toggle('turn', !!on); }, tag };
+  } else {
+    const xs = others.length === 1 ? [0] : others.length === 2 ? [-250, 250] : [-350, 0, 350];
+    others.forEach((s, i) => {
+      const g = createMaskGuy(room, { jacket: seats[s].jacket || JACKETS[s % 4], nick: seats[s].nick, scale: 2.2, x: CX() + xs[i] - 88, y: 58 });
+      actors[s] = { kind: 'mask', seat: s, g, get cx() { return g.cx; }, chinY: 58 + 150, get by() { return g.by; }, L: g.L, R: g.R,
+        home(ms) { return g.home(ms); }, pips: g.pips, turn: g.turn };
+      g.wrap.onclick = () => { if (canAct() && !seats[s].out) act({ t: 'shoot', at: s }); };
+    });
+  }
+  if (dealer) dealer.cv.style.cursor = 'pointer', dealer.cv.style.pointerEvents = 'auto', dealer.cv.onclick = () => { if (canAct()) act({ t: 'shoot', at: others[0] }); };
+  function pipHTML(n, max) { return Array.from({ length: max }, (_, i) => `<i class="pip${i < n ? '' : ' off'}"></i>`).join(''); }
+  function place() {
+    if (dealer) dealer.setRest(CX() - 175, 318, CX() + 175, 318);
+    ph.place(CX() - 300, CX() + 300, H() - 80);
+    gunRest(0); layoutItems(); positionProps();
+  }
+
+  /* ---------- the gun ---------- */
+  const SIZES = { side: [64, 12, 5], front: [92, 100, 1], back: [14, 39, 7] };
+  const gun = document.createElement('div'); gun.className = 'rr-gun'; const gi = document.createElement('img'); gi.draggable = false; gun.appendChild(gi); room.appendChild(gun);
+  let gview = null, gpos = { x: 0, y: 0, r: 0, s: 1 };
+  function gunSet(view, x, y, { r = 0, s = 1, ms = 0, flip = false, origin = '50% 50%', ease = 'cubic-bezier(.3,.7,.25,1)' } = {}) {
+    if (view !== gview) { gview = view; gi.src = ART[{ side: 'gunSide', front: 'gunFront', back: 'gunBack' }[view]]; const [w, h, k] = SIZES[view]; gun.style.width = w * k + 'px'; gun.style.height = h * k + 'px'; gi.style.width = '100%'; gi.style.height = '100%'; }
+    const [w, h, k] = SIZES[view];
+    gun.style.transformOrigin = origin;
+    const ox = origin === '50% 100%' ? h * k : h * k / 2;
+    gun.style.transition = ms ? `transform ${ms}ms ${ease}` : 'none';
+    gun.style.transform = `translate(${x - w * k / 2}px,${y - ox}px) rotate(${r}deg) scale(${s},${flip ? -s : s})`;
+    gpos = { x, y, r, s, view, origin };
+    return wait(ms);
+  }
+  const REST = () => ({ x: CX(), y: 452 });
+  function gunRest(ms = 0) { const p = REST(); return gunSet('side', p.x, p.y, { r: -4, ms }); }
+  function jitter(on) { gi.classList.toggle('jit', !!on); }
+  function recoil(dir = -1) { gi.animate([{ transform: 'translate(0,0)' }, { transform: `translate(0,${dir * 18}px) scale(1.04)` }, { transform: 'translate(0,0)' }], { duration: 260, easing: 'ease-out' }); }
+  function slugGlow(on) { gun.classList.toggle('slugged', !!on); }
+
+  /* ---------- props on the table ---------- */
+  let items = seats.map(s => (s.items || []).slice()), itemEls = {};
+  function itemSpot(seat, i, n) {
+    const a = actors[seat];
+    if (seat === mySeat) { const gap = 74; return { x: CX() - (n - 1) * gap / 2 + i * gap, y: H() - 190, k: 4 }; }
+    const gap = 46; return { x: a.cx - (n - 1) * gap / 2 + i * gap, y: a.kind === 'dealer' ? 340 : 330, k: 3 };
+  }
+  function layoutItems(ms = 0) {
+    for (let s = 0; s < N; s++) {
+      itemEls[s] = itemEls[s] || [];
+      const list = items[s], els = itemEls[s];
+      while (els.length > list.length) els.pop().remove();
+      while (els.length < list.length) { const e = document.createElement(s === mySeat ? 'button' : 'div'); e.className = 'rr-item' + (s === mySeat ? ' mine' : ''); e.innerHTML = '<img draggable="false">'; room.appendChild(e); els.push(e); }
+      list.forEach((it, i) => {
+        const e = els[i], p = itemSpot(s, i, list.length), sz = 14 * p.k;
+        if (e.dataset.it !== it) { e.dataset.it = it; $('img', e).src = ART.items[it]; e.dataset.tip = RREngine.INFO[it].name + ' — ' + RREngine.INFO[it].text; }
+        e.style.width = e.style.height = sz + 'px';
+        e.style.transition = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
+        e.style.transform = `translate(${p.x - sz / 2}px,${p.y - sz / 2}px)`;
+        if (s === mySeat) { e.dataset.i = i; e.onclick = () => { if (canAct()) act({ t: 'item', i: +e.dataset.i }); }; }
+      });
+      if (seats[s].out) els.forEach(e => e.classList.add('gone'));
+    }
+  }
+  /* Sack's own bottle and glass */
+  let bottle = null, glass = null, bottleLevel = 0;
+  if (dealerKind === 'sack') {
+    bottle = mk('rr-bottle', ART.bottle[0]); glass = mk('rr-glass', ART.glass[0]);
+  }
+  function positionProps() {
+    if (!bottle) return;
+    bottle.style.transition = 'none'; bottle.style.transform = `translate(${CX() + 250}px,${236}px)`;
+    glass.style.transition = 'none'; glass.style.transform = `translate(${CX() + 190}px,${300}px)`;
+  }
+  let spent = [];
+  function clearSpent() { spent.forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' })); setTimeout(() => { spent.forEach(e => e.remove()); spent = []; }, 320); }
+
+  /* ---------- helpers ---------- */
+  const busyQ = []; let running = false, state = null, myTurn = false, locked = false;
+  function canAct() { return myTurn && !running && !locked && !busyQ.length; }
+  function act(a) { if (!canAct()) { Snd.deny(); return; } myTurn = false; meActor.turn(false); renderRail(); onAct(a); }
+  function toClient(x, y) { const r = room.getBoundingClientRect(); return { x: r.left + x * App.scale, y: r.top + y * App.scale }; }
+  async function flash(strong = 1) {
+    flashEl.animate([{ opacity: strong }, { opacity: strong * .6, offset: .15 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+    room.classList.remove('quake'); void room.offsetWidth; room.classList.add('quake'); setTimeout(() => room.classList.remove('quake'), 500);
+  }
+  async function hurtMe(dmg) {
+    hurtEl.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: .7, offset: .5 }, { opacity: 0 }], { duration: 1600, easing: 'ease-out' });
+    blackEl.animate([{ opacity: 0 }, { opacity: .92, offset: .08 }, { opacity: .92, offset: .4 }, { opacity: 0 }], { duration: 1100, easing: 'steps(6,end)' });
+    FX.shake(); if (dmg > 1) setTimeout(FX.shake, 300);
+    Snd.heart(); setTimeout(Snd.heart, 700);
+    await wait(1200);
+  }
+  function showInfo(html, ms = 1900) { infoEl.innerHTML = html; infoEl.hidden = false; infoEl.classList.remove('on'); void infoEl.offsetWidth; infoEl.classList.add('on'); return wait(ms).then(() => { infoEl.hidden = true; }); }
+  const shellImg = sh => sh === 'L' ? ART.shellLive : ART.shellBlank;
+  async function ejectShell(sh, from, side = 1) {
+    const e = mk('rr-shell', shellImg(sh)); spent.push(e);
+    const lx = CX() + side * (140 + Math.random() * 140), ly = 480 + Math.random() * 60, rot = 70 + Math.random() * 60;
+    Snd.pump();
+    e.animate([{ transform: `translate(${from.x}px,${from.y}px) rotate(0deg)` }, { transform: `translate(${(from.x + lx) / 2}px,${Math.min(from.y, ly) - 120}px) rotate(${rot * 2}deg)`, offset: .45 }, { transform: `translate(${lx}px,${ly}px) rotate(${rot * 4}deg)` }],
+      { duration: 620, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
+    setTimeout(Snd.shell, 600);
+    await wait(650);
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ---------- picking up / aiming / putting down ---------- */
+  async function pickUp(a) {
+    const g = REST();
+    a.R.set('grab'); await a.R.to(g.x + 40, g.y - 6, 380);
+  }
+  /* returns the muzzle point (room coords) once the gun is aimed */
+  async function aim(a, at) {
+    const tg = actors[at];
+    if (a.kind === 'me') {
+      if (at === mySeat) {
+        const y = H() * .5 + 20;
+        gunSet('front', CX(), H() + 260, { s: 2.25 }); await wait(16);
+        a.L.set('grab'); a.R.set('grab');
+        await Promise.all([gunSet('front', CX(), y, { s: 3.25, ms: 700 }), a.L.to(CX() - 150, y + 120, 700), a.R.to(CX() + 150, y + 120, 700)]);
+        jitter(true);
+        return { x: CX(), y: y - 40 };
+      }
+      const P = { x: CX(), y: H() + 30 }, r = Math.atan2(tg.cx - P.x, P.y - tg.chinY) * 180 / Math.PI;
+      gunSet('back', P.x, P.y + 260, { r, origin: '50% 100%' }); await wait(16);
+      const pt = d => ({ x: P.x + Math.sin(r * Math.PI / 180) * d, y: P.y - Math.cos(r * Math.PI / 180) * d });
+      const l = pt(200), rr = pt(70);
+      a.L.set('grab'); a.R.set('grab');
+      await Promise.all([gunSet('back', P.x, P.y, { r, origin: '50% 100%', ms: 600 }), a.L.to(l.x - 44, l.y + 10, 600), a.R.to(rr.x + 56, rr.y, 600)]);
+      return pt(273);
+    }
+    if (at === mySeat) {   // the barrel turns to you
+      const y = 360;
+      a.L.set('grab'); a.R.set('grab');
+      gunSet('front', a.cx, y - 40, { s: 1 });
+      await Promise.all([gunSet('front', a.cx, y, { s: 2.25, ms: 700 }), a.L.to(a.cx - 115, y + 70, 700), a.R.to(a.cx + 115, y + 70, 700)]);
+      await gunSet('front', a.cx, y + 10, { s: 2.6, ms: 900, ease: 'linear' });
+      return { x: a.cx, y: y - 10 };
+    }
+    if (at === a.seat) {   // under his own chin
+      const len = 320 * (a.kind === 'mask' ? .8 : 1), top = a.chinY + 6, x = a.cx + (a.kind === 'mask' ? 6 : 26), y = top + len / 2;
+      a.L.set('grab'); a.R.set('grab');
+      await Promise.all([gunSet('side', x, y + 80, { r: -90, s: len / 320, ms: 500 }), a.L.to(x - 12, top + len * .42 + 80, 500), a.R.to(x + 12, top + len * .82 + 80, 500)]);
+      await Promise.all([gunSet('side', x, y, { r: -90, s: len / 320, ms: 700 }), a.L.to(x - 12, top + len * .42, 700), a.R.to(x + 12, top + len * .82, 700)]);
+      return { x, y: top };
+    }
+    // at another masked player
+    const fx = a.cx, fy = a.by - 40, dx = tg.cx - fx, dy = tg.chinY + 40 - fy, r = Math.atan2(dy, dx) * 180 / Math.PI, left = dx < 0;
+    const gx = fx + Math.cos(r * Math.PI / 180) * 110, gy = fy + Math.sin(r * Math.PI / 180) * 110;
+    a.L.set('grab'); a.R.set('grab');
+    await Promise.all([gunSet('side', gx, gy, { r, s: .8, flip: left, ms: 650 }), a.L.to(gx + Math.cos(r * Math.PI / 180) * 60, gy + 10, 650), a.R.to(gx - Math.cos(r * Math.PI / 180) * 70, gy + 14, 650)]);
+    return { x: gx + Math.cos(r * Math.PI / 180) * 128, y: gy + Math.sin(r * Math.PI / 180) * 128 };
+  }
+  async function putDown(a) {
+    jitter(false);
+    await Promise.all([gunRest(520), a.R.to(REST().x + 40, REST().y - 6, 520), a.L.to(REST().x - 60, REST().y + 10, 520)]);
+    await a.home(380);
+  }
+
+  /* ---------- reactions ---------- */
+  async function react(at, live, dmg) {
+    const a = actors[at];
+    if (a.kind === 'me') { if (live) await hurtMe(dmg); else await wait(300); return; }
+    if (a.kind === 'mask') { if (live) await a.g.hit(); else await a.g.flinch(); return; }
+    if (dealerKind === 'pale') {
+      if (live) { dealer.st.dy = -8; await dealer.frames([['cover1', 160], ['cover2', 160], ['cover1', 160], ['cry', 900]]); dealer.st.dy = 0; dealer.draw(); }
+      else await dealer.frames([['exhale', 900], ['anxious', 300]]);
+    } else if (dealerKind === 'sack') {
+      if (live) { dealer.st.dy = -6; await dealer.frames([['tip', 500], ['lookDL', 600], ['sway', 300]]); dealer.st.dy = 0; dealer.draw(); }
+      else await dealer.frames([['sway', 500], ['idle', 200]]);
+    }
+  }
+
+  /* ---------- a shot, start to finish ---------- */
+  async function shot(e) {
+    const a = actors[e.s], self = e.s === e.at;
+    if (a.kind === 'dealer') dealer.busy++;
+    if (a.kind === 'mask') a.g.tremble = true;
+    await pickUp(a);
+    const muzzle = await aim(a, e.at);
+    if (dealerKind === 'pale' && a.kind === 'dealer') jitter(true);
+    if (a.kind !== 'me' || self) { Snd.heart(); await wait(500); Snd.heart(); }
+    await wait(a.kind === 'me' ? (self ? 900 : 500) : 700 + Math.random() * 700);
+    const live = e.shell === 'L';
+    if (live) {
+      Snd.bang(); flash(e.at === mySeat ? 1 : .85); recoil(gpos.view === 'back' ? 1 : -1);
+      const c = toClient(muzzle.x, muzzle.y); FX.sparks(c.x, c.y, 50, '#ffcf7a');
+    } else {
+      Snd.dry(); gi.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,3px)' }, { transform: 'translate(0,0)' }], { duration: 120 });
+    }
+    slugGlow(false);
+    await Promise.all([react(e.at, live, e.dmg), wait(300)]);
+    if (actors[e.at]) actors[e.at].pips(e.lives, seats[e.at].max);
+    seats[e.at].lives = e.lives;
+    // pump: the spent shell flies out and lands on the table, showing its colour
+    await ejectShell(e.shell, { x: gpos.x, y: gpos.y }, a.kind === 'me' ? 1 : (gpos.x < CX() ? -1 : 1));
+    if (a.kind === 'mask') a.g.tremble = false;
+    await putDown(a);
+    if (a.kind === 'dealer') { dealer.busy--; if (dealerKind === 'pale') dealer.pose(null); }
+    updLeft(-1);
+  }
+
+  /* ---------- items ---------- */
+  async function useItem(e) {
+    const a = actors[e.s], els = itemEls[e.s], el = els[e.i];
+    if (!el) return;
+    els.splice(e.i, 1); items[e.s].splice(e.i, 1);
+    if (a.kind === 'dealer') dealer.busy++;
+    const p0 = el.getBoundingClientRect(), r0 = room.getBoundingClientRect();
+    const sx = (p0.left - r0.left) / App.scale, sy = (p0.top - r0.top) / App.scale;
+    a.R.set('pinch');
+    if (a.kind !== 'me') await a.R.to(sx + 20, sy + 30, 380);
+    el.style.transition = 'transform 500ms cubic-bezier(.3,.7,.25,1)'; el.style.zIndex = 70;
+    const G = REST();
+    if (e.it === 'vodka') {
+      if (dealerKind === 'sack' && a.kind === 'dealer') { el.remove(); await sackDrink(true); }
+      else {
+        const mx = a.kind === 'me' ? CX() : a.cx, my = a.kind === 'me' ? H() - 40 : a.chinY;
+        el.style.transform = `translate(${mx - 28}px,${my - 20}px) scale(1.4)`; if (a.kind !== 'me') a.R.to(mx + 20, my + 10, 500);
+        await wait(520); Snd.gulp();
+        if (a.kind === 'dealer') await dealer.frames([['exhale', 700]]); else if (a.kind === 'mask') await a.g.flinch(); else await wait(500);
+        el.remove();
+      }
+      seats[e.s].lives = e.lives; a.pips(e.lives, seats[e.s].max);
+      if (a.kind !== 'me') { const c = toClient(a.cx, a.chinY); FX.sparks(c.x, c.y, 16, '#9fe3a0'); }
+    } else {
+      el.style.transform = `translate(${G.x - 40}px,${G.y - 110}px) scale(1.5)`; if (a.kind !== 'me') a.R.to(G.x, G.y - 60, 500);
+      await wait(560);
+      if (e.it === 'listen') { Snd.heart(); await wait(700); }
+      if (e.it === 'tally') await wait(500);
+      if (e.it === 'shake') { gi.classList.add('rattle'); for (let i = 0; i < 4; i++) { Snd.shell(); await wait(110); } gi.classList.remove('rattle'); }
+      if (e.it === 'slug') { slugGlow(true); Snd.load(); await wait(400); }
+      el.style.transition = 'opacity 300ms'; el.style.opacity = 0; setTimeout(() => el.remove(), 320);
+      if (e.it === 'pliers') { await ejectShell(e.shell, { x: G.x, y: G.y }, a.kind === 'me' ? 1 : -1); updLeft(-1); await showInfo(`<img src="${shellImg(e.shell)}"><b class="${e.shell === 'L' ? 'live' : ''}">${e.shell === 'L' ? 'LIVE' : 'BLANK'}</b>`, 1300); }
+    }
+    if (e.info) await showInfo(`<img src="${shellImg(e.info.shell)}"><b class="${e.info.shell === 'L' ? 'live' : ''}">${e.info.shell === 'L' ? 'LIVE' : 'BLANK'}</b><span>${e.info.pos === 0 ? 'next shell' : 'shell ' + (e.info.pos + 1)}</span>`, 2200);
+    if (a.kind === 'dealer') dealer.busy--;
+    await a.home(320);
+    layoutItems(300);
+  }
+  /* Sack pours from his bottle, then drinks */
+  async function sackDrink(heal) {
+    if (!bottle) return;
+    dealer.busy++;
+    const R = dealer.R, bx = CX() + 250, by = 236, gx = CX() + 190, gy = 300;
+    R.set('grab'); await R.to(bx + 20, by + 60, 420);
+    bottle.style.transition = 'transform 520ms cubic-bezier(.3,.7,.25,1)'; bottle.style.transform = `translate(${gx + 6}px,${gy - 96}px) rotate(-118deg)`;
+    await R.to(gx + 44, gy - 40, 520);
+    Snd.pour();
+    for (let f = 1; f <= 4; f++) { glass.src = RR_ART.glass[f]; await wait(190); }
+    bottleLevel = Math.min(5, bottleLevel + 1); bottle.src = RR_ART.bottle[bottleLevel];
+    bottle.style.transform = `translate(${bx}px,${by}px) rotate(0deg)`; await R.to(bx + 20, by + 60, 520);
+    await R.to(gx + 30, gy + 20, 300); glass.style.visibility = 'hidden'; R.set('glass');
+    await R.to(CX() + 60, 230, 420); R.show(false);
+    dealer.pose('drink'); Snd.gulp(); await wait(900); dealer.pose(null);
+    R.show(true); await R.to(gx + 30, gy + 20, 400);
+    glass.src = RR_ART.glass[0]; glass.style.visibility = 'visible'; R.set('rest');
+    await dealer.home(360);
+    dealer.busy--;
+  }
+
+  /* ---------- loading the gun ---------- */
+  async function showLoad(e) {
+    clearSpent(); updLeft(0, true);
+    $('.rr-rnd', room).textContent = 'Round ' + e.round;
+    const list = [...Array(e.live).fill('L'), ...Array(e.blank).fill('B')], n = list.length, gap = 40;
+    const els = list.map((sh, i) => { const x = CX() - (n - 1) * gap / 2 + i * gap - 15, el = mk('rr-shell up', shellImg(sh)); el.style.transform = `translate(${x}px,330px)`; el.animate([{ opacity: 0, transform: `translate(${x}px,300px)` }, { opacity: 1, transform: `translate(${x}px,330px)` }], { duration: 260, delay: i * 70, fill: 'backwards' }); return el; });
+    for (let i = 0; i < n; i++) setTimeout(Snd.shell, i * 70);
+    await wait(1900 + n * 70);
+    const G = REST();
+    for (let i = 0; i < n; i++) {
+      const el = els[n - 1 - i];
+      el.animate([{ opacity: 1 }, { transform: `translate(${G.x - 30}px,${G.y - 10}px) rotate(90deg)`, opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => el.remove(), 230); Snd.load(); updLeft(1);
+      await wait(150);
+    }
+    Snd.pump(); await wait(300);
+    // new items slide in from the dark
+    for (let s = 0; s < N; s++) items[s].push(...(e.dealt[s] || []));
+    layoutItems(0);
+    for (let s = 0; s < N; s++) {
+      const els2 = itemEls[s], k = (e.dealt[s] || []).length;
+      els2.slice(els2.length - k).forEach((el, j) => { el.animate([{ opacity: 0, translate: '0 -40px' }, { opacity: 1, translate: '0 0' }], { duration: 300, delay: j * 120, easing: 'ease-out', fill: 'backwards' }); setTimeout(Snd.card, j * 120); });
+    }
+    await wait(500);
+  }
+  let leftN = 0;
+  function updLeft(d, reset) { if (reset) leftN = 0; leftN = Math.max(0, leftN + d); $('.rr-left', room).innerHTML = Array.from({ length: leftN }, () => `<i></i>`).join(''); }
+
+  /* ---------- someone is out ---------- */
+  async function knockOut(s, left) {
+    const a = actors[s]; seats[s].out = true; a.pips(0, seats[s].max);
+    if (a.kind === 'mask') { a.g.knockOut(); (itemEls[s] || []).forEach(e => e.classList.add('gone')); if (left) await showInfo(`<b>${esc(seats[s].nick)} left</b>`, 1200); return; }
+    if (a.kind === 'dealer') {
+      dealer.busy++;
+      if (dealerKind === 'sack') { await wait(300); await dealer.dealerLoses(); }
+      else {
+        blackEl.style.transition = 'opacity 400ms steps(4,end)'; blackEl.style.opacity = 1; Snd.heart(); await wait(1800);
+        dealer.destroy(); actors[s].tag.remove(); (itemEls[s] || []).forEach(e => e.remove()); itemEls[s] = []; items[s] = [];
+        blackEl.style.transition = 'opacity 1200ms steps(6,end)'; blackEl.style.opacity = 0; await wait(1500);
+      }
+      return;
+    }
+    // you
+    blackEl.style.transition = 'opacity 260ms steps(3,end)'; blackEl.style.opacity = 1; await wait(1600);
+  }
+
+  /* ---------- the queue ---------- */
+  async function playOne(e) {
+    if (e.k === 'load') return showLoad(e);
+    if (e.k === 'turn') { setTurn(e.s); return; }
+    if (e.k === 'item') return useItem(e);
+    if (e.k === 'shot') return shot(e);
+    if (e.k === 'out') return knockOut(e.s, e.left);
+    if (e.k === 'over') return wait(400);
+  }
+  let turnSeat = -1;
+  function setTurn(s) {
+    turnSeat = s;
+    Object.values(actors).forEach(a => a.turn(false));
+    if (actors[s]) actors[s].turn(true);
+  }
+  async function pump() {
+    if (running) return; running = true;
+    while (busyQ.length) {
+      const { evs, st } = busyQ.shift();
+      for (const e of evs) { try { await playOne(e); } catch (err) { console.error(err); } }
+      if (st) sync(st);
+    }
+    running = false;
+    myTurn = !!state && !state.over && state.turn === mySeat;
+    meActor.turn(myTurn); renderRail();
+    onIdle(state);
+  }
+  function sync(st) {
+    state = st;
+    st.seats.forEach((s, i) => { seats[i].lives = s.lives; seats[i].out = s.out; if (actors[i] && !(actors[i].kind === 'dealer' && s.out)) actors[i].pips(s.lives, s.max); items[i] = s.items.slice(); });
+    layoutItems(200); slugGlow(st.slug); leftN = st.left; updLeft(0);
+  }
+  /* rail with the shooting buttons lives outside the room */
+  let railEl = null;
+  function renderRail() {
+    if (!railEl) return;
+    const go = myTurn && !running;
+    railEl.innerHTML = others.filter(s => !seats[s].out).map((s, i) => `<button class="btn red big" data-at="${s}" type="button" ${go ? '' : 'disabled'}>Shoot ${esc(seats[s].nick)} <span class="k">${i + 1}</span></button>`).join('') +
+      `<button class="btn big" data-at="${mySeat}" type="button" ${go ? '' : 'disabled'}>Shoot yourself <span class="k">S</span></button>`;
+    $$('[data-at]', railEl).forEach(b => b.onclick = () => act({ t: 'shoot', at: +b.dataset.at }));
+  }
+  function key(e) {
+    const k = e.key.toLowerCase();
+    if (k === 's') return act({ t: 'shoot', at: mySeat });
+    const live = others.filter(s => !seats[s].out), n = parseInt(k, 10);
+    if (n >= 1 && n <= live.length) act({ t: 'shoot', at: live[n - 1] });
+  }
+  place();
+  seats.forEach((s, i) => actors[i] && actors[i].pips(s.lives ?? 3, s.max ?? s.lives ?? 3));
+  return {
+    play(evs, st) { busyQ.push({ evs, st }); pump(); },
+    bindRail(el) { railEl = el; renderRail(); },
+    key, place, get dealer() { return dealer; }, sackDrink,
+    lock(v) { locked = v; renderRail(); },
+    destroy() { if (dealer) dealer.destroy(); Object.values(actors).forEach(a => a.g && a.g.destroy()); ph.remove(); $$('.rr-item,.rr-shell,.rr-gun,.rr-bottle,.rr-glass,.rr-hud,.rr-flash,.rr-hurt,.rr-black,.rr-info,.rr-me,.rr-turnme,.dl-tag', room).forEach(e => e.remove()); }
+  };
+}
+
+/* ---------- single player: you against Wendell (normal) or Sack (hard) ---------- */
+(() => {
+  const V = $('#v-rr');
+  const MIN = 1000;
+  const MODES = {
+    pale: { diff: 'Normal', lives: 3, pay: 2, level: 1, blurb: 'He has never held a gun. He is holding one now.' },
+    sack: { diff: 'Hard', lives: 4, pay: 3, level: 2, blurb: 'Brought his own bottle. Counts every shell.' }
+  };
+  V.innerHTML = App.header('Russian Roulette', '') + `
+    <div class="picker rr-pick" id="rr-pick">
+      <div class="booths two">${['pale', 'sack'].map(k => `
+        <button class="booth b-${k}" type="button" data-k="${k}"><div class="pk-art"></div>
+          <div class="pk-tx"><span class="diff d-${k === 'pale' ? 'pale' : 'tv'}">${MODES[k].diff}</span><h3>${Dealers.INFO[k].name}</h3><p>${MODES[k].blurb}</p><small>${MODES[k].lives} lives each · win pays ${MODES[k].pay}×</small></div>
+          <span class="btn ${k === 'sack' ? 'red' : 'gold'}">Sit down</span></button>`).join('')}</div>
+      <div class="rr-stake"><div id="rr-bet"></div></div>
+    </div>
+    <div class="rr" id="rr-game" hidden>
+      <div class="room rr-room grow" id="rr-room"><div class="lampcone"></div><div class="rr-table"></div></div>
+      <div class="rail rr-rail"><div class="rr-pot"><span>Stake</span><b id="rr-stakev">$0</b><span>Win</span><b id="rr-winv">$0</b></div><div class="acts" id="rr-acts"></div><button class="btn ghost" id="rr-leave" type="button">Leave</button></div>
+    </div>`;
+  $$('#rr-pick .booth').forEach(b => { $('.pk-art', b).appendChild(Dealers.portrait(b.dataset.k, 2)); b.onclick = () => sit(b.dataset.k); });
+  const bp = BetPanel($('#rr-bet'), { start: MIN, label: 'Stake (min $1,000)' });
+  const room = $('#rr-room');
+  let T = null, eng = null, stake = 0, kind = null, playing = false;
+  function sit(k) {
+    const v = bp.get();
+    if (v < MIN) { App.toast(`Minimum stake is ${App.money(MIN)}`, 'bad'); Snd.deny(); return; }
+    if (!App.take(v, { min: false })) return;
+    Snd.click(); kind = k; stake = v; playing = true;
+    $('#rr-stakev').textContent = App.money(stake); $('#rr-winv').textContent = App.money(stake * MODES[k].pay);
+    $('#rr-pick').hidden = true; $('#rr-game').hidden = false; App.fit();
+    const M = MODES[k], nick = App.S.nick || 'You';
+    eng = RREngine.create({ players: [{ nick }, { nick: Dealers.INFO[k].name }], lives: M.lives });
+    T = RRTable(room, { seats: eng.G.seats.map(s => Object.assign({}, s)), mySeat: 0, dealerKind: k, onAct: a => step(0, a), onIdle });
+    T.bindRail($('#rr-acts'));
+    requestAnimationFrame(() => { App.fit(); T.place(); });
+    setTimeout(() => T.play(eng.start(), eng.view(0)), 500);
+  }
+  function step(seat, a) {
+    const evs = eng.act(seat, a);
+    if (!evs) { Snd.deny(); App.toast(a.t === 'item' ? 'Not now' : 'Not your turn', 'bad'); if (seat === 0) T.play([], eng.view(0)); return; }
+    T.play(evs.map(e => RREngine.viewEvent(e, 0)), eng.view(0));
+  }
+  let drinks = 0;
+  function onIdle(st) {
+    if (!playing || !st) return;
+    if (st.over) return finish(st.winner === 0);
+    if (st.turn === 1) {
+      const think = kind === 'pale' ? 900 + Math.random() * 1400 : 700 + Math.random() * 700;
+      setTimeout(async () => {
+        if (!playing) return;
+        if (kind === 'sack' && Math.random() < .3 && drinks < 5) { drinks++; await T.sackDrink(false); }
+        if (playing) step(1, RREngine.decide(eng, 1, MODES[kind].level));
+      }, think);
+    }
+  }
+  async function finish(won) {
+    playing = false;
+    const M = MODES[kind];
+    if (won) {
+      const pay = stake * M.pay; App.pay(pay); App.roundDone(pay - stake);
+      FX.coins(innerWidth / 2, innerHeight / 2, 40); Snd.win(3);
+      App.modal({ title: 'You walked out', body: `<p class="big-res up">+${App.money(pay - stake)}</p>`, actions: [{ label: 'Leave', cls: 'gold', fn: leave }] });
+    } else {
+      App.roundDone(-stake); Snd.lose();
+      App.modal({ title: 'Lights out', bad: true, body: `<p class="big-res down">−${App.money(stake)}</p>`, actions: [{ label: 'Leave', cls: 'red', fn: leave }] });
+    }
+  }
+  async function leave() { await App.endToLobby(); teardown(); }
+  function teardown() { playing = false; if (T) T.destroy(); T = null; eng = null; drinks = 0; $('#rr-game').hidden = true; $('#rr-pick').hidden = false; App.fit(); }
+  $('#rr-leave').onclick = () => {
+    if (!playing) return leave();
+    App.modal({ title: 'Walk away?', bad: true, body: `<p>Your stake of <b>${App.money(stake)}</b> stays on the table.</p>`, actions: [{ label: 'Stay' }, { label: 'Walk away', cls: 'red', fn: () => { App.roundDone(-stake); leave(); } }] });
+  };
+  $('[data-help]', V).onclick = () => App.help('Russian Roulette', `<ul>
+    <li>A shotgun is loaded with red <b>live</b> shells and grey <b>blank</b> ones. You see how many of each, then they go in, in an unknown order.</li>
+    <li>On your turn shoot the dealer or yourself. Shoot yourself with a blank and you go again.</li>
+    <li>A live shell takes one life. Lose them all and it is over.</li>
+    <li>Each load deals everyone two items. Click yours on the table to use them.</li>
+    ${RREngine.ITEMS.map(k => `<li><b>${RREngine.INFO[k].name}:</b> ${RREngine.INFO[k].text}</li>`).join('')}
+    <li>Wendell pays 2× your stake, Sack 3×. Minimum stake $1,000.</li>
+    <li>Keys: 1 shoot him, S shoot yourself.</li></ul>`);
+  addEventListener('resize', () => { if (T) T.place(); });
+  App.games.rr = {
+    enter() { if (T) T.place(); },
+    leave() {},
+    pending: () => playing ? stake : 0,
+    key(e) { if (T) T.key(e); }
+  };
+})();
+
+</script>
+<script>
+'use strict';
+/* Networking. Players find each other through a public PeerJS broker, then talk directly over WebRTC.
+   A room is a peer with a known id. A tiny directory peer lists open rooms; whichever tab claims it first serves it.
+   With ?mock in the URL a BroadcastChannel stands in for the network (tabs of one browser), for testing. */
+const Net = (() => {
+  const PFX = 'tilt7x', VER = 1, DIR = PFX + '-dir';
+  const MOCK = /[?&]mock\b/.test(location.search);
+
+  /* ---------- tiny event emitter ---------- */
+  class Em { constructor() { this._h = {}; } on(e, f) { (this._h[e] = this._h[e] || []).push(f); return this; } off(e, f) { this._h[e] = (this._h[e] || []).filter(x => x !== f); } emit(e, ...a) { (this._h[e] || []).slice().forEach(f => { try { f(...a); } catch (err) { console.error(err); } }); } }
+
+  /* ---------- mock transport (same API surface as PeerJS) ---------- */
+  class MockConn extends Em {
+    constructor(peer, remote, cid, metadata) { super(); this.peer = remote; this._p = peer; this.cid = cid; this.metadata = metadata; this.open = false; }
+    send(d) { if (this.open) this._p._bc.postMessage({ t: 'msg', cid: this.cid, to: this.peer, from: this._p.id, d: JSON.parse(JSON.stringify(d)) }); }
+    close() { if (!this.open) return; this.open = false; this._p._bc.postMessage({ t: 'cls', cid: this.cid, to: this.peer }); delete this._p._conns[this.cid]; this.emit('close'); }
+  }
+  class MockPeer extends Em {
+    constructor(id) {
+      super(); this.id = id || 'm' + Math.random().toString(36).slice(2, 10); this._conns = {}; this._pend = {}; this.destroyed = false;
+      this._bc = new BroadcastChannel('tilt-mock');
+      this._bc.onmessage = ev => this._msg(ev.data);
+      let taken = false; this._claim = Math.random();
+      this._waitWho = v => { if (v === this.id) taken = true; };
+      this._bc.postMessage({ t: 'who', id: this.id });
+      setTimeout(() => { this._waitWho = null; if (taken) { this.emit('error', { type: 'unavailable-id' }); this.destroy(); } else { this._ok = true; this.emit('open', this.id); } }, 250);
+    }
+    _msg(m) {
+      if (this.destroyed) return;
+      if (m.t === 'who' && m.id === this.id && this._ok) this._bc.postMessage({ t: 'here', id: this.id });
+      if (m.t === 'here' && this._waitWho) this._waitWho(m.id);
+      if (!this._ok) return;
+      if (m.t === 'conn' && m.to === this.id) { const c = new MockConn(this, m.from, m.cid, m.meta); c.open = true; this._conns[m.cid] = c; this._bc.postMessage({ t: 'acc', cid: m.cid, to: m.from }); this.emit('connection', c); setTimeout(() => c.emit('open'), 10); }
+      if (m.t === 'acc' && m.to === this.id && this._pend[m.cid]) { const c = this._pend[m.cid]; delete this._pend[m.cid]; c.open = true; this._conns[m.cid] = c; c.emit('open'); }
+      if (m.t === 'msg' && m.to === this.id && this._conns[m.cid]) this._conns[m.cid].emit('data', m.d);
+      if (m.t === 'cls' && m.to === this.id && this._conns[m.cid]) { const c = this._conns[m.cid]; delete this._conns[m.cid]; c.open = false; c.emit('close'); }
+    }
+    connect(id, o = {}) {
+      const cid = Math.random().toString(36).slice(2), c = new MockConn(this, id, cid, o.metadata); this._pend[cid] = c;
+      this._bc.postMessage({ t: 'conn', from: this.id, to: id, cid, meta: o.metadata });
+      setTimeout(() => { if (this._pend[cid]) { delete this._pend[cid]; this.emit('error', { type: 'peer-unavailable', message: id }); } }, 1200);
+      return c;
+    }
+    destroy() { if (this.destroyed) return; Object.values(this._conns).forEach(c => c.close()); this.destroyed = true; setTimeout(() => this._bc.close(), 50); }
+  }
+
+  /* ---------- loading PeerJS ---------- */
+  let libP = null;
+  function lib() {
+    if (MOCK) return Promise.resolve(MockPeer);
+    if (window.Peer) return Promise.resolve(window.Peer);
+    if (libP) return libP;
+    const srcs = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+    libP = new Promise((res, rej) => {
+      const tryOne = i => {
+        if (i >= srcs.length) { libP = null; return rej(new Error('lib')); }
+        const s = document.createElement('script'); s.src = srcs[i]; s.async = true;
+        s.onload = () => window.Peer ? res(window.Peer) : tryOne(i + 1);
+        s.onerror = () => { s.remove(); tryOne(i + 1); };
+        document.head.appendChild(s);
+      };
+      tryOne(0);
+    });
+    return libP;
+  }
+  /* a peer with a fixed id (or random). resolves once it is registered with the broker */
+  async function peer(id) {
+    const P = await lib();
+    return new Promise((res, rej) => {
+      let p;
+      try { p = MOCK ? new P(id) : new P(id, { debug: 0 }); } catch (e) { return rej(e); }
+      const to = setTimeout(() => { rej(new Error('timeout')); try { p.destroy(); } catch (e) {} }, 12000);
+      p.on('open', () => { clearTimeout(to); res(p); });
+      p.on('error', e => { clearTimeout(to); rej(e); });
+    });
+  }
+  function connect(p, id, meta) {
+    return new Promise((res, rej) => {
+      const c = p.connect(id, { reliable: true, serialization: 'json', metadata: meta });
+      const to = setTimeout(() => { p.off && p.off('error', onErr); rej(new Error('timeout')); }, 10000);
+      const onErr = e => { if (e && e.type === 'peer-unavailable') { clearTimeout(to); rej(e); } };
+      p.on('error', onErr);
+      c.on('open', () => { clearTimeout(to); p.off && p.off('error', onErr); res(c); });
+      c.on('error', e => { clearTimeout(to); rej(e); });
+    });
+  }
+  const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'room';
+  const roomId = name => PFX + '-r-' + slug(name) + '-' + hash(name);
+  function hash(s) { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return (h % 46656).toString(36); }
+
+  /* ---------- directory of open rooms ---------- */
+  const Dir = (() => {
+    let mode = null, dirPeer = null, myPeer = null, conn = null, rooms = new Map(), mine = null, ticking = null, starting = null, listWait = [];
+    const fresh = () => { const now = Date.now(); for (const [k, r] of rooms) if (now - r.seen > 16000) rooms.delete(k); return [...rooms.values()].map(r => r.info); };
+    function serve(p) {
+      mode = 'serve'; dirPeer = p;
+      p.on('connection', c => {
+        c.on('data', m => {
+          if (!m) return;
+          if (m.t === 'reg' && m.room) rooms.set(m.room.id, { info: m.room, seen: Date.now() });
+          if (m.t === 'unreg') rooms.delete(m.id);
+          if (m.t === 'list') c.send({ t: 'rooms', list: fresh() });
+        });
+      });
+      p.on('disconnected', () => { try { p.reconnect(); } catch (e) {} });
+    }
+    async function ensure() {
+      if (mode === 'serve' && dirPeer && !dirPeer.destroyed) return;
+      if (mode === 'client' && conn && conn.open) return;
+      if (starting) return starting;
+      starting = (async () => {
+        try { serve(await peer(DIR)); }
+        catch (e) {
+          if (!myPeer || myPeer.destroyed) myPeer = await peer();
+          conn = await connect(myPeer, DIR);
+          mode = 'client';
+          conn.on('data', m => { if (m && m.t === 'rooms') { const w = listWait; listWait = []; w.forEach(f => f(m.list)); } });
+          conn.on('close', () => { mode = null; conn = null; });
+        }
+      })().finally(() => { starting = null; });
+      return starting;
+    }
+    async function list() {
+      await ensure();
+      if (mode === 'serve') return fresh();
+      return new Promise(res => { listWait.push(res); conn.send({ t: 'list' }); setTimeout(() => { const i = listWait.indexOf(res); if (i >= 0) { listWait.splice(i, 1); res([]); } }, 3000); });
+    }
+    function announce(info) {
+      mine = info;
+      const push = async () => {
+        if (!mine) return;
+        try { await ensure(); if (mode === 'serve') rooms.set(mine.id, { info: mine, seen: Date.now() }); else conn.send({ t: 'reg', room: mine }); } catch (e) {}
+      };
+      push(); clearInterval(ticking); ticking = setInterval(push, 5000);
+    }
+    function withdraw() {
+      if (mine) { const id = mine.id; if (mode === 'serve') rooms.delete(id); else if (conn && conn.open) conn.send({ t: 'unreg', id }); }
+      mine = null; clearInterval(ticking);
+    }
+    return { list, announce, withdraw, ensure };
+  })();
+
+  /* ---------- hosting a room ---------- */
+  async function host(cfg) {
+    const id = roomId(cfg.name);
+    let p;
+    try { p = await peer(id); } catch (e) { if (e && e.type === 'unavailable-id') throw new Error('taken'); throw e; }
+    const R = new Em();
+    const info = () => ({ id, name: cfg.name, game: cfg.game, max: cfg.max, stake: cfg.stake, free: cfg.free, n: R.players.length, started: R.started, ver: VER });
+    R.id = id; R.cfg = cfg; R.started = false; R.closed = false;
+    R.players = [{ seat: 0, nick: cfg.nick, jacket: JACKETS[0], local: true, conn: null, live: true }];
+    const lobby = () => ({ t: 'lobby', room: info(), players: R.players.map(x => ({ seat: x.seat, nick: x.nick, jacket: x.jacket, live: x.live })) });
+    const bcast = () => { const m = lobby(); R.players.forEach(x => x.conn && x.conn.open && x.conn.send(m)); R.emit('players', R.players); if (!R.started) Dir.announce(info()); };
+    p.on('connection', c => {
+      let me = null, last = Date.now();
+      c.on('data', m => {
+        last = Date.now();
+        if (!m) return;
+        if (m.t === 'hello') {
+          if (m.ver !== VER) return c.send({ t: 'deny', why: 'Different game version. Reload the page.' });
+          if (R.started) return c.send({ t: 'deny', why: 'The game has already started.' });
+          if (R.players.length >= cfg.max) return c.send({ t: 'deny', why: 'The room is full.' });
+          const used = new Set(R.players.map(x => x.seat)); let seat = 0; while (used.has(seat)) seat++;
+          const jk = JACKETS.find(j => !R.players.some(x => x.jacket === j)) || JACKETS[seat % 4];
+          let nick = String(m.nick || 'Player').slice(0, 14); if (R.players.some(x => x.nick === nick)) nick = nick.slice(0, 12) + ' ' + (seat + 1);
+          me = { seat, nick, jacket: jk, conn: c, live: true };
+          R.players.push(me); R.players.sort((a, b) => a.seat - b.seat);
+          c.send({ t: 'welcome', seat, nick });
+          bcast(); Snd.chip();
+          return;
+        }
+        if (m.t === 'ping') return c.send({ t: 'pong' });
+        if (me) R.emit('msg', me.seat, m);
+      });
+      const gone = () => {
+        if (!me || !me.live) return; me.live = false;
+        if (!R.started) { R.players = R.players.filter(x => x !== me); bcast(); }
+        else { R.emit('drop', me.seat); bcast(); }
+      };
+      c.on('close', gone); c.on('error', gone);
+      const hb = setInterval(() => { if (!c.open || R.closed) { clearInterval(hb); return; } if (Date.now() - last > 15000) { clearInterval(hb); gone(); try { c.close(); } catch (e) {} } else c.send({ t: 'ping' }); }, 4000);
+    });
+    p.on('disconnected', () => { if (!R.closed) try { p.reconnect(); } catch (e) {} });
+    R.send = (seat, m) => { const x = R.players.find(q => q.seat === seat); if (x && x.conn && x.conn.open) x.conn.send(m); };
+    R.sendAll = m => R.players.forEach(x => x.conn && x.conn.open && x.conn.send(m));
+    R.kick = seat => { const x = R.players.find(q => q.seat === seat); if (x && x.conn) { x.conn.send({ t: 'deny', why: 'The host removed you.' }); setTimeout(() => x.conn.close(), 200); } };
+    R.start = () => { R.started = true; Dir.withdraw(); };
+    R.reopen = () => { R.started = false; R.players = R.players.filter(x => x.live); bcast(); };
+    R.close = () => { R.closed = true; Dir.withdraw(); R.sendAll({ t: 'closed' }); setTimeout(() => { try { p.destroy(); } catch (e) {} }, 300); };
+    bcast();
+    return R;
+  }
+
+  /* ---------- joining a room ---------- */
+  async function join(id, nick) {
+    const p = await peer();
+    let c;
+    try { c = await connect(p, id); } catch (e) { p.destroy(); throw new Error('noroom'); }
+    const C = new Em(); C.id = id; C.closed = false;
+    let last = Date.now();
+    const welcome = new Promise((res, rej) => {
+      const to = setTimeout(() => rej(new Error('timeout')), 8000);
+      c.on('data', m => {
+        last = Date.now();
+        if (!m) return;
+        if (m.t === 'welcome') { clearTimeout(to); C.seat = m.seat; C.nick = m.nick; res(); return; }
+        if (m.t === 'deny') { clearTimeout(to); C.closed = true; rej(new Error(m.why)); C.emit('denied', m.why); return; }
+        if (m.t === 'ping') { c.send({ t: 'pong' }); return; }
+        if (m.t === 'closed') { C.closed = true; C.emit('closed', 'The host closed the room.'); return; }
+        C.emit('msg', m);
+      });
+    });
+    const lost = () => { if (C.closed) return; C.closed = true; C.emit('closed', 'Lost the connection to the host.'); };
+    c.on('close', lost); c.on('error', lost);
+    const hb = setInterval(() => { if (C.closed) { clearInterval(hb); return; } if (Date.now() - last > 15000) { clearInterval(hb); lost(); } else if (c.open) c.send({ t: 'ping' }); }, 4000);
+    c.send({ t: 'hello', nick, ver: VER });
+    await welcome;
+    C.send = m => { if (c.open) c.send(m); };
+    C.leave = () => { C.closed = true; try { c.close(); } catch (e) {} setTimeout(() => { try { p.destroy(); } catch (e) {} }, 200); };
+    return C;
+  }
+  return { host, join, rooms: () => Dir.list(), roomId, lib, MOCK, VER };
+})();
+
+</script>
+<script>
+'use strict';
+/* Multiplayer: host or join a room, wait in the room, play. The host's browser runs the rules; everyone else sends moves. */
+const MPGames = {};
+MPGames.rr = {
+  name: 'Russian Roulette', min: 2, max: 4, minStake: 1000,
+  rules: 'Last one standing takes the pot.',
+  engine(seats) {
+    const e = RREngine.create({ players: seats.map(s => ({ nick: s.nick })), lives: 3 });
+    return { start: e.start, act: e.act, view: e.view, viewEvent: RREngine.viewEvent, drop: e.drop, auto: s => RREngine.decide(e, s, 1), waiting: st => st.over ? [] : [st.turn], G: e.G };
+  },
+  mount(room, rail, { seats, mySeat, onAct, onIdle }) {
+    room.classList.add('rr-room'); room.insertAdjacentHTML('beforeend', '<div class="lampcone"></div><div class="rr-table"></div>');
+    const T = RRTable(room, { seats: seats.map(s => ({ nick: s.nick, jacket: s.jacket, lives: 3, max: 3, items: [] })), mySeat, onAct, onIdle });
+    rail.innerHTML = '<div class="acts" id="mp-acts"></div>'; T.bindRail($('#mp-acts', rail));
+    return T;
+  },
+  payout(st, mySeat, stake, n) { return st.winner === mySeat ? stake * n : 0; }
+};
+
+(() => {
+  const V = $('#v-mp');
+  const GAMES = ['rr', 'durak', 'bj'];
+  V.innerHTML = App.header('Multiplayer', '') + `
+    <div class="mp" id="mp-home">
+      <div class="mp-cols">
+        <section class="mp-card">
+          <h2>Host a room</h2>
+          <div class="mp-field"><span>Game</span><div class="seg" id="mp-game">${GAMES.map((g, i) => `<button type="button" data-g="${g}" class="${i ? '' : 'on'}">${{ rr: 'Russian Roulette', durak: 'Durak', bj: 'Blackjack' }[g]}</button>`).join('')}</div></div>
+          <div class="mp-field"><span>Room name</span><input id="mp-name" maxlength="20" spellcheck="false" autocomplete="off"></div>
+          <div class="mp-field"><span>Players</span><div class="seg" id="mp-max">${[2, 3, 4].map(n => `<button type="button" data-n="${n}" class="${n === 2 ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+          <div class="mp-field"><span>Money</span><div class="seg" id="mp-free"><button type="button" data-f="1" class="on">Free</button><button type="button" data-f="0">Real stake</button></div></div>
+          <div class="mp-field" id="mp-stakef" hidden><span id="mp-stakel">Stake</span><span class="bp-field">$<input id="mp-stake" class="bp-in" inputmode="numeric" value="1000"></span></div>
+          <button class="btn gold big" id="mp-host" type="button">Open room</button>
+        </section>
+        <section class="mp-card">
+          <h2>Join a room <i class="mp-dot" id="mp-dot"></i></h2>
+          <div class="mp-rooms" id="mp-rooms"><p class="mp-empty">Looking for rooms…</p></div>
+          <div class="mp-field"><span>Or type its name</span><input id="mp-jname" maxlength="20" spellcheck="false" autocomplete="off" placeholder="Room name"><button class="btn" id="mp-jbtn" type="button">Join</button></div>
+        </section>
+      </div>
+      <p class="mp-you">You play as <b id="mp-nick"></b>. Change your name in the lobby.</p>
+    </div>
+    <div class="mp" id="mp-wait" hidden>
+      <div class="mp-wait">
+        <div class="mp-wtop"><div><h2 id="mp-wname"></h2><p id="mp-winfo"></p></div><div class="mp-wbtns"><button class="btn ghost" id="mp-wleave" type="button">Leave</button><button class="btn gold big" id="mp-start" type="button">Start</button></div></div>
+        <div class="mp-seats" id="mp-seats"></div>
+        <p class="mp-hint" id="mp-hint"></p>
+      </div>
+    </div>
+    <div class="mp" id="mp-play" hidden>
+      <div class="room grow" id="mp-room"></div>
+      <div class="rail mp-rail"><div class="mp-railin" id="mp-rail"></div><button class="btn ghost" id="mp-leave" type="button">Leave</button></div>
+    </div>`;
+  let game = 'rr', max = 2, free = true;
+  const seg = (id, f) => $$('#' + id + ' button').forEach(b => b.onclick = () => { $$('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); Snd.click(); f(b); });
+  seg('mp-game', b => { game = b.dataset.g; stakeUI(); });
+  seg('mp-max', b => { max = +b.dataset.n; });
+  seg('mp-free', b => { free = b.dataset.f === '1'; stakeUI(); });
+  function stakeUI() { $('#mp-stakef').hidden = free; $('#mp-stakel').textContent = game === 'bj' ? 'Minimum bet' : 'Stake'; const m = minStake(); if (+$('#mp-stake').value < m) $('#mp-stake').value = m; }
+  const minStake = () => game === 'rr' ? 1000 : game === 'bj' ? 10 : 100;
+  $$('#mp-home input').forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
+  $('#mp-stake').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 7); });
+  $('#mp-name').addEventListener('keydown', e => { if (e.key === 'Enter') hostRoom(); });
+  $('#mp-jname').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(Net.roomId($('#mp-jname').value.trim())); });
+  $('#mp-host').onclick = hostRoom; $('#mp-jbtn').onclick = () => { const n = $('#mp-jname').value.trim(); if (!n) return Snd.deny(); joinRoom(Net.roomId(n)); };
+
+  let R = null, C = null, mode = null, mySeat = 0, players = [], roomInfo = null, poll = null, T = null, sess = null, busy = false;
+  const show = w => { ['home', 'wait', 'play'].forEach(k => $('#mp-' + k).hidden = k !== w); App.fit(); };
+  const err = t => { App.toast(t, 'bad'); Snd.deny(); };
+  const gname = g => ({ rr: 'Russian Roulette', durak: 'Durak', bj: 'Blackjack' }[g]);
+  const moneyTxt = r => r.free ? 'Free' : (r.game === 'bj' ? 'Min bet ' : 'Stake ') + App.money(r.stake);
+
+  /* ---------- room list ---------- */
+  async function refresh() {
+    if (mode || V.hidden) return;
+    try {
+      const list = (await Net.rooms()).filter(r => !r.started && r.ver === Net.VER);
+      $('#mp-dot').className = 'mp-dot on';
+      const el = $('#mp-rooms');
+      el.innerHTML = list.length ? list.map(r => `<button class="mp-room" type="button" data-id="${esc(r.id)}" ${r.n >= r.max ? 'disabled' : ''}>
+          <b>${esc(r.name)}</b><span>${gname(r.game)}</span><span>${moneyTxt(r)}</span><em>${r.n}/${r.max}</em></button>`).join('')
+        : '<p class="mp-empty">No open rooms yet. Host one, or wait for a friend to.</p>';
+      $$('.mp-room', el).forEach(b => b.onclick = () => joinRoom(b.dataset.id));
+    } catch (e) {
+      $('#mp-dot').className = 'mp-dot bad';
+      $('#mp-rooms').innerHTML = `<p class="mp-empty">${e && e.message === 'lib' ? 'Cannot reach the network. Check your internet connection.' : 'Connecting…'}</p>`;
+    }
+  }
+
+  /* ---------- host ---------- */
+  async function hostRoom() {
+    if (busy) return;
+    const name = ($('#mp-name').value.trim() || (App.S.nick + "'s room")).slice(0, 20);
+    let stake = free ? 0 : parseInt($('#mp-stake').value, 10) || 0;
+    if (!free && stake < minStake()) { $('#mp-stake').value = minStake(); return err(`Minimum is ${App.money(minStake())}`); }
+    if (!free && game !== 'bj' && App.S.bal < stake) return err(`You have ${App.money(App.S.bal)}. Not enough for this stake.`);
+    busy = true; $('#mp-host').disabled = true; $('#mp-host').textContent = 'Opening…';
+    try {
+      R = await Net.host({ name, game, max, stake, free, nick: App.S.nick });
+      mode = 'host'; mySeat = 0; roomInfo = { name, game, max, stake, free };
+      R.on('players', ps => { players = ps.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: p.live })); if (!sess) renderWait(); });
+      R.on('msg', (seat, m) => { if (m.t === 'act' && sess && sess.actSeat) sess.actSeat(seat, m.a); });
+      R.on('drop', seat => { if (sess) sess.drop(seat); });
+      players = R.players.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: true }));
+      show('wait'); renderWait(); Snd.chips();
+    } catch (e) {
+      err(e.message === 'taken' ? 'That room name is taken. Pick another.' : e.message === 'lib' ? 'Cannot reach the network.' : 'Could not open the room. Try again.');
+    } finally { busy = false; $('#mp-host').disabled = false; $('#mp-host').textContent = 'Open room'; }
+  }
+  /* ---------- join ---------- */
+  async function joinRoom(id) {
+    if (busy || !id) return;
+    busy = true; App.toast('Knocking…');
+    try {
+      C = await Net.join(id, App.S.nick);
+      mode = 'client'; mySeat = C.seat;
+      C.on('msg', onHostMsg);
+      C.on('closed', why => { if (mode !== 'client') return; abort(why); });
+      C.on('denied', why => { if (mode === 'client') abort(why); });
+      show('wait'); renderWait(); Snd.chips();
+    } catch (e) {
+      err(e.message === 'noroom' ? 'No room with that name.' : e.message === 'timeout' ? 'The host did not answer.' : e.message === 'lib' ? 'Cannot reach the network.' : e.message);
+    } finally { busy = false; }
+  }
+  function onHostMsg(m) {
+    if (m.t === 'lobby') {
+      roomInfo = m.room; players = m.players;
+      if (!sess) renderWait();
+    }
+    if (m.t === 'start') startGame(m);
+    if (m.t === 'evs' && T) T.play(m.evs, m.st);
+    if (m.t === 'back') backToRoom();
+    if (m.t === 'nack' && T) T.play([], null);
+  }
+
+  /* ---------- waiting room ---------- */
+  function renderWait() {
+    if (!roomInfo) return;
+    const G = MPGames[roomInfo.game];
+    $('#mp-wname').textContent = roomInfo.name;
+    $('#mp-winfo').textContent = `${gname(roomInfo.game)} · ${moneyTxt(roomInfo)} · ${roomInfo.max} players`;
+    const el = $('#mp-seats'); el.innerHTML = '';
+    for (let i = 0; i < roomInfo.max; i++) {
+      const p = players[i];
+      const d = document.createElement('div'); d.className = 'mp-seat' + (p ? '' : ' empty') + (p && p.seat === mySeat ? ' me' : '');
+      if (p) {
+        const A = RR_ART.guys[p.jacket], c = document.createElement('canvas'); c.width = A.fw; c.height = A.fh; c.className = 'pix';
+        const im = SpriteKit.img(A.bust); SpriteKit.ready(im).then(() => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, A.frames.idle * A.fw, 0, A.fw, A.fh, 0, 0, A.fw, A.fh); });
+        d.appendChild(c); d.insertAdjacentHTML('beforeend', `<b>${esc(p.nick)}</b><span>${p.seat === 0 ? 'host' : p.seat === mySeat ? 'you' : ''}</span>`);
+      } else d.innerHTML = '<i>empty seat</i>';
+      el.appendChild(d);
+    }
+    const n = players.length;
+    $('#mp-start').hidden = mode !== 'host';
+    $('#mp-start').disabled = n < (G ? G.min : 2);
+    $('#mp-hint').textContent = mode === 'host' ? (n < 2 ? 'Waiting for players. Friends find this room under Join.' : 'Start when everyone is in.') : 'Waiting for the host to start.';
+  }
+  $('#mp-start').onclick = () => {
+    if (mode !== 'host' || players.length < 2) return Snd.deny();
+    if (!roomInfo.free && roomInfo.game !== 'bj' && App.S.bal < roomInfo.stake) return err('You do not have enough money for the stake.');
+    R.start();
+    const seats = R.players.filter(p => p.live).map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket }));
+    const msg = { t: 'start', game: roomInfo.game, seats, room: roomInfo };
+    R.sendAll(msg); startGame(msg);
+  };
+  $('#mp-wleave').onclick = () => leaveAll();
+
+  /* ---------- the game ---------- */
+  let paid = 0, gameSeats = null, ended = false;
+  function startGame(m) {
+    const G = MPGames[m.game]; if (!G) return;
+    roomInfo = m.room; gameSeats = m.seats; ended = false;
+    const idx = gameSeats.findIndex(s => s.seat === mySeat);
+    paid = 0;
+    if (!roomInfo.free && G.prepay !== false) { if (App.take(roomInfo.stake, { min: false })) paid = roomInfo.stake; }
+    show('play');
+    const room = $('#mp-room'); room.className = 'room grow'; room.innerHTML = '';
+    const rail = $('#mp-rail'); rail.innerHTML = '';
+    requestAnimationFrame(() => {
+      App.fit();
+      T = G.mount(room, rail, { seats: gameSeats, mySeat: idx, room: roomInfo, onAct: a => sendAct(idx, a), onIdle: st => idle(st, idx) });
+      if (mode === 'host') { sess = hostSession(G, gameSeats, idx); sess.begin(); }
+      else sess = { client: true };
+    });
+  }
+  function sendAct(idx, a) { if (mode === 'host') sess.actIdx(idx, a); else if (C) C.send({ t: 'act', a }); }
+  function idle(st, idx) {
+    if (!st || ended) return;
+    const G = MPGames[roomInfo.game];
+    if (st.over) {
+      ended = true;
+      let back = 0, won, diff;
+      if (G.prepay === false) { diff = st.net ? st.net[idx] : 0; won = G.overTitle(st, idx) === 'Best at the table' || diff > 0; }
+      else {
+        back = roomInfo.free ? 0 : G.payout(st, idx, roomInfo.stake, gameSeats.length, paid);
+        if (back > 0) App.pay(back);
+        if (!roomInfo.free) App.roundDone(back - paid);
+        diff = back - paid; won = G.overTitle ? !/fool|over/i.test(G.overTitle(st, idx)) && diff >= 0 : diff > 0;
+        if (MPGames[roomInfo.game] === MPGames.rr) won = st.winner === idx;
+      }
+      setTimeout(() => {
+        App.modal({ title: G.overTitle ? G.overTitle(st, idx) : (won ? 'You won' : 'Game over'), bad: !won,
+          body: roomInfo.free ? '' : `<p class="big-res ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : diff === 0 ? '±' : '−'}${App.money(Math.abs(diff))}</p>`,
+          actions: mode === 'host' ? [{ label: 'Close room', fn: leaveAll }, { label: 'Back to the room', cls: 'gold', fn: () => { R.sendAll({ t: 'back' }); backToRoom(); } }] : [{ label: 'Leave room', fn: leaveAll }, { label: 'Wait for the host', cls: 'gold' }] });
+      }, 900);
+    }
+  }
+  function backToRoom() {
+    App.closeModal(true);
+    if (T) T.destroy(); T = null; sess = null;
+    if (mode === 'host') R.reopen();
+    show('wait'); renderWait();
+  }
+  /* host: run the engine, send each player only what they may see, nudge players who fall asleep */
+  function hostSession(G, seats, hostIdx) {
+    const E = G.engine(seats, roomInfo);
+    const seatOf = i => seats[i].seat;
+    const dead = new Set();
+    let timer = null;
+    function deliver(evs) {
+      seats.forEach((s, i) => {
+        const data = { t: 'evs', evs: evs.map(e => E.viewEvent(e, i)), st: E.view(i) };
+        if (i === hostIdx) T && T.play(data.evs, data.st); else R.send(s.seat, data);
+      });
+      arm();
+    }
+    function arm() {
+      clearTimeout(timer);
+      const st = E.view(hostIdx); if (st.over) return;
+      const w = E.waiting(st);
+      // players who left are played by the house at once; everyone else gets a minute
+      const gone = w.filter(i => dead.has(i));
+      if (gone.length) { timer = setTimeout(() => { gone.forEach(i => { const a = E.auto(i); if (a) act(i, a); }); }, 1500); return; }
+      timer = setTimeout(() => w.forEach(i => { const a = E.auto(i); if (a) act(i, a); }), 60000);
+    }
+    function act(i, a) {
+      const evs = E.act(i, a);
+      if (!evs) { if (i === hostIdx) T && T.play([], null); else R.send(seatOf(i), { t: 'nack' }); return; }
+      deliver(evs);
+    }
+    return {
+      begin() { deliver(E.start()); },
+      actIdx(i, a) { act(i, a); },
+      actSeat(seat, a) { const i = seats.findIndex(s => s.seat === seat); if (i >= 0 && !dead.has(i)) act(i, a); },
+      drop(seat) { const i = seats.findIndex(s => s.seat === seat); if (i < 0) return; dead.add(i); const evs = E.drop ? E.drop(i) : []; if (evs && evs.length) deliver(evs); else arm(); },
+      stop() { clearTimeout(timer); }
+    };
+  }
+  async function abort(why) {
+    const wasPlaying = !!T && !ended;
+    if (wasPlaying && paid) { App.pay(paid); paid = 0; }
+    App.modal({ title: 'Room closed', bad: true, body: `<p>${esc(why || 'The room is gone.')}</p>${wasPlaying && !roomInfo.free ? '<p>Your stake was returned.</p>' : ''}`, actions: [{ label: 'OK', cls: 'gold' }] });
+    teardown();
+  }
+  function teardown() {
+    if (sess && sess.stop) sess.stop();
+    if (T) T.destroy(); T = null; sess = null;
+    if (R) R.close(); if (C) C.leave();
+    R = null; C = null; mode = null; players = []; roomInfo = null;
+    show('home'); refresh();
+  }
+  function leaveAll() {
+    if (T && !ended && !(roomInfo && roomInfo.free) && paid) {
+      return App.modal({ title: 'Leave the game?', bad: true, body: `<p>Your stake of <b>${App.money(paid)}</b> stays in the pot.</p>`, actions: [{ label: 'Stay' }, { label: 'Leave', cls: 'red', fn: () => { App.roundDone(-paid); paid = 0; ended = true; teardown(); } }] });
+    }
+    teardown();
+  }
+  $('#mp-leave').onclick = leaveAll;
+  $('[data-help]', V).onclick = () => App.help('Multiplayer', `<ul>
+    <li><b>Host</b> opens a room: pick the game, a name, how many players, and whether it is free or for real money.</li>
+    <li>Friends open TILT, go to Multiplayer and pick your room under <b>Join</b>, or type its name.</li>
+    <li>Works best on the same Wi-Fi. Two tabs on one computer work too.</li>
+    <li>With real money everyone puts in the stake when the game starts. The winner takes the pot.</li>
+    <li>If someone leaves mid-game, the house plays for them.</li></ul>`);
+  App.games.mp = {
+    enter() { $('#mp-nick').textContent = App.S.nick; if (!$('#mp-name').value) $('#mp-name').value = (App.S.nick + "'s room").slice(0, 20); stakeUI(); if (!mode) { refresh(); clearInterval(poll); poll = setInterval(refresh, 3000); } if (T && T.place) T.place(); },
+    leave() { clearInterval(poll); },
+    pending: () => (T && !ended ? paid + (T.pending ? T.pending() : 0) : 0),
+    key(e) { if (T && T.key) T.key(e); }
+  };
+  addEventListener('beforeunload', () => { if (R) R.close(); if (C) C.leave(); });
+  addEventListener('resize', () => { if (T && T.place) T.place(); });
+})();
+
+</script>
+<script>
+'use strict';
+/* Multiplayer card games: Durak (podkidnoy, 2-4 players) and Blackjack (2-4 players against the house).
+   Each has a pure engine the host runs, and a table that draws whatever state it is sent. */
+
+/* ---------- a table of cards keyed by id: new cards fly in from where they came from, old ones fade out ---------- */
+function CardStage(room) {
+  const els = new Map(); let gen = 0;
+  function put(key, c, x, y, rot = 0, z = 10, { k = 1, from = null, click = null, cls = '' } = {}) {
+    let o = els.get(key);
+    if (!o) {
+      const card = { r: c ? c.r : 'A', s: c ? c.s : 'S' }, el = Cards.make(card, false);
+      room.appendChild(el); o = { el, up: false, real: !!c, r: card.r, s: card.s }; els.set(key, o);
+      const f = from || { x, y: y - 30 };
+      el.style.transition = 'none'; el.style.transform = `translate(${f.x}px,${f.y}px) rotate(${rot}deg) scale(${k})`; void el.offsetWidth;
+      Snd.card();
+    }
+    if (c && (o.r !== c.r || o.s !== c.s)) { $('.cf', o.el).innerHTML = Cards.face(c.r, c.s); o.r = c.r; o.s = c.s; }
+    const el = o.el;
+    el.style.transition = 'transform 440ms cubic-bezier(.3,.7,.25,1)';
+    el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg) scale(${k})`; el.style.zIndex = z;
+    const up = !!c; if (up !== o.up) { el.classList.toggle('down', !up); o.up = up; }
+    el.className = 'card' + (up ? '' : ' down') + (cls ? ' ' + cls : '');
+    el.onclick = click; el.style.cursor = click ? 'pointer' : '';
+    o.gen = gen; return el;
+  }
+  return {
+    put,
+    begin() { gen++; },
+    end() { for (const [k, o] of els) if (o.gen !== gen) { els.delete(k); o.el.style.transition = 'opacity 300ms, transform 400ms'; o.el.style.opacity = 0; setTimeout(() => o.el.remove(), 320); } },
+    pos(key) { const o = els.get(key); if (!o) return null; const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(o.el.style.transform); return m ? { x: +m[1], y: +m[2] } : null; },
+    clear() { for (const o of els.values()) o.el.remove(); els.clear(); }
+  };
+}
+/* a small masked head with a name tag, for players sitting round a card table */
+function seatBadge(room, seat, x, y, scale = 1.25) {
+  const g = createMaskGuy(room, { jacket: seat.jacket || 'ash', nick: seat.nick, scale, x, y, hands: false });
+  g.wrap.classList.add('mini');
+  const st = document.createElement('div'); st.className = 'mg-state'; g.wrap.appendChild(st);
+  return { g, state(t, cls = '') { st.textContent = t; st.className = 'mg-state ' + cls; }, destroy: () => g.destroy() };
+}
+
+/* =====================================================================  DURAK  */
+const DurakEngine = (() => {
+  const RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], RV = { 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, J: 11, Q: 12, K: 13, A: 14 };
+  function create(n) {
+    const deck = Cards.deck(RANKS).map(c => ({ r: c.r, s: c.s, id: 'c' + c.id }));
+    const G = { deck, trump: deck[0], hands: Array.from({ length: n }, () => []), table: [], att: 0, def: 1, taking: false, passed: new Set(), out: [], over: false, loser: null, first: true, limit: 5, last: null, disc: 0, left: new Set() };
+    const isT = c => c.s === G.trump.s;
+    const beats = (d, a) => (d.s === a.s && RV[d.r] > RV[a.r]) || (isT(d) && !isT(a));
+    const active = i => !G.out.includes(i);
+    const nextActive = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (active(j)) return j; } return i; };
+    const ranks = () => new Set(G.table.flatMap(p => [p.a.r, p.d && p.d.r].filter(Boolean)));
+    const unbeaten = () => G.table.filter(p => !p.d).length;
+    const throwers = () => { const o = []; for (let i = 0; i < n; i++) if (i !== G.def && active(i) && G.hands[i].length) o.push(i); return o; };
+    function sort(h) { const o = { S: 0, H: 1, C: 2, D: 3 }; h.sort((a, b) => (isT(a) - isT(b)) || (o[a.s] - o[b.s]) || (RV[a.r] - RV[b.r])); }
+    function deal() {
+      for (let k = 0; k < 6; k++) for (let i = 0; i < n; i++) G.hands[i].push(G.deck.pop());
+      G.hands.forEach(sort);
+      let best = null;
+      G.hands.forEach((h, i) => h.forEach(c => { if (isT(c) && (!best || RV[c.r] < best.v)) best = { v: RV[c.r], i }; }));
+      G.att = best ? best.i : Math.random() * n | 0; G.def = nextActive(G.att);
+      G.limit = Math.min(5, G.hands[G.def].length);
+    }
+    function canAdd(i, c) {
+      if (i === G.def || !active(i)) return false;
+      if (!G.table.length) return i === G.att;
+      if (G.table.length >= G.limit) return false;
+      if (!G.taking && unbeaten() >= G.hands[G.def].length) return false;
+      return ranks().has(c.r);
+    }
+    function refill() {
+      const order = [G.att]; for (let k = 1; k < n; k++) { const j = (G.att + k) % n; if (j !== G.def) order.push(j); } order.push(G.def);
+      for (const i of order) while (active(i) && G.hands[i].length < 6 && G.deck.length) G.hands[i].push(G.deck.pop());
+      G.hands.forEach(sort);
+    }
+    function endBout() {
+      const took = G.taking;
+      if (took) { G.hands[G.def].push(...G.table.flatMap(p => [p.a, p.d].filter(Boolean))); }
+      else G.disc += G.table.reduce((s, p) => s + 1 + (p.d ? 1 : 0), 0);
+      G.table = []; G.passed.clear(); G.taking = false; G.first = false;
+      refill();
+      for (let i = 0; i < n; i++) if (active(i) && !G.hands[i].length && !G.deck.length) G.out.push(i);
+      const left = []; for (let i = 0; i < n; i++) if (active(i)) left.push(i);
+      if (left.length <= 1) { G.over = true; G.loser = left.length ? left[0] : null; return; }
+      const prevDef = G.def;
+      G.att = took ? nextActive(prevDef) : (active(prevDef) ? prevDef : nextActive(prevDef));
+      G.def = nextActive(G.att);
+      G.limit = Math.min(6, G.hands[G.def].length);
+    }
+    function maybeEnd() {
+      const ts = throwers();
+      if (!G.table.length) return;
+      const allBeaten = !unbeaten();
+      if (allBeaten && !G.taking && (!G.hands[G.def].length || G.table.length >= G.limit) ) return endBout();
+      if ((allBeaten || G.taking) && ts.every(i => G.passed.has(i) || !G.hands[i].some(c => canAdd(i, c)))) return endBout();
+    }
+    function act(i, a) {
+      if (G.over || !a) return null;
+      const h = G.hands[i];
+      if (a.t === 'card') {
+        const c = h.find(x => x.id === a.id); if (!c) return null;
+        if (i === G.def) {
+          if (G.taking) return null;
+          let p = a.on != null ? G.table[a.on] : null;
+          if (!p || p.d || !beats(c, p.a)) p = G.table.find(q => !q.d && beats(c, q.a));
+          if (!p) return null;
+          p.d = c; h.splice(h.indexOf(c), 1); G.passed.clear(); G.last = { s: i, k: 'beat' };
+        } else {
+          if (!canAdd(i, c)) return null;
+          G.table.push({ a: c, d: null }); h.splice(h.indexOf(c), 1); G.passed.delete(i);
+          if (!G.taking) G.passed.clear();
+          G.last = { s: i, k: 'attack' };
+        }
+        maybeEnd(); return true;
+      }
+      if (a.t === 'take') { if (i !== G.def || G.taking || !unbeaten()) return null; G.taking = true; G.passed.clear(); G.last = { s: i, k: 'take' }; maybeEnd(); return true; }
+      if (a.t === 'pass') {
+        if (i === G.def || !G.table.length || !active(i)) return null;
+        if (!G.taking && unbeaten()) return null;
+        G.passed.add(i); G.last = { s: i, k: 'pass' }; maybeEnd(); return true;
+      }
+      return null;
+    }
+    function waiting() {
+      if (G.over) return [];
+      if (!G.table.length) return [G.att];
+      const w = [];
+      if (unbeaten() && !G.taking) w.push(G.def);
+      if (G.taking || !unbeaten()) throwers().forEach(i => { if (!G.passed.has(i)) w.push(i); });
+      return w;
+    }
+    function view(i) {
+      return {
+        me: i, n, hand: G.hands[i].map(c => ({ ...c })), counts: G.hands.map(h => h.length), table: G.table.map(p => ({ a: p.a, d: p.d })),
+        deck: G.deck.length, trump: G.trump, att: G.att, def: G.def, taking: G.taking, passed: [...G.passed], out: G.out.slice(),
+        over: G.over, loser: G.loser, last: G.last, limit: G.limit, disc: G.disc, wait: waiting()
+      };
+    }
+    /* the house plays for anyone who left or fell asleep: cheap and sensible */
+    function auto(i) {
+      const h = G.hands[i];
+      if (i === G.def && !G.taking && unbeaten()) {
+        const p = G.table.find(q => !q.d); const c = h.filter(x => beats(x, p.a)).sort((a, b) => (isT(a) - isT(b)) || RV[a.r] - RV[b.r])[0];
+        return c ? { t: 'card', id: c.id, on: G.table.indexOf(p) } : { t: 'take' };
+      }
+      if (i === G.att && !G.table.length) { const c = h.slice().sort((a, b) => (isT(a) - isT(b)) || RV[a.r] - RV[b.r])[0]; return c ? { t: 'card', id: c.id } : null; }
+      const add = h.filter(c => canAdd(i, c) && !isT(c) && RV[c.r] < 11)[0];
+      if (add && Math.random() < .6) return { t: 'card', id: add.id };
+      return i !== G.def && G.table.length ? { t: 'pass' } : null;
+    }
+    function drop(i) { G.left.add(i); return []; }
+    deal();
+    return { G, act, view, auto, waiting, drop, beats, canAdd };
+  }
+  return { create, RV };
+})();
+
+MPGames.durak = {
+  name: 'Durak', min: 2, max: 4, minStake: 100,
+  engine(seats) {
+    const E = DurakEngine.create(seats.length);
+    return {
+      start: () => [{ k: 'state' }], act: (i, a) => E.act(i, a) ? [{ k: 'state' }] : null, view: i => E.view(i), viewEvent: e => e,
+      drop: i => { E.drop(i); return []; }, auto: i => E.auto(i), waiting: st => st.wait || [], G: E.G
+    };
+  },
+  payout(st, me, stake, n) { if (st.loser == null) return stake; return st.loser === me ? 0 : stake + Math.floor(stake / (n - 1)); },
+  overTitle(st, me) { return st.loser == null ? 'A draw' : st.loser === me ? 'You are the fool' : 'You got out'; },
+  mount(room, rail, { seats, mySeat, onAct, onIdle }) {
+    room.classList.add('mpc-room'); room.innerHTML = '<div class="lampcone"></div><div class="felt"></div><div class="mpc-status" id="mpc-status"></div><div class="trumpbox mpc-trump" hidden></div><div class="mpc-deckn"></div>';
+    rail.innerHTML = `<div class="acts"><button class="btn big red" id="dk-mtake" type="button">Take <span class="k">T</span></button><button class="btn big" id="dk-mpass" type="button">Done <span class="k">B</span></button></div>`;
+    const CS = CardStage(room), N = seats.length, W = () => room.clientWidth, CX = () => W() / 2, CW = 92;
+    const others = []; for (let k = 1; k < N; k++) others.push((mySeat + k) % N);
+    const xs = others.length === 1 ? [0] : others.length === 2 ? [-300, 300] : [-380, 0, 380];
+    const badges = {};
+    others.forEach((s, j) => { badges[s] = seatBadge(room, seats[s], CX() + xs[j] - 50, 40); });
+    const at = s => s === mySeat ? { x: CX(), y: 640 } : { x: CX() + xs[others.indexOf(s)], y: 140 };
+    let st = null, sel = null, busy = false;
+    const DECK = () => ({ x: 70, y: 300 });
+    function slot(i, n) { const cols = Math.max(1, Math.min(6, n)), gap = CW + 34, x0 = CX() - (cols * gap) / 2 + 8; return { x: x0 + (i % 6) * gap, y: 330 }; }
+    function render() {
+      if (!st) return;
+      CS.begin();
+      const D = DECK();
+      if (st.deck > 0) CS.put('trump', st.trump, D.x + 40, D.y + 18, 90, 3);
+      for (let i = 0; i < Math.min(st.deck - 1, 6); i++) CS.put('deck' + i, null, D.x - i * .6, D.y - i * .8, 0, 4 + i);
+      $('.mpc-deckn', room).textContent = st.deck ? st.deck : '';
+      const tb = $('.mpc-trump', room); tb.hidden = false; tb.innerHTML = `<span>Trump</span><b class="${Cards.red(st.trump.s) ? 'r' : ''}">${Cards.SUIT[st.trump.s]}</b>`;
+      // opponents' hands, face down, fanned under their heads
+      others.forEach(s => {
+        const c = st.counts[s], p = at(s), sp = Math.min(16, 150 / Math.max(1, c));
+        for (let i = 0; i < c; i++) CS.put(`h${s}-${i}`, null, p.x - (c - 1) * sp / 2 + i * sp - CW / 2, p.y + 70, (i - (c - 1) / 2) * 3, 20 + i, { k: .62, from: D });
+        const b = badges[s], out = st.out.includes(s);
+        b.g.turn(st.wait.includes(s));
+        b.state(out ? (st.loser === s ? 'FOOL' : 'OUT') : s === st.def ? (st.taking ? 'TAKES' : 'DEFENDS') : s === st.att ? 'ATTACKS' : st.passed.includes(s) ? 'DONE' : '', s === st.def ? 'def' : s === st.att ? 'att' : '');
+        b.g.wrap.classList.toggle('dead', out);
+      });
+      // the table
+      const lastFrom = st.last && st.last.s !== mySeat ? at(st.last.s) : D;
+      st.table.forEach((p, i) => {
+        const s = slot(i, st.table.length);
+        const onClick = st.def === mySeat && !p.d && sel ? () => play(sel, i) : null;
+        CS.put(p.a.id, p.a, s.x, s.y, -3, 40 + i * 2, { from: { x: lastFrom.x - CW / 2, y: lastFrom.y }, click: onClick, cls: onClick ? 'target' : '' });
+        if (p.d) CS.put(p.d.id, p.d, s.x + 20, s.y + 30, 9, 41 + i * 2, { from: { x: lastFrom.x - CW / 2, y: lastFrom.y } });
+      });
+      // my hand
+      const m = st.hand.length, msp = Math.min(66, 820 / Math.max(1, m)), mid = (m - 1) / 2, mine = st.wait.includes(mySeat);
+      st.hand.forEach((c, i) => {
+        const ok = mine && playable(c);
+        CS.put(c.id, c, CX() - (m - 1) * msp / 2 + i * msp - CW / 2, 560 + Math.pow(Math.abs(i - mid), 2) * 1.6 - (sel === c.id ? 26 : 0), (i - mid) * 2.4, 70 + i,
+          { from: D, click: () => pick(c), cls: (ok ? 'play' : mine ? 'dim' : '') + (sel === c.id ? ' pick' : '') });
+      });
+      CS.end();
+      // status and buttons
+      const me = mySeat, iDef = st.def === me, iAtt = st.att === me;
+      let t = '';
+      if (st.over) t = st.loser == null ? 'Nobody is left holding cards' : st.loser === me ? 'You are the fool' : `${seats[st.loser].nick} is the fool`;
+      else if (st.out.includes(me)) t = 'You are out. Watching.';
+      else if (!st.table.length) t = iAtt ? 'Your attack: play any card' : `${seats[st.att].nick} attacks ${st.def === me ? 'you' : seats[st.def].nick}`;
+      else if (iDef) t = st.taking ? 'You take. They may add more.' : st.wait.includes(me) ? 'Beat the cards or take them' : 'Wait for them to add or finish';
+      else t = st.taking ? `${seats[st.def].nick} takes. Add more or press Done.` : st.table.some(p => !p.d) ? `${seats[st.def].nick} is defending` : 'Add a card of the same rank, or press Done';
+      $('#mpc-status', room).textContent = t; $('#mpc-status', room).classList.toggle('mine', mine);
+      $('#dk-mtake').disabled = !(mine && iDef && !st.taking && st.table.some(p => !p.d));
+      $('#dk-mpass').disabled = !(mine && !iDef && st.table.length && (st.taking || !st.table.some(p => !p.d)));
+    }
+    function playable(c) {
+      if (!st || st.over) return false;
+      const me = mySeat;
+      if (st.def === me) return !st.taking && st.table.some(p => !p.d && DurakEngine_beats(c, p.a, st.trump));
+      if (!st.table.length) return st.att === me;
+      const rs = new Set(st.table.flatMap(p => [p.a.r, p.d && p.d.r].filter(Boolean)));
+      return rs.has(c.r) && st.table.length < st.limit;
+    }
+    function pick(c) {
+      if (!st || busy || !st.wait.includes(mySeat)) return Snd.deny();
+      if (!playable(c)) { Snd.deny(); return; }
+      if (st.def === mySeat) {
+        const opts = st.table.map((p, i) => (!p.d && DurakEngine_beats(c, p.a, st.trump)) ? i : -1).filter(i => i >= 0);
+        if (opts.length > 1 && sel !== c.id) { sel = c.id; Snd.click(); render(); return; }
+        return play(c.id, opts[0]);
+      }
+      play(c.id);
+    }
+    function play(id, on) { sel = null; busy = true; onAct({ t: 'card', id, on }); }
+    $('#dk-mtake').onclick = () => { if (!$('#dk-mtake').disabled) { busy = true; onAct({ t: 'take' }); } };
+    $('#dk-mpass').onclick = () => { if (!$('#dk-mpass').disabled) { busy = true; onAct({ t: 'pass' }); } };
+    window.__mpbot = () => {   // used by the test harness only
+      if (!st || !st.wait.includes(mySeat) || busy) return;
+      const c = st.hand.find(playable);
+      if (c && (st.def === mySeat || !st.table.length || Math.random() < .5)) return pick(c);
+      if (!$('#dk-mtake').disabled) return $('#dk-mtake').click();
+      if (!$('#dk-mpass').disabled) return $('#dk-mpass').click();
+    };
+    return {
+      play(evs, s) { busy = false; if (s) { st = s; render(); } onIdle(st); },
+      place() { render(); },
+      key(e) { const k = e.key.toLowerCase(); if (k === 't') $('#dk-mtake').click(); if (k === 'b' || k === 'd') $('#dk-mpass').click(); },
+      destroy() { CS.clear(); Object.values(badges).forEach(b => b.destroy()); room.innerHTML = ''; room.classList.remove('mpc-room'); window.__mpbot = null; }
+    };
+  }
+};
+function DurakEngine_beats(d, a, trump) { const RV = DurakEngine.RV; return (d.s === a.s && RV[d.r] > RV[a.r]) || (d.s === trump.s && a.s !== trump.s); }
+
+/* =====================================================================  BLACKJACK  */
+const BJEngine = (() => {
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const val = r => r === 'A' ? 11 : ['J', 'Q', 'K', '10'].includes(r) ? 10 : +r;
+  function total(h) { let t = 0, a = 0; for (const c of h) { t += val(c.r); if (c.r === 'A') a++; } while (t > 21 && a) { t -= 10; a--; } return t; }
+  const isBJ = h => h.length === 2 && total(h) === 21;
+  function create(n, { rounds = 5, min = 10, free = true } = {}) {
+    let shoe = [];
+    const newShoe = () => { shoe = Cards.deck(RANKS, 6).map((c, i) => ({ r: c.r, s: c.s, id: 'b' + Date.now().toString(36) + i })); };
+    newShoe();
+    const G = { round: 0, rounds, phase: 'bet', bets: Array(n).fill(0), hands: Array.from({ length: n }, () => []), dealer: [], turn: -1, done: Array(n).fill(false), res: Array(n).fill(null), net: Array(n).fill(0), over: false, hole: true, left: new Set(), min };
+    const draw = () => { if (shoe.length < 30) newShoe(); return shoe.pop(); };
+    function nextTurn() {
+      for (let i = G.turn + 1; i < n; i++) if (!G.done[i]) { G.turn = i; return; }
+      G.turn = -1; dealerPlay();
+    }
+    function dealerPlay() {
+      G.phase = 'dealer'; G.hole = false;
+      const live = G.hands.some((h, i) => total(h) <= 21 && !isBJ(h));
+      if (live) while (total(G.dealer) < 17) G.dealer.push(draw());
+      settle();
+    }
+    function settle() {
+      const d = total(G.dealer), dbj = isBJ(G.dealer);
+      G.hands.forEach((h, i) => {
+        const b = G.bets[i], t = total(h); let pay = 0, r;
+        if (t > 21) { r = 'bust'; pay = 0; }
+        else if (isBJ(h) && !dbj) { r = 'bj'; pay = b * 2.5; }
+        else if (dbj && !isBJ(h)) { r = 'lose'; pay = 0; }
+        else if (d > 21 || t > d) { r = 'win'; pay = b * 2; }
+        else if (t === d) { r = 'push'; pay = b; }
+        else { r = 'lose'; pay = 0; }
+        G.res[i] = { r, pay: Math.floor(pay), bet: b }; G.net[i] += Math.floor(pay) - b;
+      });
+      G.phase = 'settle'; G.round++;
+      if (G.round >= G.rounds) G.over = true;
+    }
+    function deal() {
+      G.hands = Array.from({ length: n }, () => []); G.dealer = []; G.res = Array(n).fill(null); G.hole = true;
+      for (let k = 0; k < 2; k++) { for (let i = 0; i < n; i++) G.hands[i].push(draw()); G.dealer.push(draw()); }
+      G.phase = 'play'; G.done = G.hands.map(h => isBJ(h));
+      if (isBJ(G.dealer)) { G.done.fill(true); G.hole = false; settle(); return; }
+      G.turn = -1; nextTurn();
+    }
+    function act(i, a) {
+      if (G.over || !a) return null;
+      if (a.t === 'bet') {
+        if (G.phase !== 'bet' && G.phase !== 'settle') return null;
+        if (G.phase === 'settle') { G.phase = 'bet'; G.bets = Array(n).fill(0); }
+        if (G.bets[i]) return null;
+        const v = Math.max(G.min, Math.round(+a.v || 0)); G.bets[i] = v;
+        if (G.bets.every(b => b > 0)) deal();
+        return true;
+      }
+      if (G.phase !== 'play' || G.turn !== i) return null;
+      const h = G.hands[i];
+      if (a.t === 'hit') { h.push(draw()); if (total(h) >= 21) { G.done[i] = true; nextTurn(); } return true; }
+      if (a.t === 'stand') { G.done[i] = true; nextTurn(); return true; }
+      if (a.t === 'double') { if (h.length !== 2) return null; G.bets[i] *= 2; h.push(draw()); G.done[i] = true; nextTurn(); return true; }
+      return null;
+    }
+    function waiting() {
+      if (G.over) return [];
+      if (G.phase === 'bet' || G.phase === 'settle') { const w = []; G.bets.forEach((b, i) => { if (G.phase === 'settle' || !b) w.push(i); }); return w; }
+      if (G.phase === 'play') return G.turn >= 0 ? [G.turn] : [];
+      return [];
+    }
+    function view(i) {
+      return {
+        me: i, n, round: G.round, rounds: G.rounds, phase: G.phase, bets: G.bets.slice(), hands: G.hands.map(h => h.map(c => ({ ...c }))), totals: G.hands.map(total),
+        dealer: G.dealer.map((c, k) => (k === 1 && G.hole) ? { id: c.id, hidden: true } : { ...c }), dtotal: G.hole ? (G.dealer[0] ? total([G.dealer[0]]) : 0) : total(G.dealer),
+        turn: G.turn, res: G.res.slice(), net: G.net.slice(), over: G.over, wait: waiting(), min: G.min
+      };
+    }
+    function auto(i) {
+      if (G.phase === 'bet' || G.phase === 'settle') return { t: 'bet', v: G.min };
+      if (G.phase === 'play' && G.turn === i) return total(G.hands[i]) < 17 ? { t: 'hit' } : { t: 'stand' };
+      return null;
+    }
+    return { G, act, view, auto, waiting, total };
+  }
+  return { create, total, isBJ };
+})();
+
+MPGames.bj = {
+  name: 'Blackjack', min: 2, max: 4, minStake: 10, prepay: false,
+  engine(seats, room) {
+    const E = BJEngine.create(seats.length, { min: room.free ? 100 : room.stake, free: room.free });
+    return { start: () => [{ k: 'state' }], act: (i, a) => E.act(i, a) ? [{ k: 'state' }] : null, view: i => E.view(i), viewEvent: e => e, drop: () => [], auto: i => E.auto(i), waiting: st => st.wait || [], G: E.G };
+  },
+  /* money moves every hand (see mount), so nothing is settled at the end */
+  payout() { return 0; },
+  overTitle(st, me) { const best = Math.max(...st.net); return st.net[me] === best && best > 0 ? 'Best at the table' : 'The night is over'; },
+  mount(room, rail, { seats, mySeat, onAct, onIdle, room: info }) {
+    room.classList.add('mpc-room', 'mpb'); room.innerHTML = '<div class="lampcone"></div><div class="felt"></div><div class="mpc-status" id="mpc-status"></div><div class="shoe mpb-shoe"><i></i></div><div class="tot mpb-dtot" hidden></div><div class="mpb-round"></div>';
+    rail.innerHTML = `<div id="mpb-bet"></div><div class="acts"><button class="btn gold big" id="mpb-deal" type="button">Bet <span class="k">D</span></button><button class="btn big" id="mpb-hit" type="button">Hit <span class="k">H</span></button><button class="btn big" id="mpb-stand" type="button">Stand <span class="k">S</span></button><button class="btn" id="mpb-dbl" type="button">Double <span class="k">X</span></button></div>`;
+    const free = info.free, MIN = free ? 100 : info.stake;
+    const bp = BetPanel($('#mpb-bet'), { start: MIN, label: free ? 'Bet (play chips)' : 'Your bet' });
+    const CS = CardStage(room), N = seats.length, W = () => room.clientWidth, CX = () => W() / 2, CW = 92;
+    const dealer = Dealers.create('tv', room, { top: 6, reachY: 560 }); dealer.setRest(CX() - 175, 300, CX() + 175, 300);
+    const others = []; for (let k = 1; k < N; k++) others.push((mySeat + k) % N);
+    const spots = others.length === 1 ? [[CX() - 400, 300]] : others.length === 2 ? [[CX() - 420, 300], [CX() + 420, 300]] : [[CX() - 430, 300], [CX() + 430, 300], [CX() - 430, 470]];
+    const badges = {}, tots = {};
+    others.forEach((s, j) => { const [x, y] = spots[j]; badges[s] = seatBadge(room, seats[s], x - 50, y - 210, 1.1); const t = document.createElement('div'); t.className = 'tot mpb-ptot'; room.appendChild(t); tots[s] = t; });
+    const myTot = document.createElement('div'); myTot.className = 'tot mpb-ptot mine'; room.appendChild(myTot);
+    let st = null, busy = false, paidRound = -1, stakeNow = 0;
+    const SHOE = () => ({ x: CX() + 380, y: 170 });
+    function render() {
+      if (!st) return;
+      CS.begin();
+      const sh = SHOE();
+      st.dealer.forEach((c, k) => CS.put(c.id, c.hidden ? null : c, CX() - 60 + k * 50 - CW / 2, 250, 0, 20 + k, { from: sh }));
+      const dt = $('.mpb-dtot', room); dt.hidden = !st.dealer.length; dt.textContent = st.dtotal; dt.style.left = CX() - 150 + 'px'; dt.style.top = '280px';
+      others.forEach((s, j) => {
+        const [x, y] = spots[j], h = st.hands[s];
+        h.forEach((c, k) => CS.put(c.id, c, x - 70 + k * 34 - CW / 2, y + 10, 0, 30 + k, { k: .72, from: sh }));
+        const r = st.res[s], b = badges[s];
+        b.g.turn(st.wait.includes(s) && st.phase === 'play');
+        b.state(r ? ({ bj: 'BLACKJACK', win: 'WINS', push: 'PUSH', lose: 'LOSES', bust: 'BUST' })[r.r] : st.bets[s] ? (free ? 'bet ' + st.bets[s] : App.money(st.bets[s])) : st.phase === 'bet' || st.phase === 'settle' ? 'betting…' : '', r ? (r.pay > r.bet ? 'att' : r.pay < r.bet ? 'def' : '') : '');
+        const t = tots[s]; t.hidden = !h.length; t.textContent = st.totals[s]; t.style.left = x - 130 + 'px'; t.style.top = y + 30 + 'px';
+      });
+      const h = st.hands[mySeat];
+      h.forEach((c, k) => CS.put(c.id, c, CX() - (h.length - 1) * 30 - CW / 2 + k * 60, 470, (k - (h.length - 1) / 2) * 2, 60 + k, { from: sh }));
+      myTot.hidden = !h.length; myTot.textContent = st.totals[mySeat]; myTot.style.left = CX() - (h.length - 1) * 30 - CW / 2 - 70 + 'px'; myTot.style.top = '500px';
+      CS.end();
+      $('.mpb-round', room).textContent = `Hand ${Math.min(st.round + (st.phase === 'settle' ? 0 : 1), st.rounds)} / ${st.rounds}` + (free ? '' : `   ·   Tonight ${st.net[mySeat] >= 0 ? '+' : '−'}${App.money(Math.abs(st.net[mySeat])).slice(st.net[mySeat] < 0 ? 1 : 0)}`);
+      const mine = st.wait.includes(mySeat), r = st.res[mySeat];
+      let t = '';
+      if (st.over) t = 'The night is over';
+      else if (st.phase === 'bet' || st.phase === 'settle') t = mine ? (r ? resText(r) + '   ·   Bet for the next hand' : 'Place your bet') : 'Waiting for the others to bet';
+      else if (st.phase === 'play') t = mine ? 'Your move' : `${seats[st.turn] ? seats[st.turn].nick : ''} is playing`;
+      $('#mpc-status', room).textContent = t; $('#mpc-status', room).classList.toggle('mine', mine);
+      const betting = mine && (st.phase === 'bet' || st.phase === 'settle'), playing = mine && st.phase === 'play';
+      $('#mpb-deal').disabled = !betting || busy; bp.lock(!betting);
+      $('#mpb-hit').disabled = $('#mpb-stand').disabled = !playing || busy;
+      $('#mpb-dbl').disabled = !playing || busy || h.length !== 2 || (!free && App.S.bal < st.bets[mySeat]);
+      // money: settle my own hand once
+      if (r && paidRound !== st.round) {
+        paidRound = st.round;
+        if (!free) { if (r.pay) App.pay(r.pay); App.roundDone(r.pay - r.bet); }
+        if (r.pay > r.bet) { Snd.win(r.r === 'bj' ? 2 : 1); FX.coins(innerWidth / 2, innerHeight * .6, r.r === 'bj' ? 40 : 18); } else if (r.pay < r.bet) Snd.lose();
+      }
+    }
+    const resText = r => ({ bj: `Blackjack! +${free ? r.pay - r.bet : App.money(r.pay - r.bet)}`, win: `You win +${free ? r.pay - r.bet : App.money(r.pay - r.bet)}`, push: 'Push', lose: 'You lose', bust: 'Bust' })[r.r];
+    function bet() {
+      if ($('#mpb-deal').disabled) return Snd.deny();
+      let v = Math.max(MIN, bp.get());
+      if (!free && !App.take(v, { min: false })) return;
+      stakeNow = v; busy = true; Snd.chips(); onAct({ t: 'bet', v });
+    }
+    function move(t) {
+      const b = { hit: '#mpb-hit', stand: '#mpb-stand', double: '#mpb-dbl' }[t];
+      if ($(b).disabled) return Snd.deny();
+      if (t === 'double' && !free && !App.take(st.bets[mySeat], { min: false })) return;
+      busy = true; onAct({ t });
+    }
+    $('#mpb-deal').onclick = bet; $('#mpb-hit').onclick = () => move('hit'); $('#mpb-stand').onclick = () => move('stand'); $('#mpb-dbl').onclick = () => move('double');
+    window.__mpbot = () => {
+      if (!st || busy || !st.wait.includes(mySeat)) return;
+      if (st.phase === 'bet' || st.phase === 'settle') return bet();
+      if (st.phase === 'play') return move(st.totals[mySeat] < 16 ? 'hit' : 'stand');
+    };
+    return {
+      play(evs, s) { busy = false; if (s) { st = s; render(); } onIdle(st); },
+      place() { dealer.setRest(CX() - 175, 300, CX() + 175, 300); render(); },
+      key(e) { const k = e.key.toLowerCase(); if (k === 'd') bet(); if (k === 'h') move('hit'); if (k === 's') move('stand'); if (k === 'x') move('double'); },
+      pending: () => st && ['bet', 'play', 'dealer'].includes(st.phase) && st.bets[mySeat] && !st.res[mySeat] && !free ? st.bets[mySeat] : 0,
+      destroy() { CS.clear(); dealer.destroy(); Object.values(badges).forEach(b => b.destroy()); room.innerHTML = ''; room.classList.remove('mpc-room', 'mpb'); window.__mpbot = null; }
+    };
+  }
+};
 
 </script>
 <script>
@@ -2990,7 +4744,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     <div class="hero">
       <div class="hero-in">
         <h1><em>TILT</em></h1>
-        <p class="lede">No windows, no clocks, one lamp. Three dealers who never leave the table and a cashier who lends to the desperate. You walk in with $1,000.</p>
+        <label class="nick"><span>Your name</span><input id="lb-nick" maxlength="14" spellcheck="false" autocomplete="off" placeholder="Type a name"><i>Enter</i></label>
       </div>
       <div class="hero-dealers" id="lb-dealers"></div>
       <div class="hero-stats">
@@ -3000,6 +4754,8 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     <div class="tiles">
       ${tile('blackjack', 'Blackjack', 'Five hands against one of three dealers. Split, double, insure.', '3 dealers', '<div class="art-bj" id="lb-bj"></div>')}
       ${tile('durak', 'Durak', 'Podkidnoy, one on one, 36 cards. Do not be the fool.', '3 dealers', '<div class="art-dk" id="lb-dk"></div>')}
+      ${tile('rr', 'Russian Roulette', 'A shotgun, red shells, grey shells. Stake $1,000 or more.', '3× pay', `<div class="art-rr" id="lb-rr"></div>`)}
+      ${tile('mp', 'Multiplayer', 'Host or join a room. Roulette, durak or blackjack with friends.', '2–4 players', `<div class="art-mp" id="lb-mp"></div>`)}
       ${tile('slots', 'Lucky 7', 'A tired three-reel machine. Five lines, a lever, bulbs that half work.', 'up to 250×', `<div class="art-sl"><img src="${SLOT_ART.cab}" alt=""></div>`)}
       ${tile('roulette', 'Roulette', 'Single zero. Straight up, splits, corners, streets, lines, colours.', '35 to 1', wheelSVG)}
       ${tile('crash', 'Crash', 'A green line on an old monitor. Get out before it dies.', 'cash out', crashSVG)}
@@ -3020,6 +4776,17 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   const cardsOn = (el, list) => list.forEach(([r, s, x, y, rot]) => { const c = { r, s }; const e = Cards.make(c, true); e.style.setProperty('--cw', '58px'); e.style.setProperty('--ch', '81px'); e.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; el.appendChild(e); });
   cardsOn($('#lb-bj'), [['A', 'S', 196, 108, -8], ['K', 'H', 236, 104, 7]]);
   cardsOn($('#lb-dk'), [['6', 'H', 170, 112, -16], ['9', 'C', 200, 104, -5], ['Q', 'D', 230, 102, 6], ['A', 'S', 260, 108, 16]]);
+  const ni = $('#lb-nick');
+  if (!App.S.nick) { App.S.nick = 'Player' + (100 + Math.random() * 900 | 0); App.save(); }
+  ni.value = App.S.nick;
+  const setNick = () => { const v = ni.value.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 14); if (v) { App.S.nick = v; App.save(); } ni.value = App.S.nick; };
+  ni.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { setNick(); ni.blur(); Snd.click(); } });
+  ni.addEventListener('blur', setNick);
+  // tiles: the gun on the roulette door, masked players on the multiplayer door
+  { const g = new Image(); g.src = RR_ART.gunSide; g.className = 'pix'; g.style.cssText = 'width:256px;height:48px;position:absolute;left:32px;top:96px;transform:rotate(-8deg)'; $('#lb-rr').appendChild(g);
+    ['shellLive', 'shellBlank', 'shellLive'].forEach((k, i) => { const e = new Image(); e.src = RR_ART[k]; e.className = 'pix'; e.style.cssText = `width:18px;height:36px;position:absolute;left:${200 + i * 26}px;top:148px;transform:rotate(${80 + i * 20}deg)`; $('#lb-rr').appendChild(e); }); }
+  { const host = $('#lb-mp'); ['rust', 'ash', 'navy'].forEach((j, i) => { const A = RR_ART.guys[j], c = document.createElement('canvas'); c.width = A.fw; c.height = A.fh; c.className = 'pix'; c.style.cssText = `position:absolute;left:${30 + i * 90}px;top:${i === 1 ? 20 : 34}px;width:${A.fw * 1.3}px;height:${A.fh * 1.3}px`;
+      const im = SpriteKit.img(A.bust); SpriteKit.ready(im).then(() => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, A.frames[i === 1 ? 'idle' : i ? 'lookL' : 'lookR'] * A.fw, 0, A.fw, A.fh, 0, 0, A.fw, A.fh); }); host.appendChild(c); }); }
   function upd() { const s = App.S; $('#lb-bal').textContent = App.money(s.bal); $('#lb-debt').textContent = App.money(s.debt); $('#lb-best').textContent = App.money(s.best); $('#lb-rounds').textContent = s.rounds; }
   App.on(upd); App.games.lobby = { enter: upd };
   App.start();
