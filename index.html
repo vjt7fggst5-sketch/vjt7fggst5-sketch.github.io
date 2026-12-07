@@ -100,7 +100,7 @@ body.shake .app{animation:quake .35s}
 /* ---------- chips & bet panel ---------- */
 .chip{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
 .tray{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:6px;background:var(--dirt),linear-gradient(180deg,#1a1713,#0c0b09);box-shadow:inset 0 3px 10px rgba(0,0,0,.85),0 1px 0 rgba(217,210,189,.06)}
-.chipbtn{width:52px;height:52px;border-radius:50%;transition:transform .15s}
+.chipbtn{width:60px;height:60px;border-radius:50%;transition:transform .15s}
 .chipbtn:hover:not(:disabled){transform:translateY(-4px)}
 .chipbtn.sel{transform:translateY(-8px);filter:drop-shadow(0 0 10px rgba(224,162,74,.8))}
 .bp{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -169,7 +169,7 @@ body.shake .app{animation:quake .35s}
 
 /* ---------- overlays ---------- */
 #fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
-#toasts{position:fixed;top:18px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:60;pointer-events:none}
+#toasts{position:fixed;top:110px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:60;pointer-events:none}
 .toast{background:rgba(12,11,9,.96);border:1px solid rgba(217,210,189,.18);border-left:3px solid var(--mute);color:var(--ink);padding:10px 16px;border-radius:3px;box-shadow:0 12px 30px rgba(0,0,0,.6);animation:tin .3s ease-out;max-width:360px}
 .toast.win{border-left-color:var(--amber);color:#ffd38a}.toast.bad{border-left-color:var(--red2);color:#ffb7ad}
 .toast.out{opacity:0;transform:translateX(20px);transition:.35s}
@@ -219,6 +219,23 @@ body.shake .app{animation:quake .35s}
 
 .fit{width:1150px;transform-origin:0 0}
 .vh{margin-bottom:8px}
+/* ---------- money in every game ---------- */
+.vh{align-items:center}
+.vh-r{display:flex;align-items:center;gap:14px}
+.mhud{display:flex;flex-direction:column;align-items:flex-end;background:#000;border:3px solid #fff;padding:3px 14px 5px;min-width:150px}
+.mhud span{font:600 11px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.mhud b{font:400 38px/1 var(--led);color:#ffd27a;text-shadow:0 0 12px rgba(224,162,74,.5)}
+.mhud.debt{display:none;border-color:var(--red2)}.mhud.debt.on{display:flex}.mhud.debt b{color:#ff8a7a}
+/* typed bet */
+.bp-amt{cursor:text}
+.bp-amt span i{font-style:normal;color:#5d594c;margin-left:4px}
+.bp-field{display:flex;align-items:center;gap:2px;font:400 42px/1 var(--led);color:var(--amber);background:#000;border:2px solid #3a342a;padding:2px 10px;margin-top:2px}
+.bp-field:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(224,162,74,.25)}
+.bp-in{width:150px;background:transparent;border:0;outline:0;font:400 42px/1 var(--led);color:var(--amber);text-shadow:0 0 12px rgba(224,162,74,.45);padding:0}
+.bp-in:disabled{opacity:.6}
+/* toasts */
+.toast.bump{animation:tbump .25s}@keyframes tbump{50%{transform:scale(1.06)}}
+.toast.stop{background:#2a0503;border:3px solid var(--red2);color:#fff;font:700 26px var(--hf);letter-spacing:.06em;padding:14px 22px}
 
 </style>
 <style>
@@ -342,7 +359,7 @@ canvas.phand{filter:drop-shadow(0 -6px 12px rgba(0,0,0,.6)) brightness(.8)}
 .rlroom::after{content:"";position:absolute;inset:0;background:var(--dirt);mix-blend-mode:multiply;opacity:.95;pointer-events:none}
 .wheelcol,.tablecol{position:relative;z-index:1}
 .wheelbox{position:relative;width:470px;height:470px;border-radius:50%;box-shadow:0 30px 50px rgba(0,0,0,.8),0 0 0 6px #1a0f07}
-#rl-wheel{width:470px;height:470px;image-rendering:pixelated;border-radius:50%}
+#rl-wheel{width:470px;height:470px;image-rendering:auto;border-radius:50%}
 .rl-res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;background:#000;border:4px solid #fff;padding:6px 18px;animation:bpop .25s steps(3)}
 .rl-res[hidden]{display:none}
 .rl-res b{font:700 54px/1 var(--hf);color:#fff}.rl-res span{font:500 14px var(--hf);color:var(--mute)}
@@ -444,6 +461,32 @@ canvas.pix,img.pix{image-rendering:pixelated}
 .art-bj::after,.art-dk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58px;background:linear-gradient(#1d3a29,#0f2318);border-top:4px solid #3a2616;z-index:1}
 .art-sl img{height:300px;image-rendering:pixelated;margin-top:8px}
 .art-cs img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+/* cashier v3 */
+.cs-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cs-nums div{background:#000;border:3px solid #fff;padding:6px 12px 8px}
+.cs-nums div:last-child{border-color:#5a2a24}
+.cs-nums span{display:block;font:600 11px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.cs-nums b{font:400 48px/1 var(--led);color:#ffd27a;text-shadow:0 0 14px rgba(224,162,74,.45)}
+.cs-nums b.neg{color:#ff8a7a;text-shadow:0 0 14px rgba(224,71,60,.5)}
+.cs-limit{display:flex;flex-direction:column;gap:4px}
+.cs-bar{height:14px;background:#0e0c0a;border:2px solid #3a342a}
+.cs-bar i{display:block;height:100%;background:#8a8a4a;transition:width .5s}.cs-bar i.warm{background:#c8822e}.cs-bar i.hot{background:#c8322a}
+.cs-limit span{color:var(--mute);font-size:13px}
+.cs-h{font:700 15px var(--hf);color:var(--bone);margin-top:4px}.cs-h em{font-style:normal;font-weight:500;color:#ff8a7a;font-size:13px}
+.cs-loans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lnb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;background:linear-gradient(180deg,#f0b55a,#b8761f);border:2px solid #000;box-shadow:inset 0 2px 0 #ffd68f,0 3px 0 #3a2305;color:#1a0f00;cursor:pointer;border-radius:4px}
+.lnb b{font:700 18px var(--hf)}.lnb span{font:400 20px/1 var(--led);color:#4a2a00}
+.lnb:disabled{background:#1a1712;box-shadow:none;border-color:#2a261e;color:#5d594c;cursor:not-allowed;opacity:1}.lnb:disabled span{color:#4a463a}
+.lnb:not(:disabled):hover{filter:brightness(1.1)}.lnb:not(:disabled):active{transform:translateY(2px)}
+.cs-pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cs-pay .btn{flex-direction:column;gap:0;min-height:52px;font-size:15px}.cs-pay small{font:400 18px/1 var(--led);opacity:.9}
+.cs-panel{gap:10px}
+.ltabs{position:absolute;display:flex;flex-direction:column;justify-content:space-between;z-index:3}
+.ltab{font:700 11px/1 var(--hf);font-style:normal;width:16px;height:16px;display:grid;place-items:center;background:#120c0a;color:#5a5040;border:1px solid #000}
+.ltab.on{background:var(--c);color:#000;box-shadow:0 0 6px var(--c)}
+.pc-note input{width:90px;background:rgba(0,0,0,.12);border:0;border-bottom:2px solid #2a2216;font:700 16px "Special Elite",monospace;color:#2a2216;padding:2px 4px}
+.pc-note input:focus{outline:0;background:rgba(255,255,255,.3)}
+.cs-int{font:500 14px var(--hf)!important;color:#c98a7a!important;margin:0}
 
 </style>
 </head>
@@ -539,6 +582,8 @@ const App = (() => {
     $('#w-net').textContent = money(net);
     $('#w-net').classList.toggle('neg', net < 0);
     $('#nav-debt').textContent = S.debt ? money(S.debt) : '';
+    $$('.mh-bal').forEach(e => e.textContent = money(S.bal));
+    $$('.mh-debt').forEach(e => { e.textContent = money(S.debt); e.closest('.mhud').classList.toggle('on', S.debt > 0); });
     const wv = $('#w-bal');
     if (S.bal !== lastBal) {
       wv.classList.remove('up', 'down'); void wv.offsetWidth;
@@ -572,21 +617,35 @@ const App = (() => {
   function checkBroke() {
     if (S.bal + pending() >= MIN_BET) return;
     if (!$('#modal').hidden) return;
-    if (S.loans >= MAX_LOANS) return Cashier.gameOver();
+    if (!Cashier.canBorrowAny()) return Cashier.gameOver();
     modal({
       title: 'Out of money', bad: true,
-      art: Cashier.portrait(S.loans >= 3 ? 4 : 1, 150),
-      body: `<p>Your pockets are empty. Gene at the cashier's window can lend you <b>${money(1000)}</b>. You would owe him <b>${money(Cashier.nextOwe())}</b>.</p><p>He has ${MAX_LOANS - S.loans} loan${MAX_LOANS - S.loans === 1 ? '' : 's'} of patience left.</p>`,
+      art: Cashier.portrait(Cashier.level(), 150),
+      body: `<p>Your money: <b>${money(S.bal)}</b>. You owe Gene <b>${money(S.debt)}</b>.</p><p>Gene can still lend you up to <b>${money(Cashier.room())}</b> of debt.</p>`,
       actions: [{ label: 'Not now' }, { label: 'Go to the cashier', cls: 'gold', fn: () => { location.hash = 'cashier'; } }]
     });
   }
 
   /* ---------- toasts / floats ---------- */
+  const live = new Map(); let spam = [], stopShown = 0;
   function toast(t, kind = '') {
+    const now = Date.now();
+    if (kind === 'bad') {
+      spam = spam.filter(x => now - x < 2000); spam.push(now);
+      if (spam.length >= 6) {
+        spam = [];
+        if (now - stopShown > 2500) { stopShown = now; t = 'STOP DOING THAT.'; kind = 'bad stop'; FX.shake(); }
+        else return;
+      }
+    }
+    const old = live.get(t);
+    if (old) { clearTimeout(old.timer); old.el.classList.remove('bump'); void old.el.offsetWidth; old.el.classList.add('bump'); old.timer = setTimeout(() => drop(t), 2600); return; }
     const e = document.createElement('div'); e.className = 'toast ' + kind; e.textContent = t;
     $('#toasts').appendChild(e);
-    setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 400); }, 2600);
+    const rec = { el: e, timer: setTimeout(() => drop(t), kind.includes('stop') ? 2200 : 2600) }; live.set(t, rec);
+    while (live.size > 3) drop(live.keys().next().value);
   }
+  function drop(t) { const r = live.get(t); if (!r) return; live.delete(t); clearTimeout(r.timer); r.el.classList.add('out'); setTimeout(() => r.el.remove(), 400); }
   function float(text, x, y, neg) {
     const e = document.createElement('div'); e.className = 'float' + (neg ? ' neg' : '');
     e.textContent = text; e.style.left = x + 'px'; e.style.top = y + 'px';
@@ -655,7 +714,7 @@ const App = (() => {
   addEventListener('resize', () => fit());
   function help(title, html) { modal({ title, body: html, actions: [{ label: 'Got it', cls: 'gold' }] }); }
   function header(title, sub, helpFn) {
-    return `<header class="vh"><h1>${title}</h1><button class="btn ghost" type="button" data-help>How to play</button></header>`;
+    return `<header class="vh"><h1>${title}</h1><div class="vh-r"><div class="mhud"><span>Your money</span><b class="mh-bal">${money(S.bal)}</b></div><div class="mhud debt"><span>You owe Gene</span><b class="mh-debt">${money(S.debt)}</b></div><button class="btn ghost" type="button" data-help>How to play</button></div></header>`;
   }
 
   /* ---------- sound toggle ---------- */
@@ -801,16 +860,18 @@ const FX = (() => {
 
 /* ---------- Chips ---------- */
 const CHIPS = [10, 25, 100, 500, 1000, 5000];
-const CHIP_STYLE = { 10: ['#cfc6ad', '#2f4f7a', '#26221b'], 25: ['#8e2a22', '#e6dcc2', '#f3e9d0'], 100: ['#1c1b18', '#d9d2bd', '#e0a24a'], 500: ['#4a5a2a', '#e6dcc2', '#f3e9d0'], 1000: ['#c88a2f', '#2a1a06', '#1d1204'], 5000: ['#4b1e3a', '#e0a24a', '#f3e9d0'] };
-function chipLabel(v) { return v >= 1000 ? (v / 1000) + 'K' : String(v); }
+const CHIP_STYLE = { 10: ['#2f5a92', '#e6dcc2', '#f3e9d0'], 25: ['#8e2a22', '#e6dcc2', '#f3e9d0'], 100: ['#1c1b18', '#d9d2bd', '#e0a24a'], 500: ['#4a5a2a', '#e6dcc2', '#f3e9d0'], 1000: ['#c88a2f', '#2a1a06', '#1d1204'], 5000: ['#4b1e3a', '#e0a24a', '#f3e9d0'] };
+function chipLabel(v) { if (v >= 1e6) return +(v / 1e6).toFixed(1) + 'M'; if (v >= 1000) return +(v / 1000).toFixed(v >= 1e4 ? 0 : 1) + 'K'; return String(v); }
 function chipSVG(v) {
-  const [base, spot, txt] = CHIP_STYLE[v] || CHIP_STYLE[100];
+  const keys = Object.keys(CHIP_STYLE).map(Number).sort((a, b) => a - b), near = CHIP_STYLE[v] ? v : keys.filter(k => k <= v).pop() || keys[0];
+  const [base, spot] = CHIP_STYLE[near];
+  const lab = chipLabel(v), fs = lab.length >= 4 ? 24 : lab.length >= 3 ? 30 : 36;
   return `<svg viewBox="0 0 100 100" class="chip"><circle cx="50" cy="50" r="48" fill="${base}"/>` +
     `<circle cx="50" cy="50" r="42" fill="none" stroke="${spot}" stroke-width="12" stroke-dasharray="16.5 27.5"/>` +
-    `<circle cx="50" cy="50" r="31" fill="${base}" stroke="${spot}" stroke-width="2" stroke-dasharray="4 3" opacity=".95"/>` +
-    `<circle cx="50" cy="50" r="48" fill="url(#g-shine)" opacity=".55"/>` +
-    `<circle cx="50" cy="50" r="47" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2"/>` +
-    `<text x="50" y="61" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="${v >= 1000 ? 24 : 26}" fill="${txt}">${chipLabel(v)}</text></svg>`;
+    `<circle cx="50" cy="50" r="47" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="2"/>` +
+    `<circle cx="50" cy="50" r="31" fill="#f1e9d4" stroke="${base}" stroke-width="3"/>` +
+    `<circle cx="50" cy="50" r="48" fill="url(#g-shine)" opacity=".35"/>` +
+    `<text x="50" y="${lab.length >= 3 ? 61 : 63}" text-anchor="middle" font-family="Pixelify Sans, Arial, sans-serif" font-weight="700" font-size="${fs}" fill="#15120e">${lab}</text></svg>`;
 }
 /* break an amount into chip denominations, largest first */
 function chipStack(amount, max = 6) {
@@ -828,10 +889,16 @@ function stackHTML(amount, size = 44) {
 function BetPanel(el, { start = 50, label = 'Your bet', onChange } = {}) {
   let v = start;
   el.classList.add('bp');
-  el.innerHTML = `<div class="bp-amt"><span>${label}</span><b>${App.money(v)}</b></div>
+  el.innerHTML = `<label class="bp-amt"><span>${label} <i>type + Enter</i></span><span class="bp-field">$<input class="bp-in" type="text" inputmode="numeric" value="${v}" aria-label="${label}"></span></label>
     <div class="tray">${CHIPS.map(c => `<button class="chipbtn" type="button" data-v="${c}" title="Add ${App.money(c)} (right-click to remove)">${chipSVG(c)}</button>`).join('')}</div>
     <div class="bp-ops"><button class="btn" type="button" data-op="clear">Clear</button><button class="btn" type="button" data-op="half">½</button><button class="btn" type="button" data-op="dbl">2×</button><button class="btn" type="button" data-op="max">Max</button></div>`;
-  const show = () => { $('.bp-amt b', el).textContent = App.money(v); if (onChange) onChange(v); };
+  const inp = $('.bp-in', el);
+  const show = () => { if (document.activeElement !== inp) inp.value = v.toLocaleString('en-US'); if (onChange) onChange(v); };
+  const commit = () => { const n = parseInt(String(inp.value).replace(/[^0-9]/g, ''), 10); set(isNaN(n) ? v : n); inp.value = v.toLocaleString('en-US'); };
+  inp.addEventListener('focus', () => { inp.value = v; inp.select(); });
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { commit(); inp.blur(); Snd.chip(); } if (e.key === 'Escape') { inp.value = v; inp.blur(); } });
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^0-9]/g, '').slice(0, 9); });
   const set = n => { v = Math.max(0, Math.round(n)); show(); };
   $$('.chipbtn', el).forEach(b => {
     b.onclick = () => { set(v + +b.dataset.v); Snd.chip(); };
@@ -841,7 +908,8 @@ function BetPanel(el, { start = 50, label = 'Your bet', onChange } = {}) {
     const o = b.dataset.op; Snd.chip();
     if (o === 'clear') set(0); else if (o === 'half') set(Math.max(App.MIN_BET, Math.floor(v / 2))); else if (o === 'dbl') set(Math.min(App.S.bal, v * 2)); else set(App.S.bal);
   });
-  return { get: () => v, set, lock(b) { el.classList.toggle('locked', !!b); } };
+  show();
+  return { get: () => v, set, lock(b) { el.classList.toggle('locked', !!b); inp.disabled = !!b; } };
 }
 
 </script>
@@ -944,7 +1012,7 @@ class PixHand {
   /* x,y = fingertip position inside the host */
   to(x, y, ms = 420, steps = 6, k = 1) {
     this.x = x; this.y = y; this.k = k;
-    this.c.style.transition = ms ? `transform ${ms}ms steps(${steps},end)` : 'none';
+    this.c.style.transition = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
     const ax = this.flip ? (this.sh.hw - this.anchor[0]) : this.anchor[0];
     this.c.style.transform = `translate(${Math.round(x - ax * this.sc)}px,${Math.round(y - this.anchor[1] * this.sc)}px) scale(${k})`;
     return wait(ms);
@@ -1029,11 +1097,13 @@ function createSpriteDealer(kind, host, o = {}) {
   async function drink() {
     if (kind !== 'sack' || busy || !alive) return;
     busy++;
-    await R.to(rest.rx + 30, -160, 140, 2); R.show(false); await wait(550);
-    R.set('glass'); R.to(rest.rx + 40, -120, 0); R.show(true);
-    await R.to((rest.lx + rest.rx) / 2 + 40, 210, 300, 4);
+    const side = rest.rx + 420;
+    await R.to(side, rest.ry - 30, 260, 4); R.show(false); await wait(600);
+    R.set('glass'); R.to(side, rest.ry - 60, 0); R.show(true);
+    await R.to((rest.lx + rest.rx) / 2 + 50, 220, 420, 6);
     R.show(false); override = 'drink'; draw(); await wait(300);
-    override = null; draw(); R.to(rest.rx, rest.ry, 0); R.set(winning ? 'glassTap1' : 'rest'); R.show(true);
+    override = null; draw(); R.to(side, rest.ry - 40, 0); R.show(true); R.set('glass');
+    await R.to(rest.rx, rest.ry, 380, 6); R.set(winning ? 'glassTap1' : 'rest');
     busy--;
   }
   async function frames(seq) { for (const [f, ms] of seq) { override = f; draw(); await wait(ms); } }
@@ -1507,32 +1577,42 @@ const Dealers = (() => {
 </script>
 <script>
 'use strict';
-/* Gene at the cashier's window: lends only to the broke, five times at most, and remembers every dollar */
+/* Gene at the cashier's window. Lends when you are nearly broke, up to a $6,000 debt ceiling. */
 const Cashier = (() => {
-  const OWE = [1000, 1250, 1600, 2100, 2750], EVERY = 15, RATE = .03;
+  const LOANS = [{ get: 500, owe: 600 }, { get: 1000, owe: 1300 }, { get: 2500, owe: 3500 }];
+  const LIMIT = 6000, UNDER = 100, EVERY = 15, RATE = .03;
   const S = () => App.S;
   const G = SPRITES.gene;
-  const LEND = ["Fine. One grand. Just this once.", "Again? ...Alright. Last time, you hear me?", "You SAID last time. Okay. OKAY. Last one.", "I promised my wife I'd stop lending you money. Take it. Final time.", "This is it. The absolute last. After this you're on your own."];
-  const nextOwe = () => OWE[Math.min(S().loans, OWE.length - 1)];
-  const moodFrame = () => { const l = S().loans; return l === 0 ? 'calm' : l <= 2 ? 'lean' : l === 3 ? 'angry' : 'furious'; };
+  const broke = () => S().bal + App.pending() < UNDER;
+  const room = () => Math.max(0, LIMIT - S().debt);
+  const canTake = L => L.owe <= room();
+  const canBorrowAny = () => canTake(LOANS[0]);
+  const level = () => { const r = S().debt / LIMIT; return r === 0 ? 0 : r < .34 ? 1 : r < .67 ? 3 : 5; };
+  const moodFrame = () => ['calm', 'lean', 'lean', 'angry', 'angry', 'furious'][level()];
+  const LINES = {
+    0: ['Fine. Sign here.', 'A small one. Sensible.', 'Take it. Do not make it a habit.'],
+    1: ['Again? Alright. Sign.', 'You know I write all of this down.', 'This is the last time I smile at you.'],
+    3: ['You are halfway to my limit. Think.', 'OKAY. Take it. And stop looking at me like that.', 'My wife asks about you. That is not good.'],
+    5: ['This is it. After this the window closes.', 'You are at my ceiling. I am not joking.', 'Last money you will ever see from me.']
+  };
+  const pick = a => a[Math.random() * a.length | 0];
   function idleLine() {
     const s = S();
-    if (!s.debt) return s.life ? "We're square. For now." : "Window's open. Don't make it a habit.";
-    if (s.loans <= 2) return `You owe me ${App.money(s.debt)}. I keep a book.`;
-    if (s.loans === 3) return `${App.money(s.debt)}. I'm counting every dollar.`;
-    return `${App.money(s.debt)}. Don't test me.`;
+    if (!s.debt) return broke() ? 'Out of money? I can help. For a price.' : "Window's open. Come back when you're broke.";
+    if (!canBorrowAny()) return `${App.money(s.debt)}. You hit my limit. Pay up.`;
+    return broke() ? `You owe me ${App.money(s.debt)}. Want more?` : `You owe me ${App.money(s.debt)}. I keep a book.`;
   }
-  /* composite scene for menus and modals */
+  /* scene image for modals */
   const imgs = { bg: SpriteKit.img(G.bg), bars: SpriteKit.img(G.bars), bust: SpriteKit.img(G.bust) };
   function sceneURL(frame) {
     const c = document.createElement('canvas'); c.width = G.fw; c.height = G.fh; const x = c.getContext('2d');
     try { x.drawImage(imgs.bg, 0, 0); x.drawImage(imgs.bust, G.frames[frame] * G.fw, 0, G.fw, G.fh, 0, 0, G.fw, G.fh); x.drawImage(imgs.bars, 0, 0); return c.toDataURL(); } catch (e) { return ''; }
   }
-  function portrait(level = 1, size = 150) { const f = level >= 4 ? 'furious' : level >= 3 ? 'angry' : level >= 1 ? 'lean' : 'calm'; const u = sceneURL(f); return u ? `<img src="${u}" alt="" style="width:${size * 1.5}px;height:${size}px;image-rendering:pixelated;border:2px solid #000">` : ''; }
+  function portrait(lv = 1, size = 150) { const f = lv >= 5 ? 'furious' : lv >= 3 ? 'angry' : lv >= 1 ? 'lean' : 'calm'; const u = sceneURL(f); return u ? `<img src="${u}" alt="" style="width:${size * 1.5}px;height:${size}px;image-rendering:pixelated;border:2px solid #000">` : ''; }
 
   /* ---------- view ---------- */
   const V = $('#v-cashier');
-  V.innerHTML = App.header('Cashier', 'Gene lends to people with nothing left. Five times, and then never again.') + `
+  V.innerHTML = App.header('Cashier', '') + `
     <div class="cashroom grow">
       <div class="booth2">
         <canvas id="cs-cv" width="${G.fw}" height="${G.fh}"></canvas>
@@ -1540,13 +1620,15 @@ const Cashier = (() => {
         <div class="cs-cash" id="cs-cash" hidden></div>
       </div>
       <div class="cs-panel">
-        <div class="cs-owed"><span>You owe Gene</span><b id="cs-debt">$0</b></div>
-        <div class="cs-line"><span>Credit line</span><div class="slots" id="cs-slots"></div></div>
-        <button class="btn gold big" id="cs-borrow" type="button">Borrow $1,000</button>
-        <div class="cs-repay">
-          <div class="row"><input id="cs-amt" type="number" inputmode="numeric" min="1" placeholder="amount"><button class="btn green" id="cs-pay" type="button">Repay</button></div>
-          <div class="row q"><button class="btn" data-q="100" type="button">$100</button><button class="btn" data-q="500" type="button">$500</button><button class="btn" data-q="half" type="button">½</button><button class="btn" data-q="all" type="button">All</button></div>
+        <div class="cs-nums">
+          <div><span>Your money</span><b id="cs-bal">$0</b></div>
+          <div><span>You owe Gene</span><b id="cs-debt">$0</b></div>
         </div>
+        <div class="cs-limit"><div class="cs-bar"><i id="cs-fill"></i></div><span id="cs-room"></span></div>
+        <div class="cs-h">Borrow <em id="cs-why"></em></div>
+        <div class="cs-loans" id="cs-loans">${LOANS.map((L, i) => `<button class="lnb" data-i="${i}" type="button"><b>Get ${App.money(L.get)}</b><span>owe ${App.money(L.owe)}</span></button>`).join('')}</div>
+        <div class="cs-h">Pay back</div>
+        <div class="cs-pay" id="cs-payrow"><button class="btn" data-p=".25" type="button">25%<small></small></button><button class="btn" data-p=".5" type="button">50%<small></small></button><button class="btn green" data-p="1" type="button">All I can<small></small></button></div>
         <p class="cs-int" id="cs-int"></p>
         <div class="receipt"><h3>Gene's book</h3><ol id="cs-book"></ol></div>
       </div>
@@ -1557,68 +1639,62 @@ const Cashier = (() => {
     cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, G.fw, G.fh);
     if (!imgs.bg.complete) return;
     cx.drawImage(imgs.bg, 0, 0);
-    const f = override || frame;
-    cx.drawImage(imgs.bust, G.frames[f] * G.fw, 0, G.fw, G.fh, 0, 0, G.fw, G.fh);
+    cx.drawImage(imgs.bust, G.frames[override || frame] * G.fw, 0, G.fw, G.fh, 0, 0, G.fw, G.fh);
     cx.drawImage(imgs.bars, 0, 0);
     const g = cx.createRadialGradient(90, 40, 20, 90, 60, 130); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); cx.fillStyle = g; cx.fillRect(0, 0, G.fw, G.fh);
   }
-  setInterval(() => { if (!active) return; tick++; const b = tick % 40 === 0; const nf = b && moodFrame() === 'calm' ? 'blink' : moodFrame(); if (nf !== frame) { frame = nf; draw(); } }, 100);
+  setInterval(() => { if (!active) return; tick++; const nf = tick % 40 === 0 && moodFrame() === 'calm' ? 'blink' : moodFrame(); if (nf !== frame) { frame = nf; draw(); } }, 100);
   let sayT = 0;
   async function say(t) {
     const e = $('#cs-say'), my = ++sayT; e.textContent = '';
-    for (const ch of t) { if (my !== sayT) return; e.textContent += ch; if (ch !== ' ') Snd.typing(); await wait(ch === '.' ? 160 : 38); }
+    for (const ch of t) { if (my !== sayT) return; e.textContent += ch; if (ch !== ' ') Snd.typing(); await wait(ch === '.' ? 150 : 34); }
   }
   function log(type, amt, note) { S().ledger.unshift({ t: Date.now(), type, amt, note }); S().ledger = S().ledger.slice(0, 40); }
-  const broke = () => S().bal + App.pending() < App.MIN_BET;
+  const payAmt = p => Math.floor(Math.min(S().bal, S().debt * p));
   function render() {
     const s = S();
-    $('#cs-debt').textContent = App.money(s.debt); $('#cs-debt').classList.toggle('neg', s.debt > 0);
-    $('#cs-slots').innerHTML = OWE.map((o, i) => `<i class="${i < s.loans ? 'used' : ''}" title="Loan ${i + 1}: owe ${App.money(o)}"><b>${i + 1}</b><span>$${o}</span></i>`).join('');
-    const b = $('#cs-borrow');
-    if (s.loans >= App.MAX_LOANS) { b.disabled = true; b.textContent = 'Window closed'; }
-    else if (!broke()) { b.disabled = true; b.textContent = 'Borrow $1,000'; }
-    else { b.disabled = false; b.textContent = `Borrow $1,000 · owe ${App.money(nextOwe())}`; }
-    $('#cs-pay').disabled = !s.debt || s.bal < 1;
-    $('#cs-int').textContent = s.debt ? `+${RATE * 100}% in ${EVERY - (s.tick % EVERY)} rounds` : '';
-    $('#cs-book').innerHTML = s.ledger.length ? s.ledger.slice(0, 10).map(e => `<li><time>${new Date(e.t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</time><span>${esc(e.note)}</span><b class="${e.type}">${e.type === 'loan' || e.type === 'int' ? '+' : '−'}${App.money(e.amt)}</b></li>`).join('') : '<li class="empty">Nothing yet.</li>';
+    $('#cs-bal').textContent = App.money(s.bal);
+    $('#cs-debt').textContent = App.money(s.debt); $('#cs-debt').className = s.debt ? 'neg' : '';
+    $('#cs-fill').style.width = Math.min(100, s.debt / LIMIT * 100) + '%';
+    $('#cs-fill').className = level() >= 5 ? 'hot' : level() >= 3 ? 'warm' : '';
+    $('#cs-room').textContent = `Gene's limit ${App.money(LIMIT)} · ${App.money(room())} left`;
+    const b = broke();
+    $('#cs-why').textContent = !canBorrowAny() ? '· window closed, pay him first' : b ? '' : `· only when you have under ${App.money(UNDER)}`;
+    $$('#cs-loans .lnb').forEach(btn => { const L = LOANS[+btn.dataset.i]; btn.disabled = !b || !canTake(L); });
+    $$('#cs-payrow .btn').forEach(btn => { const a = payAmt(+btn.dataset.p); btn.disabled = !s.debt || a < 1; $('small', btn).textContent = s.debt && a >= 1 ? App.money(a) : ''; });
+    $('#cs-int').textContent = s.debt ? `Interest +${RATE * 100}% in ${EVERY - (s.tick % EVERY)} rounds` : '';
+    $('#cs-book').innerHTML = s.ledger.length ? s.ledger.slice(0, 8).map(e => `<li><time>${new Date(e.t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</time><span>${esc(e.note)}</span><b class="${e.type}">${e.type === 'pay' ? '−' : '+'}${App.money(e.amt)}</b></li>`).join('') : '<li class="empty">Nothing yet.</li>';
     draw();
   }
-  async function cashOut(amount, toPlayer) {
-    const c = $('#cs-cash'); c.hidden = false; c.className = 'cs-cash ' + (toPlayer ? 'out' : 'in'); c.textContent = App.money(amount);
-    await wait(900); c.hidden = true;
-  }
-  async function borrow() {
-    const s = S();
-    if (s.loans >= App.MAX_LOANS) { override = 'refuse'; draw(); say('No. Not a single dollar. We are done here.'); Snd.deny(); return; }
-    if (!broke()) { override = 'refuse'; draw(); say(`You've got ${App.money(s.bal)} in your pocket. Come back when you're broke.`); Snd.deny(); setTimeout(() => { override = null; draw(); }, 2200); return; }
-    const owe = nextOwe();
-    s.loans++; s.life++; s.debt += owe; s.bal += 1000; log('loan', owe, `Loan #${s.loans}: got $1,000`);
-    App.emit(); override = null; frame = moodFrame(); FX.shake(); Snd.thunk();
-    say(LEND[s.loans - 1]); cashOut(1000, true); Snd.chips();
-    App.toast(`+$1,000 from Gene. You owe ${App.money(s.debt)}`, 'win');
+  async function slide(amount, toPlayer) { const c = $('#cs-cash'); c.hidden = false; c.className = 'cs-cash ' + (toPlayer ? 'out' : 'in'); c.textContent = App.money(amount); await wait(900); c.hidden = true; }
+  function borrow(i) {
+    const s = S(), L = LOANS[i];
+    if (!broke()) { override = 'refuse'; draw(); say(`You have ${App.money(s.bal)}. Come back with less than ${App.money(UNDER)}.`); Snd.deny(); setTimeout(() => { override = null; draw(); }, 2200); return; }
+    if (!canTake(L)) { override = 'refuse'; draw(); say(canBorrowAny() ? 'That much would put you over my limit. Smaller.' : 'No. You are at my limit. Pay first.'); Snd.deny(); setTimeout(() => { override = null; draw(); }, 2200); return; }
+    s.loans++; s.life++; s.debt += L.owe; s.bal += L.get; log('loan', L.owe, `Got ${App.money(L.get)}`);
+    App.emit(); override = null; frame = moodFrame(); FX.shake(); Snd.thunk(); Snd.chips();
+    say(pick(LINES[level()] || LINES[5])); slide(L.get, true);
+    App.toast(`+${App.money(L.get)} from Gene`, 'win');
     render();
   }
-  async function repay(a) {
-    const s = S(); a = Math.floor(a);
-    if (!s.debt) return say("You don't owe me anything. Relax.");
-    if (!(a > 0)) return App.toast('Enter an amount', 'bad');
-    if (a > s.bal) return App.toast(`You only have ${App.money(s.bal)}`, 'bad');
-    a = Math.min(a, s.debt);
-    s.bal -= a; s.debt -= a; s.repaid += a; log('pay', a, a === a && !s.debt ? 'Paid in full' : 'Paid back');
-    cashOut(a, false); Snd.chips();
-    if (!s.debt) { s.loans = 0; s.tick = 0; say("Paid in full?! ...I might cry. Your credit is good again."); }
+  function repay(p) {
+    const s = S(), a = payAmt(p);
+    if (!s.debt || a < 1) return;
+    s.bal -= a; s.debt -= a; s.repaid += a; log('pay', a, s.debt ? 'Paid back' : 'Paid in full');
+    slide(a, false); Snd.chips();
+    if (!s.debt) { s.loans = 0; s.tick = 0; say('Paid in full?! ...Your credit is good again.'); }
     else say(a < s.debt * .1 ? `${App.money(a)}? That's it? ${App.money(s.debt)} to go.` : `Good. ${App.money(s.debt)} to go.`);
-    App.emit(); $('#cs-amt').value = ''; render();
+    App.emit(); render();
   }
-  $('#cs-borrow').onclick = borrow;
-  $('#cs-pay').onclick = () => repay(+$('#cs-amt').value);
-  $$('.cs-repay [data-q]').forEach(b => b.onclick = () => { const s = S(), q = b.dataset.q; $('#cs-amt').value = q === 'all' ? Math.min(s.bal, s.debt) : q === 'half' ? Math.floor(Math.min(s.bal, s.debt) / 2) : q; });
+  $$('#cs-loans .lnb').forEach(b => b.onclick = () => borrow(+b.dataset.i));
+  $$('#cs-payrow .btn').forEach(b => b.onclick = () => repay(+b.dataset.p));
   $('[data-help]', V).onclick = () => App.help('The cashier', `<ul>
-    <li>Gene lends <b>$1,000</b>, but only when you have less than ${App.money(App.MIN_BET)} left, chips on the table included.</li>
-    <li>Each loan costs more to pay back: ${OWE.map(App.money).join(', ')}.</li>
-    <li>While you owe him, every ${EVERY} rounds he adds ${RATE * 100}% interest.</li>
-    <li>Pay back any amount at any time. Pay everything and your credit line resets.</li>
-    <li>After five loans the window closes. If you go broke with the window closed, you are bankrupt and start again from nothing.</li></ul>`);
+    <li>Gene lends when you have less than <b>${App.money(UNDER)}</b>, chips on the table included.</li>
+    <li>Three loans: ${LOANS.map(L => `get ${App.money(L.get)}, owe ${App.money(L.owe)}`).join(' · ')}.</li>
+    <li>He lends until your debt reaches <b>${App.money(LIMIT)}</b>. The closer you get, the angrier he is.</li>
+    <li>While you owe him, he adds ${RATE * 100}% every ${EVERY} rounds.</li>
+    <li>Pay back 25%, 50% or all you can at any time. Pay everything and your credit is clean again.</li>
+    <li>Broke with no credit left means bankrupt: you start again from $1,000.</li></ul>`);
   App.onRound = () => {
     const s = S(); if (!s.debt) return;
     s.tick++;
@@ -1629,14 +1705,14 @@ const Cashier = (() => {
     const s = S();
     App.modal({
       title: 'Bankrupt', bad: true, lock: true, art: portrait(5, 150),
-      body: `<p>You are broke and Gene has closed the window. You still owe him <b>${App.money(s.debt)}</b>.</p>
+      body: `<p>You are broke and Gene will not lend another dollar. You still owe him <b>${App.money(s.debt)}</b>.</p>
         <table><tr><td>Rounds played</td><td>${s.rounds}</td></tr><tr><td>Best balance</td><td>${App.money(s.best)}</td></tr><tr><td>Biggest single win</td><td>${App.money(s.bigWin)}</td></tr><tr><td>Loans taken</td><td>${s.life}</td></tr></table>`,
       actions: [{ label: 'Start over with $1,000', cls: 'gold', fn: async () => { App.reset(); S().ledger = []; await App.endToLobby(); } }]
     });
   }
   App.games.cashier = { enter() { active = true; frame = moodFrame(); override = null; render(); say(idleLine()); }, leave() { active = false; } };
   SpriteKit.ready(imgs.bust).then(draw);
-  return { portrait, nextOwe, gameOver, sceneURL };
+  return { portrait, gameOver, sceneURL, canBorrowAny, room, level, nextOwe: () => LOANS[0].owe };
 })();
 
 </script>
@@ -1681,7 +1757,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
         <p class="pc-sub">per line, left to right</p>
         <table id="sl-pay"></table>
         <div class="pc-lines"><span>Lines</span>${LINES.map((L, i) => `<svg viewBox="0 0 30 30" title="Line ${i + 1}"><rect x="1" y="1" width="28" height="28" fill="none" stroke="#5a5444"/><polyline points="${L.map((r, k) => `${5 + k * 10},${15 + r * 9}`).join(' ')}" fill="none" stroke="${LCOL[i]}" stroke-width="3"/><text x="2" y="9" font-size="7" fill="#a9a390">${i + 1}</text></svg>`).join('')}</div>
-        <p class="pc-note">Bet per line: <b id="sl-pl">$10</b><br>Total bet: <b id="sl-tot">$50</b></p>
+        <label class="pc-note">Bet per line $<input id="sl-pl" type="text" inputmode="numeric" value="10"></label><p class="pc-note">Total bet: <b id="sl-tot">$50</b></p>
         <p class="pc-keys">Space spin · ↑↓ bet · L lines</p>
       </aside>
     </div>`;
@@ -1690,7 +1766,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   const symImg = SpriteKit.img(A.syms), levImg = SpriteKit.img(A.lever);
   const SI = n => A.symNames.indexOf(n);
   const rc = $('#sl-reels'), rx = rc.getContext('2d'), bc = $('#sl-bulbs'), bx = bc.getContext('2d'), lc = $('#sl-lever'), lx = lc.getContext('2d');
-  let pl = 0, nl = 5, spinning = false, wins = [], showLine = -1, winFlash = 0, raf = 0, active = false;
+  let per = 10, nl = 5, spinning = false, wins = [], showLine = -1, winFlash = 0, raf = 0, active = false;
   const reels = [0, 1, 2].map(i => ({ pos: Math.random() * N | 0, from: 0, to: 0, t0: 0, T: 0, done: true, speed: 0 }));
   const sym = (i, k) => SLOT_STRIPS[i][((k % N) + N) % N];
   /* ---------- drawing ---------- */
@@ -1723,9 +1799,8 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     // winning line
     if (showLine >= 0 && !spinning) {
       const w = wins[showLine]; if (w && (Math.floor(now / 180) % 2 || winFlash < 6)) {
-        rx.strokeStyle = LCOL[w.line]; rx.lineWidth = 2; rx.beginPath();
-        LINES[w.line].forEach((row, k) => { const x = RX[k] + RW / 2, y = CY + R * Math.sin(row * TH); k ? rx.lineTo(x, y) : rx.moveTo(x - 20, y); });
-        const last = LINES[w.line][2]; rx.lineTo(RX[2] + RW / 2 + 20, CY + R * Math.sin(last * TH)); rx.stroke();
+        const L = LINES[w.line], x0 = RX[0] + RW / 2, x2 = RX[2] + RW / 2, y0 = CY + R * Math.sin(L[0] * TH), y2 = CY + R * Math.sin(L[2] * TH), k = (y2 - y0) / (x2 - x0);
+        rx.strokeStyle = LCOL[w.line]; rx.lineWidth = 2; rx.beginPath(); rx.moveTo(0, y0 - k * x0); rx.lineTo(127, y0 + k * (127 - x0)); rx.stroke();
         LINES[w.line].forEach((row, k) => { if (k < w.n) { const y = CY + R * Math.sin(row * TH); rx.strokeRect(RX[k] + 6, Math.round(y - 12), 27, 24); } });
       }
     }
@@ -1737,7 +1812,6 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     A.bulbs.forEach(([x, y], i) => {
       let on = fast ? (i + ph) % 2 === 0 : (i + ph) % 4 !== 0;
       if (dead.has(i)) on = false;
-      if (i === flick && Math.random() < .3) on = !on;
       bx.fillStyle = on ? '#ffd27a' : '#3a2a18'; bx.fillRect(x - 2, y - 2, 4, 4);
       if (on) { bx.fillStyle = '#fff3c8'; bx.fillRect(x - 1, y - 1, 1, 1); bx.fillStyle = 'rgba(255,200,110,.25)'; bx.fillRect(x - 4, y - 4, 8, 8); }
     });
@@ -1772,14 +1846,14 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     if (active) raf = requestAnimationFrame(frame);
   }
   /* ---------- game ---------- */
-  const total = () => PERLINE[pl] * nl;
+  const total = () => per * nl;
   function ui() {
-    $('#sl-nl').textContent = nl; $('#sl-pl').textContent = App.money(PERLINE[pl]); $('#sl-tot').textContent = App.money(total());
+    $('#sl-nl').textContent = nl; if (document.activeElement !== $('#sl-pl')) $('#sl-pl').value = per; $('#sl-tot').textContent = App.money(total());
     $('#sl-led1').textContent = total(); $('#sl-led0').textContent = Math.floor(App.S.bal);
     ['#sl-lines', '#sl-down', '#sl-up', '#sl-max', '#sl-spin'].forEach(s => $(s).disabled = spinning);
-    $('#sl-pay').innerHTML = Object.entries(PAY).map(([k, v]) => `<tr><td>${[0, 1, 2].map(() => `<i class="si" style="background-position:${-SI(k) * 24}px 0"></i>`).join('')}</td><td>${App.money(v * PERLINE[pl])}</td></tr>`).join('') +
-      `<tr><td><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><em>any</em></td><td>${App.money(3 * PERLINE[pl])}</td></tr>` +
-      `<tr><td><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><em>any any</em></td><td>${App.money(2 * PERLINE[pl])}</td></tr>`;
+    $('#sl-pay').innerHTML = Object.entries(PAY).map(([k, v]) => `<tr><td>${[0, 1, 2].map(() => `<i class="si" style="background-position:${-SI(k) * 24}px 0"></i>`).join('')}</td><td>${App.money(v * per)}</td></tr>`).join('') +
+      `<tr><td><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><em>any</em></td><td>${App.money(3 * per)}</td></tr>` +
+      `<tr><td><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><em>any any</em></td><td>${App.money(2 * per)}</td></tr>`;
   }
   async function pull() {
     if (spinning) return;
@@ -1799,7 +1873,6 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       while ((((Math.round(r.from + D) % N) + N) % N) !== stops[i]) D++;
       r.to = Math.round(r.from + D); r.t0 = now; r.T = T; r.done = false; r.clunk = false;
     });
-    if (tease) setTimeout(() => { $('#sl-cab').classList.add('tease'); }, 1800);
   }
   function settle() {
     $('#sl-cab').classList.remove('tease');
@@ -1812,7 +1885,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       else if (s[0] === 'cherry' && s[1] === 'cherry') wins.push({ line: li, mult: 3, n: 2, s: 'cherry' });
       else if (s[0] === 'cherry') wins.push({ line: li, mult: 2, n: 1, s: 'cherry' });
     });
-    const cost = total(), mult = wins.reduce((a, w) => a + w.mult, 0), pay = mult * PERLINE[pl];
+    const cost = total(), mult = wins.reduce((a, w) => a + w.mult, 0), pay = mult * per;
     if (pay > 0) {
       showLine = 0; winFlash = 8 + wins.length * 2;
       const big = pay >= cost * 20, led = $('#sl-led2');
@@ -1825,11 +1898,15 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     App.roundDone(pay - cost);
     ui();
   }
+  const plIn = $('#sl-pl');
+  const setPer = () => { const n = parseInt(plIn.value.replace(/[^0-9]/g, ''), 10); if (n >= 1) per = n; ui(); };
+  plIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { setPer(); plIn.blur(); Snd.chip(); } });
+  plIn.addEventListener('blur', setPer); plIn.addEventListener('focus', () => plIn.select());
   $('#sl-lever').onclick = pull; $('#sl-spin').onclick = pull;
   $('#sl-lines').onclick = () => { if (spinning) return; nl = nl === 5 ? 1 : nl === 1 ? 3 : 5; Snd.click(); ui(); };
-  $('#sl-up').onclick = () => { if (spinning) return; pl = Math.min(PERLINE.length - 1, pl + 1); Snd.chip(); ui(); };
-  $('#sl-down').onclick = () => { if (spinning) return; pl = Math.max(0, pl - 1); Snd.chip(); ui(); };
-  $('#sl-max').onclick = () => { if (spinning) return; nl = 5; while (pl > 0 && total() > App.S.bal) pl--; while (pl < PERLINE.length - 1 && PERLINE[pl + 1] * 5 <= App.S.bal) pl++; Snd.chip(); ui(); };
+  $('#sl-up').onclick = () => { if (spinning) return; per = PERLINE.find(v => v > per) || per; Snd.chip(); ui(); };
+  $('#sl-down').onclick = () => { if (spinning) return; per = [...PERLINE].reverse().find(v => v < per) || per; Snd.chip(); ui(); };
+  $('#sl-max').onclick = () => { if (spinning) return; nl = 5; per = Math.max(1, Math.floor(App.S.bal / 5)); Snd.chip(); ui(); };
   $('[data-help]', V).onclick = () => App.help('Lucky 7', `<ul>
     <li>Choose how many <b>lines</b> to play (1, 3 or 5) and the <b>bet per line</b>. Your total bet is the two multiplied.</li>
     <li>Pull the lever or press <b>Spin</b>. Three matching symbols on an active line pay the amount on the card, left to right.</li>
@@ -1864,7 +1941,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   V.innerHTML = App.header('Roulette', 'Single zero. Bet on a number, a split, a street, a corner, a line, a colour, anything.') + `
     <div class="rlroom grow">
       <div class="wheelcol">
-        <div class="wheelbox"><canvas id="rl-wheel" width="360" height="360"></canvas><div class="rl-res" id="rl-res" hidden></div></div>
+        <div class="wheelbox"><canvas id="rl-wheel" width="960" height="960"></canvas><div class="rl-res" id="rl-res" hidden></div></div>
         <div class="rl-hist" id="rl-hist"></div>
         <div class="rl-stats" id="rl-stats"></div>
       </div>
@@ -1878,7 +1955,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       </div>
     </div>
     <div class="rail">
-      <div class="bp"><div class="bp-amt"><span>Chip</span><b id="rl-chipv">$25</b></div><div class="tray" id="rl-tray">${CHIPS.map(c => `<button class="chipbtn${c === 25 ? ' sel' : ''}" data-v="${c}" type="button">${chipSVG(c)}</button>`).join('')}</div></div>
+      <div class="bp"><label class="bp-amt"><span>Chip <i>type + Enter</i></span><span class="bp-field">$<input class="bp-in" id="rl-chipin" type="text" inputmode="numeric" value="25"></span></label><div class="tray" id="rl-tray">${CHIPS.map(c => `<button class="chipbtn${c === 25 ? ' sel' : ''}" data-v="${c}" type="button">${chipSVG(c)}</button>`).join('')}</div></div>
       <div class="acts">
         <button class="btn" id="rl-undo" type="button">Undo</button><button class="btn" id="rl-clear" type="button">Clear</button>
         <button class="btn" id="rl-dbl" type="button">2×</button><button class="btn" id="rl-rebet" type="button">Rebet</button>
@@ -1978,14 +2055,18 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     const ch = e.target.closest('.tchip'); const k = ch ? ch.dataset.k : (targetOf(e) || {}).key;
     if (k && bets[k]) { App.pay(bets[k]); delete bets[k]; stack = stack.filter(s => s[0] !== k); Snd.click(); renderChips(); }
   });
-  $$('#rl-tray .chipbtn').forEach(b => b.onclick = () => { chipV = +b.dataset.v; $$('#rl-tray .chipbtn').forEach(x => x.classList.toggle('sel', x === b)); $('#rl-chipv').textContent = App.money(chipV); Snd.chip(); });
+  { const ci = $('#rl-chipin');
+    const setC = () => { const n = parseInt(ci.value.replace(/[^0-9]/g, ''), 10); if (n >= 1) { chipV = n; $$('#rl-tray .chipbtn').forEach(x => x.classList.toggle('sel', +x.dataset.v === n)); } ci.value = chipV; };
+    ci.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { setC(); ci.blur(); Snd.chip(); } });
+    ci.addEventListener('blur', setC); ci.addEventListener('focus', () => ci.select()); }
+  $$('#rl-tray .chipbtn').forEach(b => b.onclick = () => { chipV = +b.dataset.v; $$('#rl-tray .chipbtn').forEach(x => x.classList.toggle('sel', x === b)); $('#rl-chipin').value = (chipV); Snd.chip(); });
   $('#rl-undo').onclick = () => { if (spinning || !stack.length) return; const [k, v] = stack.pop(); bets[k] -= v; if (!bets[k]) delete bets[k]; App.pay(v); Snd.click(); renderChips(); };
   $('#rl-clear').onclick = () => { if (spinning) return; clearResult(); App.pay(total()); bets = {}; stack = []; Snd.chips(); renderChips(); };
   $('#rl-dbl').onclick = () => { if (spinning || !total()) return; const t = total(); if (!App.take(t, { min: false })) return; Object.keys(bets).forEach(k => { stack.push([k, bets[k]]); bets[k] *= 2; }); Snd.chips(); renderChips(); };
   $('#rl-rebet').onclick = () => { if (spinning || !last) return; clearResult(); const t = Object.values(last.bets).reduce((a, b) => a + b, 0); if (total()) return App.toast('Clear the table first', 'bad'); if (!App.take(t, { min: false })) return; bets = { ...last.bets }; Object.assign(anchors, last.anchors); stack = Object.entries(bets); Snd.chips(); renderChips(); };
 
   /* ---------- wheel ---------- */
-  const wc = $('#rl-wheel'), wx = wc.getContext('2d'), S = 360, C = 180;
+  const wc = $('#rl-wheel'), wx = wc.getContext('2d'), S = 960, C = 480, K = 4;
   const A = Math.PI * 2 / 37;
   const FILL = { g: '#1d6a3a', r: '#7c1d17', b: '#151312' };
   function makeBowl() {
@@ -1997,7 +2078,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     const t = x.createRadialGradient(470, 450, 300, 480, 480, 404); t.addColorStop(0, '#2c2620'); t.addColorStop(1, '#0e0b09'); x.fillStyle = t; x.beginPath(); x.arc(480, 480, 400, 0, 7); x.fill();
     x.strokeStyle = '#7a5a2a'; x.lineWidth = 8; x.beginPath(); x.arc(480, 480, 404, 0, 7); x.stroke();
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; x.save(); x.translate(480 + Math.cos(a) * 360, 480 + Math.sin(a) * 360); x.rotate(a); x.fillStyle = '#b89448'; x.beginPath(); x.moveTo(-14, 0); x.lineTo(0, -7); x.lineTo(14, 0); x.lineTo(0, 7); x.fill(); x.restore(); }
-    return shrink(c);
+    return c;
   }
   function makeRotor() {
     const c = document.createElement('canvas'); c.width = c.height = 960; const x = c.getContext('2d');
@@ -2006,7 +2087,8 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       const a0 = i * A - A / 2 - Math.PI / 2, a1 = a0 + A;
       x.fillStyle = FILL[col(n)]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 330, a0, a1); x.closePath(); x.fill();
       x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 250, a0, a1); x.closePath(); x.fill();
-      x.save(); x.rotate(i * A); x.fillStyle = '#f2ead2'; x.font = 'bold 34px Pixelify Sans, monospace'; x.textAlign = 'center'; x.fillText(n, 0, -284); x.restore();
+      x.save(); x.rotate(i * A); x.translate(0, -292); x.scale(.8, 1); x.font = 'bold 42px Pixelify Sans, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.lineWidth = 7; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(n, 0, 0); x.fillStyle = '#fbf3dc'; x.fillText(n, 0, 0); x.restore();
     });
     x.strokeStyle = '#a8894a'; x.lineWidth = 5;
     ORD.forEach((n, i) => { const a = i * A - A / 2 - Math.PI / 2; x.beginPath(); x.moveTo(Math.cos(a) * 196, Math.sin(a) * 196); x.lineTo(Math.cos(a) * 252, Math.sin(a) * 252); x.stroke(); });
@@ -2014,23 +2096,24 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     const cg = x.createRadialGradient(-40, -40, 10, 0, 0, 196); cg.addColorStop(0, '#5a3a1c'); cg.addColorStop(1, '#22140a'); x.fillStyle = cg; x.beginPath(); x.arc(0, 0, 196, 0, 7); x.fill();
     for (let i = 0; i < 4; i++) { x.save(); x.rotate(i * Math.PI / 2); x.fillStyle = '#b89448'; x.fillRect(-7, -150, 14, 120); x.beginPath(); x.arc(0, -156, 14, 0, 7); x.fill(); x.restore(); }
     const tg = x.createRadialGradient(-12, -12, 4, 0, 0, 44); tg.addColorStop(0, '#f2d48a'); tg.addColorStop(1, '#7a5a22'); x.fillStyle = tg; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.fill();
-    return shrink(c);
+    return c;
   }
   function shrink(big) { const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.drawImage(big, 0, 0, S, S); return c; }
   let bowl, rotor;
   const wheel = { rot: 0, w: .22, ball: null };   // rotor angle, angular speed (rad/s)
   function render(t) {
-    wx.imageSmoothingEnabled = false; wx.clearRect(0, 0, S, S);
+    wx.imageSmoothingEnabled = true; wx.clearRect(0, 0, S, S);
     wx.drawImage(bowl, 0, 0);
     wx.save(); wx.translate(C, C); wx.rotate(wheel.rot); wx.drawImage(rotor, -C, -C); wx.restore();
     const b = wheel.ball;
     if (b) {
-      const ang = b.lock != null ? wheel.rot + b.lock : b.a, r = (b.lock != null ? 58 : b.r) * 1.5;
+      const ang = b.lock != null ? wheel.rot + b.lock : b.a, r = (b.lock != null ? 58 : b.r) * K;
       const x = C + Math.sin(ang) * r, y = C - Math.cos(ang) * r;
-      wx.fillStyle = 'rgba(0,0,0,.5)'; wx.fillRect(Math.round(x) - 2, Math.round(y) + 2, 6, 4);
-      wx.fillStyle = '#e8e4da'; wx.fillRect(Math.round(x) - 3, Math.round(y) - 3, 6, 6); wx.fillStyle = '#fff'; wx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 2, 2);
+      wx.fillStyle = 'rgba(0,0,0,.5)'; wx.beginPath(); wx.ellipse(x + 3, y + 6, 13, 9, 0, 0, 7); wx.fill();
+      const bg = wx.createRadialGradient(x - 4, y - 4, 1, x, y, 12); bg.addColorStop(0, '#fff'); bg.addColorStop(.6, '#e2ddd0'); bg.addColorStop(1, '#8a857a');
+      wx.fillStyle = bg; wx.beginPath(); wx.arc(x, y, 11, 0, 7); wx.fill();
     }
-    const lg = wx.createRadialGradient(C - 45, C - 75, 15, C, C, 195); lg.addColorStop(0, 'rgba(255,210,140,.1)'); lg.addColorStop(.6, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.5)');
+    const lg = wx.createRadialGradient(C - 120, C - 200, 40, C, C, 520); lg.addColorStop(0, 'rgba(255,210,140,.1)'); lg.addColorStop(.6, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.5)');
     wx.fillStyle = lg; wx.fillRect(0, 0, S, S);
   }
   let raf = 0, lastT = 0, active = false, spin = null;
@@ -2181,7 +2264,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   function centers() { const g = G(); return hands.length === 1 ? [g.cx + 40] : [g.cx - 120, g.cx + 230]; }
   function pPos(h, i) { const n = hands[h].cards.length, w = CW + (n - 1) * GAP * .82; return { x: centers()[h] - w / 2 + i * GAP * .82, y: G().py - i * 5 }; }
   function layout(ms = 450) {
-    const st = ms ? `transform ${ms}ms steps(6,end)` : 'none';
+    const st = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
     dh.forEach((c, i) => { c.el.style.transition = st; const p = dPos(i, dh.length); Cards.place(c, p.x, p.y, 0); });
     hands.forEach((h, k) => h.cards.forEach((c, i) => { c.el.style.transition = st; const p = pPos(k, i); Cards.place(c, p.x, p.y, 0); }));
     tots();
@@ -2216,7 +2299,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     H.set('pinch');
     let p;
     if (to === 'd') { dh.push(c); p = dPos(dh.length - 1, dh.length); } else { hands[to].cards.push(c); p = pPos(to, hands[to].cards.length - 1); }
-    c.el.style.transition = 'transform 500ms steps(7,end)'; Cards.place(c, p.x, p.y, 0, ++z); Snd.card();
+    c.el.style.transition = 'transform 500ms cubic-bezier(.3,.7,.25,1)'; Cards.place(c, p.x, p.y, 0, ++z); Snd.card();
     await H.to(p.x + CW / 2, p.y + 34, 500, 7);
     if (up) { Cards.flip(c, true); await wait(300); }
     H.set('rest');
@@ -2234,7 +2317,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     const g = G(), H = dealer.L;
     H.set('grab'); const f = all[0].el.getBoundingClientRect(), rr = room.getBoundingClientRect();
     await H.to((f.left - rr.left) / App.scale + CW / 2, (f.top - rr.top) / App.scale + 40, 300, 4);
-    all.forEach(c => { c.el.style.transition = 'transform 520ms steps(7,end)'; c.up = false; c.el.classList.add('down'); Cards.place(c, g.disc.x + rand(-4, 4), g.disc.y + rand(-4, 4), rand(-12, 12), 5); });
+    all.forEach(c => { c.el.style.transition = 'transform 520ms cubic-bezier(.3,.7,.25,1)'; c.up = false; c.el.classList.add('down'); Cards.place(c, g.disc.x + rand(-4, 4), g.disc.y + rand(-4, 4), rand(-12, 12), 5); });
     Snd.card(); await H.to(g.disc.x + CW / 2, g.disc.y + 40, 520, 7);
     H.set('rest');
     setTimeout(() => all.forEach(c => c.el.remove()), 200);
@@ -2487,7 +2570,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   function sortHand(h) { const o = { S: 0, H: 1, C: 2, D: 3 }; h.sort((a, b) => (isT(a) - isT(b)) || (o[a.s] - o[b.s]) || (RV[a.r] - RV[b.r])); }
   function slot(i, n) { const g = G(), cols = Math.max(1, Math.min(6, n)), gap = CW + 30, x0 = g.cx - (cols * gap) / 2 + 4; return { x: x0 + (i % 6) * gap, y: g.tab }; }
   function layout(ms = 420) {
-    const g = G(), tr = ms ? `transform ${ms}ms steps(6,end)` : 'none';
+    const g = G(), tr = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
     deck.forEach((c, i) => { c.el.style.transition = tr; if (i === 0) Cards.place(c, g.deck.x + 44, g.deck.y + 18, 90, 3); else Cards.place(c, g.deck.x - i * .35, g.deck.y - i * .45, 0, 4 + i); });
     const n = ai.length, sp = Math.min(30, 380 / Math.max(1, n));
     ai.forEach((c, i) => { c.el.style.transition = tr; Cards.place(c, g.cx - ((n - 1) * sp) / 2 + i * sp - CW / 2, g.ai - Math.abs(i - (n - 1) / 2) * 1.5, (i - (n - 1) / 2) * 2, 20 + i); });
