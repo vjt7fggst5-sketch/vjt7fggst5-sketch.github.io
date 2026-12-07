@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="TILT. A play-money casino in a dark back room: slots, roulette, blackjack, durak and crash against three strange dealers. Start with $1,000. Borrow from Gene if you must.">
+<meta name="description" content="TILT. A play-money casino in a dark back room: slots, roulette, blackjack, durak and crash against three strange dealers. Start with $1,000.">
 <meta name="theme-color" content="#050504">
 <meta property="og:title" content="TILT">
-<meta property="og:description" content="Three dealers. One lamp. $1,000 to start.">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABuElEQVR4Xu2XPU7DQBCFbYOtECkdouQgSIgDcI2cIOIYiJKKE9BT0VBRcIIIpaKM6CwFK4iAZu23mh3Prtcospt8jbP2eN+bH6+UNBGcn01/6Vae1Q+KI/eaizVn+1Ovvpsr1vb+rn7+sd6keM/+IPqKwxzREos00eSZJNOTiclcAhGZORfvWymOMUDip7Paiyz9vrCJNCmj2pkv8y5QciDXMZD2cUwgh4SQjSba14idgS4wVHzgJFycx4fwVgCZ8oxpUwxjKFPNrC++VQF8q7LsgDb3ZSefaaJyf2vgs2xOCQbfQG4GMX6NfZeAntoCconPhYRXb/fmpXL54m3n5fxRnQ9nLto5ugbIFc4DbiIkDK6qInnOt97PkovzaqfaOQATBCpxvSvMenF7YUXubl6dipCBrr7LVqstkJUgnrI6u4VoAu4bmvPfDqwouRQnvOeADKbNtB5KEBcjTgRPQpjgLdEEQ2hZc6KO4q5NJH3iowxw3ldrZ91HTMM7A0NxMDB6BdSTsIv5bGJDHsqqKzzIvwzsk9FbcDAwfgU2X5Xz92xISNtUYAwT0LQtGNIE13JmYAgTUuMPQqToQDk/iB4AAAAASUVORK5CYII=">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEZUlEQVR4Xu3cMY4URxiG4R1g0bISGXLog1iyOADX4ASIYyBCRz4BuSMnjhz4BMgiIkRkK8EKxIImpgr611Tt1nz7PHG7d2b8qqS/qundyUS//nL+devtT+9svfLk5P7dOdfunU6896E+fdl+h8+Fayv33atc//lq+2d+++7DbvvVbYWMYH2CJoqgiSJoogiaKAdPlXsr7GbsVXY/Zu1mVD5DT2UXYa9y/azdj8pn2Ju1+2GFJoqgiSJoogiaKPcq3+b8wdnmo+yZKoNXZfirDpaVz1HRu29v8Gpd37u29Xv0BsXq51iBFZoogiaKoIkiaKIImijdo+/Wjsajh7X+V3ho/xh3OXoqx8uVayvH4XuVe1euHXEcXisUFidoogiaKIImiqCJcm+V5zOOUWuCH/F8R2Vn4LbqdWuFJoqgiSJoogiaKKUH/G+DQwe9mxjobuJvrsoKTRRBE0XQRBE0UQRNlPhdjt7D65UH/yuvD5hpxG5G9WH+Y2OFJoqgiSJoogiaKMsMhZUj5xFD2sxhcQUjhr/KEFq5diYrNFEETRRBE0XQRBE0UabucrTeVVZ5311VZaekp7I7UDk+H6Hy2SpuYoei8h67Cis0UQRNFEETRdBEETRRdiPebVd5s/+IXY4R748bcY9jNGJHY8Q9Krsc7y+uNv/UVmiiCJoogiaKoIky9ei7pTcMVIbF3lDy5r8/Nv/PuXj9z+Zrr9vvT1+V/uSIIa1lxH0rw98IVmiiCJoogiaKoIkiaKIM2eXoHU1WjsRH/GOAlXcuKh5f3m9e/vfpp8ptpu1ctIzYzagccfdYoYkiaKIImiiCJoqgiTLkAf+Kys5HT+W5jydX7R2Dnmcvfqt8ne+8fP7vQf/9j/R2OUY8c1Gxyo5GixWaKIImiqCJImiiDDn6rph1TN7z153acfGzypcpqH6Opi+FP1gwYsjrGXGcXWGFJoqgiSJoogiaKIImyrXvclSm4RHH5DMn+FWs8B2vezejxwpNFEETRdBEETRRlhkKW6qDxoghcpYVBreq6u+/Ais0UQRNFEETRdBEETRRlt7lqDrGqXyW2/pbWKGJImiiCJoogiaKoIkStcsxwv9v3o24zXdu667DdbNCE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UXbnD86+Rn2jCZ4+PDv4rn9eXB58D37OCk0UQRNF0EQRNFEMhUSxQhNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETZRd79t4sz8r+/DxstmuFZoogiaKoIkiaKJ0h8IWgyI3oTcAtlihiSJoogiaKIImiqCJUtrl6LH7wQiV3YweKzRRBE0UQRNF0EQZMhQaFqkaMQC2WKGJImiiCJoogiaKoInyDc7k4KWZfndYAAAAAElFTkSuQmCC">
 <title>TILT</title>
@@ -75,6 +74,7 @@ body.shake .app{animation:quake .35s}
 .wrow{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:2px 0}
 .wrow b{color:var(--ink);font-weight:600}
 .wrow b.neg{color:var(--red2)}
+.side-btns{display:flex;flex-direction:column;gap:2px}
 .snd{display:flex;align-items:center;gap:10px;color:var(--mute);padding:8px 12px;border-radius:4px;font-size:12px;text-transform:uppercase}
 .snd svg{width:18px;height:18px}.snd:hover{color:var(--ink);background:rgba(255,255,255,.04)}
 
@@ -490,7 +490,7 @@ canvas.pix,img.pix{image-rendering:pixelated}
       <div class="wrow"><span>Owed to Gene</span><b id="w-debt">$0</b></div>
       <div class="wrow"><span>Net worth</span><b id="w-net">$1,000</b></div>
     </div>
-    <button class="snd" id="snd" type="button"><svg><use href="#i-snd"/></svg><span>Sound on</span></button>
+    <div class="side-btns"><button class="snd" id="fs" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button><button class="snd" id="snd" type="button"><svg><use href="#i-snd"/></svg><span>Sound on</span></button></div>
   </aside>
 
   <main class="stage" id="stage">
@@ -663,6 +663,17 @@ const App = (() => {
   $('#snd').onclick = () => { S.sound = !S.sound; save(); sndUI(); };
   sndUI();
 
+  /* full screen: on with the first click, toggle with the button or F */
+  const fsEl = document.documentElement;
+  const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function enterFS() { try { const r = fsEl.requestFullscreen ? fsEl.requestFullscreen() : fsEl.webkitRequestFullscreen && fsEl.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+  function exitFS() { try { const r = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+  function fsUI() { $('#fs span').textContent = isFS() ? 'Exit full screen' : 'Full screen'; setTimeout(() => fit(), 120); }
+  $('#fs').onclick = e => { e.stopPropagation(); isFS() ? exitFS() : enterFS(); };
+  document.addEventListener('fullscreenchange', fsUI); document.addEventListener('webkitfullscreenchange', fsUI);
+  let autoFS = false;
+  addEventListener('pointerdown', () => { if (autoFS) return; autoFS = true; if (!isFS() && matchMedia('(pointer:fine)').matches) enterFS(); }, { once: true });
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f' && !(e.target.closest && e.target.closest('input')) && $('#modal').hidden) { isFS() ? exitFS() : enterFS(); } });
   function start() { emit(); route(); }
   return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, start, save, reset() { Object.assign(S, fresh(), { sound: S.sound }); emit(); } };
 })();
