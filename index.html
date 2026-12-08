@@ -2074,8 +2074,146 @@ const RREngine = (() => {
     return o;
   }
 
-  /* the dealers' heads. level 1 = nervous student, 2 = the man with the sack, who counts every shell */
+  /* ================= the strong head, one on one =================
+     It plays out everything still in the gun: every shell that can come next, every item either side holds, who
+     moves when the gun runs dry, and picks the move that wins most often against an opponent who also plays well.
+     It uses only what a player at the table could know: the counts, every shell that came out, both sides' items,
+     and what its own stethoscope and crib notes told it. Past the end of the load it falls back on the measured
+     worth of lives, items and the first move (two equal players, a million games). */
+  const WTAB = {
+    3: [[[.6858, .3142], [.2827, .1724], [.1288, .086]], [[.8276, .7173], [.5301, .4699], [.3146, .2791]], [[.914, .8712], [.7209, .6854], [.5167, .4833]]],
+    4: [[[.6864, .3136], [.2821, .173], [.1276, .0839], [.0612, .0421]], [[.827, .7179], [.5297, .4703], [.3133, .2779], [.1782, .158]], [[.9161, .8724], [.7221, .6867], [.5159, .4841], [.3445, .3167]], [[.9579, .9388], [.842, .8218], [.6833, .6555], [.5132, .4868]]]
+  };
+  // worth of holding one item when the next load starts, in log-odds: listen, tally, pliers, vodka, shake, slug
+  const ALPHA = { 3: [.438, .184, .105, .551, 0, .398], 4: [.425, .186, .095, .632, 0, .428] };
+  const P3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561, 19683];
+  const KL = new Uint8Array(6561), KN = new Uint8Array(6561);   // known lives / known positions in a packed knowledge word
+  for (let k = 0; k < 6561; k++) { let x = k; for (let i = 0; i < 8; i++) { const d = x % 3; if (d) { KN[k]++; if (d === 1) KL[k]++; } x = (x - d) / 3; } }
+  const lg = p => { p = Math.min(.9999, Math.max(.0001, p)); return Math.log(p / (1 - p)); };
+  const BUDGET = { over: true };
+
+  /* one search. caps: how many of each item the search may spend (the rest only count as worth at the next load) */
+  function search(st, cap, budget) {
+    const M = st.M, TM = WTAB[M >= 4 ? 4 : 3], AL = ALPHA[M >= 4 ? 4 : 3], tm = TM.length;
+    const LW = new Float64Array(9 * 9 * 2);
+    for (let b = 1; b <= 8; b++) for (let o = 1; o <= 8; o++) for (let t = 0; t < 2; t++) LW[(b * 9 + o) * 2 + t] = lg(TM[Math.min(b, tm) - 1][Math.min(o, tm) - 1][t]);
+    // packed items. mine: listen, tally, pliers, vodka, slug (2 bits each). his: listen, pliers, vodka, slug
+    const mineT = [0, 1, 2, 3, 5], hisT = [0, 2, 3, 5];
+    let bi = 0, oi = 0, res = 0;
+    mineT.forEach((t, k) => { const c = Math.min(cap, st.mine[t]); bi |= c << (2 * k); res += AL[t] * (st.mine[t] - c); });
+    hisT.forEach((t, k) => { const c = Math.min(cap, st.his[t]); oi |= c << (2 * k); res -= AL[t] * (st.his[t] - c); });
+    res += AL[4] * (st.mine[4] - st.his[4]) - AL[1] * st.his[1];
+    const BL = new Float64Array(1024), OL = new Float64Array(256);
+    for (let x = 0; x < 1024; x++) mineT.forEach((t, k) => { BL[x] += AL[t] * ((x >> (2 * k)) & 3); });
+    for (let x = 0; x < 256; x++) hisT.forEach((t, k) => { OL[x] += AL[t] * ((x >> (2 * k)) & 3); });
+    const memo = new Map(); let nodes = 0;
+    const leaf = (b, o, bi, oi, t) => 1 / (1 + Math.exp(-(LW[(b * 9 + o) * 2 + t] + BL[bi] - OL[oi] + res)));
+    // chance that the shell in the chamber is live, given everything this side of the table knows
+    const pz = (n, L, K) => { const d = K % 3; return d === 1 ? 1 : d === 2 ? 0 : (L - KL[K]) / (n - KN[K]); };
+    function shoot(n, L, K, b, o, bi, oi, slug, turn, self) {
+      const p = pz(n, L, K), K1 = (K - K % 3) / 3;
+      let q = 0;
+      if (p > 0) {
+        const dmg = slug ? 2 : 1, hitMe = (turn === 0) === self;
+        const b1 = hitMe ? b - dmg : b, o1 = hitMe ? o : o - dmg;
+        q += p * (b1 <= 0 ? 0 : o1 <= 0 ? 1 : n === 1 ? leaf(b1, o1, bi, oi, 1 - turn) : V(n - 1, L - 1, K1, b1, o1, bi, oi, 0, 1 - turn, 0));
+      }
+      if (p < 1) { const t1 = self ? turn : 1 - turn; q += (1 - p) * (n === 1 ? leaf(b, o, bi, oi, t1) : V(n - 1, L, K1, b, o, bi, oi, 0, t1, 0)); }
+      return q;
+    }
+    function pliers(n, L, K, b, o, bi, oi, slug, turn) {   // the shell comes out unfired; the turn stays
+      const p = pz(n, L, K), K1 = (K - K % 3) / 3;
+      let q = 0;
+      if (p > 0) q += p * (n === 1 ? leaf(b, o, bi, oi, turn) : V(n - 1, L - 1, K1, b, o, bi, oi, slug, turn, 0));
+      if (p < 1) q += (1 - p) * (n === 1 ? leaf(b, o, bi, oi, turn) : V(n - 1, L, K1, b, o, bi, oi, slug, turn, 0));
+      return q;
+    }
+    function reveal(n, L, K, j, b, o, bi, oi, slug) {     // my stethoscope (j = 0) or crib note (j > 0)
+      const pw = P3[j], d = ((K - K % pw) / pw) % 3;
+      if (d) return V(n, L, K, b, o, bi, oi, slug, 0, 0);
+      const p = (L - KL[K]) / (n - KN[K]);
+      let q = 0;
+      if (p > 0) q += p * V(n, L, K + pw, b, o, bi, oi, slug, 0, 0);
+      if (p < 1) q += (1 - p) * V(n, L, K + 2 * pw, b, o, bi, oi, slug, 0, 0);
+      return q;
+    }
+    function tally(n, L, K, b, o, bi, oi, slug) {
+      if (n === 1) return reveal(n, L, K, 0, b, o, bi, oi, slug);
+      let q = 0; for (let j = 1; j < n; j++) q += reveal(n, L, K, j, b, o, bi, oi, slug);
+      return q / (n - 1);
+    }
+    // my options, best first is not needed: values in a fixed order
+    function mine(n, L, K, b, o, bi, oi, slug) {
+      const out = [['self', shoot(n, L, K, b, o, bi, oi, slug, 0, true)], ['opp', shoot(n, L, K, b, o, bi, oi, slug, 0, false)]];
+      if (!slug && ((bi >> 8) & 3)) out.push(['slug', shoot(n, L, K, b, o, bi - 256, oi, 1, 0, false)]);
+      if ((bi & 3) && K % 3 === 0) { const p = pz(n, L, K); if (p > 0 && p < 1) out.push(['listen', reveal(n, L, K, 0, b, o, bi - 1, oi, slug)]); }
+      if ((bi >> 2) & 3) { const un = n - KN[K], ul = L - KL[K]; if (un > 0 && ul > 0 && ul < un) out.push(['tally', tally(n, L, K, b, o, bi - 4, oi, slug)]); }
+      if ((bi >> 4) & 3) out.push(['pliers', pliers(n, L, K, b, o, bi - 16, oi, slug, 0)]);
+      return out;
+    }
+    function his(n, L, K, b, o, bi, oi, slug) {
+      const out = [['self', shoot(n, L, K, b, o, bi, oi, slug, 1, true)], ['opp', shoot(n, L, K, b, o, bi, oi, slug, 1, false)]];
+      if (!slug && ((oi >> 6) & 3)) out.push(['slug', shoot(n, L, K, b, o, bi, oi - 64, 1, 1, false)]);
+      if ((oi >> 2) & 3) out.push(['pliers', pliers(n, L, K, b, o, bi, oi - 4, slug, 1)]);
+      return out;
+    }
+    function V(n, L, K, b, o, bi, oi, slug, turn, ok0) {
+      const key = ((((((((K * 9 + n) * 9 + L) * 9 + b) * 9 + o) * 1024 + bi) * 256 + oi) * 2 + slug) * 2 + turn) * 2 + ok0;
+      const m = memo.get(key); if (m !== undefined) return m;
+      if (++nodes > budget) throw BUDGET;
+      let v;
+      if (turn === 0) {
+        if (((bi >> 6) & 3) && b < M) v = V(n, L, K, b + 1, o, bi - 64, oi, slug, 0, 0);   // a drink whenever a life is missing
+        else { v = -1; for (const [, q] of mine(n, L, K, b, o, bi, oi, slug)) if (q > v) v = q; }
+      } else if (((oi >> 4) & 3) && o < M) v = V(n, L, K, b, o + 1, bi, oi - 16, slug, 1, ok0);
+      else if ((oi & 3) && !ok0 && L > 0 && L < n) {
+        // he listens whenever the chamber is a guess for him; from then on he knows what is in it
+        const d = K % 3;
+        if (d) v = V(n, L, K, b, o, bi, oi - 1, slug, 1, 1);
+        else { const p = pz(n, L, K); v = 0; if (p > 0) v += p * V(n, L, K + 1, b, o, bi, oi - 1, slug, 1, 1); if (p < 1) v += (1 - p) * V(n, L, K + 2, b, o, bi, oi - 1, slug, 1, 1); }
+      } else {
+        // he picks what is worst for me by what he can know (not my crib notes), and it plays out as it really is
+        const Kp = ok0 ? K % 3 : 0;
+        if (Kp === K) { v = 2; for (const [, q] of his(n, L, K, b, o, bi, oi, slug)) if (q < v) v = q; }
+        else {
+          let best = null, bq = 2; for (const [a, q] of his(n, L, Kp, b, o, bi, oi, slug)) if (q < bq) { bq = q; best = a; }
+          v = his(n, L, K, b, o, bi, oi, slug).find(x => x[0] === best)[1];
+        }
+      }
+      memo.set(key, v);
+      return v;
+    }
+    const opts = mine(st.n, st.L, st.K, st.b, st.o, bi, oi, st.slug ? 1 : 0);
+    return { opts, nodes };
+  }
+
+  /* the move for one on one, or null when the table holds more than two */
+  function strong(eng, seat, { nerves = 0, margin = .05, budget = 120000 } = {}) {
+    const G = eng.G, me = G.seats[seat], P = eng.peek(seat);
+    const foe = G.seats.findIndex((s, i) => i !== seat && !s.out);
+    if (foe < 0 || G.seats.filter(s => !s.out).length !== 2 || !P.n) return null;
+    const F = G.seats[foe], idx = it => me.items.indexOf(it);
+    if (idx('vodka') >= 0 && me.lives < me.max) return { t: 'item', i: idx('vodka') };
+    const count = items => ITEMS.map(t => items.filter(x => x === t).length);
+    let K = 0; for (const pos in P.knowAt) if (+pos < P.n) K += (P.knowAt[pos] === 'L' ? 1 : 2) * P3[+pos];
+    const st = { n: P.n, L: P.live, K, b: me.lives, o: F.lives, M: me.max, mine: count(me.items), his: count(F.items), slug: G.slug };
+    let r = null;
+    // too many items to think through: the search spends fewer of them
+    for (const cap of [3, 1, 0]) { try { r = search(st, cap, budget); break; } catch (e) { if (e !== BUDGET) throw e; } }
+    if (!r) return null;
+    const opts = r.opts.slice().sort((a, b) => b[1] - a[1]);
+    let pick = opts[0][0];
+    // Wendell's nerves: now and then, on a close call, his hand goes the other way
+    if (nerves && opts.length > 1 && opts[0][1] - opts[1][1] < margin && Math.random() < nerves) pick = opts[1][0];
+    if (pick === 'self') return { t: 'shoot', at: seat };
+    if (pick === 'opp') return { t: 'shoot', at: foe };
+    return { t: 'item', i: idx(pick) };
+  }
+
+  /* the dealers' heads. level 1 = Wendell, 2 = Sack. One on one both think it through; Wendell's nerves sometimes
+     pick for him. With more players at the table (an absent player's seat) the old rules of thumb play. */
   function decide(eng, seat, level) {
+    if (level >= 1) { const a = strong(eng, seat, level === 1 ? { nerves: .3, margin: .1 } : {}); if (a) return a; }
     const G = eng.G, me = G.seats[seat], P = eng.peek(seat);
     const opps = G.seats.map((s, i) => i).filter(i => i !== seat && !G.seats[i].out);
     const foe = opps.sort((a, b) => G.seats[a].lives - G.seats[b].lives)[0];
@@ -2139,7 +2277,7 @@ const RREngine = (() => {
     if (target !== seat && has('slug') >= 0 && !G.slug && (known === 'L' || pLive >= .67) && fl >= 2) return use('slug');
     return { t: 'shoot', at: target };
   }
-  return { create, viewEvent, decide, ITEMS, INFO };
+  return { create, viewEvent, decide, strong, ITEMS, INFO };
 })();
 
 </script>
@@ -4581,6 +4719,363 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
 </script>
 <script>
 'use strict';
+/* Durak: how Wendell and Static think. Everything in DurakBrain is pure (no page, no DOM) so it can run in a worker:
+   when the dealer looks like he is thinking, he is.
+   They know only what a player at the table could know: their own hand, the trump under the deck, every card that
+   was played, and the cards you picked up in front of them. The rest of your hand and the order of the deck they
+   do not know, so they deal it out at random many times over ("worlds"), play every move they could make to the end
+   in each, and keep the move that won most often. Once the deck is gone nothing is hidden any more, and the rest of
+   the game is solved exactly, move by move. */
+function DurakBrain() {
+  // a card is 0..35: suit * 9 + rank (rank 0 = six ... 8 = ace). A hand is two words: suits 0-1 and suits 2-3.
+  const P9 = new Uint8Array(512), LOW = new Int8Array(512), ABOVE = new Int16Array(9);
+  for (let m = 0; m < 512; m++) { let c = 0, l = -1; for (let i = 8; i >= 0; i--) if ((m >> i) & 1) { c++; l = i; } P9[m] = c; LOW[m] = l; }
+  for (let r = 0; r < 9; r++) ABOVE[r] = 511 & ~((2 << r) - 1);
+  const pop = x => P9[x & 511] + P9[(x >>> 9) & 511];
+  const SU = c => (c / 9) | 0, RK = c => c % 9;
+  const now = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
+  let T = 0;   // the trump suit of the question being asked
+  const val = c => RK(c) + (SU(c) === T ? 10 : 0);
+  const sm = (H, p, s) => s < 2 ? (H[2 * p] >>> (9 * s)) & 511 : (H[2 * p + 1] >>> (9 * (s - 2))) & 511;
+  const cnt = (H, p) => pop(H[2 * p]) + pop(H[2 * p + 1]);
+  const add = (H, p, c) => { if (c < 18) H[2 * p] |= 1 << c; else H[2 * p + 1] |= 1 << (c - 18); };
+  const del = (H, p, c) => { if (c < 18) H[2 * p] &= ~(1 << c); else H[2 * p + 1] &= ~(1 << (c - 18)); };
+  function cards(H, p) { const out = []; for (let s = 0; s < 4; s++) { let m = sm(H, p, s); while (m) { out.push(s * 9 + LOW[m]); m &= m - 1; } } return out; }
+  // the cheapest card of p that covers a, or -1; and all of them
+  function beater(H, p, a) {
+    const sa = SU(a); let m = sm(H, p, sa) & ABOVE[RK(a)];
+    if (m) return sa * 9 + LOW[m];
+    if (sa === T) return -1;
+    m = sm(H, p, T); return m ? T * 9 + LOW[m] : -1;
+  }
+  function beaters(H, p, a) {
+    const sa = SU(a), out = []; let m = sm(H, p, sa) & ABOVE[RK(a)];
+    while (m) { out.push(sa * 9 + LOW[m]); m &= m - 1; }
+    if (sa !== T) { m = sm(H, p, T); while (m) { out.push(T * 9 + LOW[m]); m &= m - 1; } }
+    return out;
+  }
+
+  /* ---------- a world: both hands, the deck in order, the table. Player 0 is the dealer. ---------- */
+  // dp = cards left in the deck (drawn from the top, deck[dp - 1]); att = attacker; ds = defender's hand when the
+  // bout began; tk = defender is taking; n = attack cards on the table; un = the one card not yet covered (or -1);
+  // rk = ranks on the table; tl/th = every card on the table; lt = last card handed over during a take
+  function World() { return { H: new Int32Array(4), deck: null, dp: 0, att: 0, first: 0, ds: 6, tk: 0, n: 0, un: -1, rk: 0, tl: 0, th: 0, lt: -1 }; }
+  function copyW(d, s) { d.H.set(s.H); d.deck = s.deck; d.dp = s.dp; d.att = s.att; d.first = s.first; d.ds = s.ds; d.tk = s.tk; d.n = s.n; d.un = s.un; d.rk = s.rk; d.tl = s.tl; d.th = s.th; d.lt = s.lt; return d; }
+  const maxAtt = w => Math.min(w.first ? 5 : 6, w.ds);
+  function attack(w, c) { del(w.H, w.att, c); w.un = c; w.n++; w.rk |= 1 << RK(c); if (c < 18) w.tl |= 1 << c; else w.th |= 1 << (c - 18); }
+  function beat(w, d) { del(w.H, 1 - w.att, d); w.un = -1; w.rk |= 1 << RK(d); if (d < 18) w.tl |= 1 << d; else w.th |= 1 << (d - 18); }
+  function refill(w) { for (let k = 0; k < 2; k++) { const p = k ? 1 - w.att : w.att; while (w.dp > 0 && cnt(w.H, p) < 6) add(w.H, p, w.deck[--w.dp]); } }
+  // as at the table: a beaten bout goes out and the defender attacks next (and draws first); a taken one goes to
+  // the defender and the attacker keeps the attack
+  function endBout(w, took) {
+    if (took) { const q = 1 - w.att; w.H[2 * q] |= w.tl; w.H[2 * q + 1] |= w.th; } else w.att = 1 - w.att;
+    w.tl = w.th = 0; w.n = 0; w.un = -1; w.rk = 0; w.tk = 0; w.first = 0; w.lt = -1;
+    refill(w); w.ds = cnt(w.H, 1 - w.att);
+  }
+  // 1 the dealer is out first, 0 the player is, .5 both at once, -1 not over
+  function over(w) { if (w.dp > 0) return -1; const a = cnt(w.H, 0), b = cnt(w.H, 1); if (a && b) return -1; return !a && !b ? .5 : !a ? 1 : 0; }
+
+  /* ---------- the quick player used to play a world out: sensible, not clever ---------- */
+  const rnd = Math.random, RC = new Int8Array(9);
+  function polLead(w, eps) {
+    const H = w.H, p = w.att, q = 1 - p;
+    if (eps && rnd() < eps) { const cs = cards(H, p); return cs[(rnd() * cs.length) | 0]; }
+    let best = -1, bv = 1e9;
+    if (w.dp === 0) {   // nothing hidden: the cheapest card he cannot cover
+      for (let s = 0; s < 4; s++) { let m = sm(H, p, s); while (m) { const c = s * 9 + LOW[m]; m &= m - 1; if (beater(H, q, c) < 0 && val(c) < bv) { bv = val(c); best = c; } } }
+      if (best >= 0) return best;
+    }
+    RC.fill(0); for (let s = 0; s < 4; s++) { let m = sm(H, p, s); while (m) { RC[LOW[m]]++; m &= m - 1; } }
+    for (let s = 0; s < 4; s++) { let m = sm(H, p, s); while (m) { const r = LOW[m], c = s * 9 + r; m &= m - 1; const sc = val(c) * 2 - (RC[r] - 1) * 3; if (sc < bv) { bv = sc; best = c; } } }
+    return best;
+  }
+  function polDefend(w, eps) {
+    const H = w.H, p = 1 - w.att, a = w.un, d = beater(H, p, a);
+    if (d < 0) return -1;
+    if (eps && rnd() < eps) { if (rnd() < .3) return -1; const bs = beaters(H, p, a); return bs[(rnd() * bs.length) | 0]; }
+    if (w.dp > 0 && SU(d) === T) {
+      const onT = pop(w.tl) + pop(w.th), hn = cnt(H, p);
+      if (SU(a) !== T && RK(a) <= 3 && w.dp > 8 && hn + onT <= 8 && (RK(d) >= 6 || P9[sm(H, p, T)] <= 1)) return -1;
+      if (RK(d) === 8 && w.dp > 4 && hn + onT <= 9) return -1;
+    }
+    return d;
+  }
+  function cheapestAdd(w) {
+    const H = w.H, p = w.att; let best = -1, bv = 99;
+    for (let s = 0; s < 4; s++) { const m = sm(H, p, s) & w.rk; if (m) { const c = s * 9 + LOW[m]; if (val(c) < bv) { bv = val(c); best = c; } } }
+    return best;
+  }
+  function polThrow(w, eps) {
+    if (w.n >= maxAtt(w) || cnt(w.H, 1 - w.att) === 0) return -1;
+    const c = cheapestAdd(w); if (c < 0) return -1;
+    if (eps && rnd() < eps) return rnd() < .5 ? c : -1;
+    if (w.dp === 0) return beater(w.H, 1 - w.att, c) < 0 || (SU(c) !== T && RK(c) <= 4) ? c : -1;
+    if (SU(c) === T) return -1;
+    return RK(c) <= (w.dp <= 6 ? 6 : 5) ? c : -1;
+  }
+  function polTake(w, eps) {
+    if (w.n >= maxAtt(w)) return -1;
+    const c = cheapestAdd(w); if (c < 0) return -1;
+    if (eps && rnd() < eps) return rnd() < .5 ? c : -1;
+    if (w.dp === 0) return c;
+    if (SU(c) === T) return -1;
+    return RK(c) <= (w.dp <= 6 ? 6 : 5) ? c : -1;
+  }
+  function playout(w, eps) {
+    for (let g = 0; g < 800; g++) {
+      if (w.n === 0) { attack(w, polLead(w, eps)); continue; }
+      if (w.un >= 0 && !w.tk) {
+        const d = polDefend(w, eps);
+        if (d < 0) { w.tk = 1; w.lt = -1; } else { beat(w, d); const r = over(w); if (r >= 0) return r; }
+        continue;
+      }
+      const c = w.tk ? polTake(w, eps) : polThrow(w, eps);
+      if (c >= 0) attack(w, c);
+      else { endBout(w, w.tk === 1); const r = over(w); if (r >= 0) return r; }
+    }
+    return .5;
+  }
+
+  /* ---------- the exact search, for a world where everything is known ----------
+     Minimax with alpha-beta cut-offs. Every position at the start of a bout is remembered with what is known of its
+     value (exact, at least, at most), so the same hands are never worked out twice. 1 the dealer wins, 0 he loses,
+     .5 a draw. */
+  const VAL3 = [0, .5, 1], IX = v => v <= 0 ? 0 : v >= 1 ? 2 : 1;
+  const OVER = { over: true };
+  function Solver(budget, deadline) {
+    const memo = new Map(), STK = new Int32Array(16 * 4096); let sp = 0, nodes = 0;
+    const push = w => { const o = sp; STK[o] = w.H[0]; STK[o + 1] = w.H[1]; STK[o + 2] = w.H[2]; STK[o + 3] = w.H[3]; STK[o + 4] = w.dp; STK[o + 5] = w.att; STK[o + 6] = w.first; STK[o + 7] = w.ds; STK[o + 8] = w.tk; STK[o + 9] = w.n; STK[o + 10] = w.un; STK[o + 11] = w.rk; STK[o + 12] = w.tl; STK[o + 13] = w.th; STK[o + 14] = w.lt; sp += 16; };
+    const back = w => { const o = sp - 16; w.H[0] = STK[o]; w.H[1] = STK[o + 1]; w.H[2] = STK[o + 2]; w.H[3] = STK[o + 3]; w.dp = STK[o + 4]; w.att = STK[o + 5]; w.first = STK[o + 6]; w.ds = STK[o + 7]; w.tk = STK[o + 8]; w.n = STK[o + 9]; w.un = STK[o + 10]; w.rk = STK[o + 11]; w.tl = STK[o + 12]; w.th = STK[o + 13]; w.lt = STK[o + 14]; };
+    const tick = () => { if (++nodes > budget || ((nodes & 4095) === 0 && now() > deadline)) throw OVER; };
+    // the start of a bout: remembered as bounds (lo, hi) on its value
+    function bout(w, al, be) {
+      const r = over(w); if (r >= 0) return r;
+      let m2 = null, k1 = 0, k2 = 0, lo = 0, hi = 1;
+      if (!w.first) {
+        k1 = w.H[0] + w.H[1] * 262144; k2 = w.H[2] + w.H[3] * 262144 + (w.dp * 2 + w.att) * 68719476736;
+        m2 = memo.get(k1);
+        if (m2) { const e = m2.get(k2); if (e !== undefined) { lo = VAL3[(e / 3) | 0]; hi = VAL3[e % 3]; if (lo === hi || lo >= be) return lo; if (hi <= al) return hi; } }
+      }
+      if (lo > al) al = lo; if (hi < be) be = hi;
+      const a0 = al, b0 = be;
+      tick();
+      const p = w.att, q = 1 - p, maxi = p === 0;
+      const order = cards(w.H, p).sort((x, y) => ((beater(w.H, q, x) >= 0) - (beater(w.H, q, y) >= 0)) || (val(x) - val(y)));
+      let v = maxi ? -1 : 2;
+      push(w);
+      for (const c of order) {
+        back(w); attack(w, c);
+        const x = defend(w, al, be);
+        if (maxi) { if (x > v) v = x; if (v > al) al = v; } else { if (x < v) v = x; if (v < be) be = v; }
+        if (al >= be || (maxi && v >= 1) || (!maxi && v <= 0)) break;
+      }
+      back(w); sp -= 16;
+      if (!w.first) {
+        if (v <= a0) hi = Math.min(hi, v); else if (v >= b0) lo = Math.max(lo, v); else lo = hi = v;
+        if (!m2) { m2 = new Map(); memo.set(k1, m2); }
+        m2.set(k2, IX(lo) * 3 + IX(hi));
+      }
+      return v;
+    }
+    function defend(w, al, be) {
+      tick();
+      const q = 1 - w.att, maxi = q === 0, bs = beaters(w.H, q, w.un).sort((x, y) => val(x) - val(y));
+      let v = maxi ? -1 : 2;
+      push(w);
+      for (let i = 0; i <= bs.length; i++) {
+        back(w);
+        let x;
+        if (i < bs.length) { beat(w, bs[i]); const r = over(w); x = r >= 0 ? r : thrown(w, al, be); }
+        else { w.tk = 1; w.lt = -1; x = take(w, al, be); }
+        if (maxi) { if (x > v) v = x; if (v > al) al = v; } else { if (x < v) v = x; if (v < be) be = v; }
+        if (al >= be || (maxi && v >= 1) || (!maxi && v <= 0)) break;
+      }
+      back(w); sp -= 16;
+      return v;
+    }
+    // everything is covered: throw in more, or let it go
+    function thrown(w, al, be) {
+      tick();
+      const p = w.att, q = 1 - p, maxi = p === 0, opts = [];
+      if (w.n < maxAtt(w) && cnt(w.H, q) > 0) for (let s = 0; s < 4; s++) { let m = sm(w.H, p, s) & w.rk; while (m) { opts.push(s * 9 + LOW[m]); m &= m - 1; } }
+      opts.sort((x, y) => ((beater(w.H, q, x) >= 0) - (beater(w.H, q, y) >= 0)) || (val(x) - val(y)));
+      const k = opts.findIndex(c => beater(w.H, q, c) >= 0); opts.splice(k < 0 ? opts.length : k, 0, -1);
+      let v = maxi ? -1 : 2;
+      push(w);
+      for (const c of opts) {
+        back(w);
+        let x;
+        if (c < 0) { endBout(w, false); x = bout(w, al, be); } else { attack(w, c); x = defend(w, al, be); }
+        if (maxi) { if (x > v) v = x; if (v > al) al = v; } else { if (x < v) v = x; if (v < be) be = v; }
+        if (al >= be || (maxi && v >= 1) || (!maxi && v <= 0)) break;
+      }
+      back(w); sp -= 16;
+      return v;
+    }
+    // he takes: hand him more (in order, so each choice of cards is looked at once), then he picks it all up
+    function take(w, al, be) {
+      tick();
+      const p = w.att, maxi = p === 0, opts = [];
+      if (w.n < maxAtt(w)) for (let s = 0; s < 4; s++) { let m = sm(w.H, p, s) & w.rk; while (m) { const c = s * 9 + LOW[m]; if (c > w.lt) opts.push(c); m &= m - 1; } }
+      opts.push(-1);
+      let v = maxi ? -1 : 2;
+      push(w);
+      for (const c of opts) {
+        back(w);
+        let x;
+        if (c < 0) { endBout(w, true); x = bout(w, al, be); } else { attack(w, c); w.lt = c; x = take(w, al, be); }
+        if (maxi) { if (x > v) v = x; if (v > al) al = v; } else { if (x < v) v = x; if (v < be) be = v; }
+        if (al >= be || (maxi && v >= 1) || (!maxi && v <= 0)) break;
+      }
+      back(w); sp -= 16;
+      return v;
+    }
+    // the value of one of the dealer's moves at the root of the question
+    function move(w0, ph, m) {
+      const w = copyW(World(), w0);
+      if (ph === 'lead') { attack(w, m); return defend(w, -1, 2); }
+      if (ph === 'defend') {
+        if (m < 0) { w.tk = 1; w.lt = -1; return take(w, -1, 2); }
+        beat(w, m); const r = over(w); return r >= 0 ? r : thrown(w, -1, 2);
+      }
+      if (ph === 'throw') { if (m < 0) { endBout(w, false); return bout(w, -1, 2); } attack(w, m); return defend(w, -1, 2); }
+      if (m < 0) { endBout(w, true); return bout(w, -1, 2); }   // 'take'
+      attack(w, m); w.lt = -1; return take(w, -1, 2);
+    }
+    return { move, get nodes() { return nodes; } };
+  }
+  // the same move played out quickly
+  function playMove(w0, ph, m, eps) {
+    const w = copyW(World(), w0);
+    if (ph === 'defend') { if (m < 0) { w.tk = 1; w.lt = -1; } else { beat(w, m); const r = over(w); if (r >= 0) return r; } }
+    else if (ph === 'throw' || ph === 'take') { if (m < 0) { endBout(w, ph === 'take'); const r = over(w); if (r >= 0) return r; } else attack(w, m); }
+    else attack(w, m);
+    return playout(w, eps);
+  }
+
+  /* ---------- the question: what the dealer can see, and his candidate moves ---------- */
+  function phaseOf(st) {
+    if (!st.table.length) return 'lead';
+    if (st.taking) return st.att === 0 ? 'take' : null;
+    const last = st.table[st.table.length - 1];
+    if (last[1] < 0) return st.att === 1 ? 'defend' : null;
+    return st.att === 0 ? 'throw' : null;
+  }
+  function baseWorld(st) {
+    const w = World();
+    st.ai.forEach(c => add(w.H, 0, c));
+    w.dp = st.deckN; w.att = st.att; w.first = st.first ? 1 : 0; w.ds = st.defStart; w.tk = st.taking ? 1 : 0; w.n = st.table.length; w.lt = -1;
+    for (const [a, d] of st.table) { w.rk |= 1 << RK(a); if (a < 18) w.tl |= 1 << a; else w.th |= 1 << (a - 18); if (d >= 0) { w.rk |= 1 << RK(d); if (d < 18) w.tl |= 1 << d; else w.th |= 1 << (d - 18); } }
+    const last = st.table[st.table.length - 1]; w.un = last && last[1] < 0 ? last[0] : -1;
+    return w;
+  }
+  function movesOf(st, ph, w) {
+    if (ph === 'lead') return cards(w.H, 0).sort((x, y) => val(x) - val(y));
+    if (ph === 'defend') return [...beaters(w.H, 0, w.un).sort((x, y) => val(x) - val(y)), -1];
+    const out = [];
+    const room = w.n < maxAtt(w) && (ph === 'take' || st.oppN > 0);
+    if (room) for (let s = 0; s < 4; s++) { let m = sm(w.H, 0, s) & w.rk; while (m) { out.push(s * 9 + LOW[m]); m &= m - 1; } }
+    return [...out.sort((x, y) => val(x) - val(y)), -1];
+  }
+  // deal the unseen cards at random: the player's unknown cards, then the deck above the trump
+  function deal(st, base) {
+    const seen = new Uint8Array(36);
+    st.ai.forEach(c => { seen[c] = 1; }); st.out.forEach(c => { seen[c] = 1; }); st.oppKnown.forEach(c => { seen[c] = 1; });
+    st.table.forEach(([a, d]) => { seen[a] = 1; if (d >= 0) seen[d] = 1; });
+    if (st.deckN > 0) seen[st.trumpCard] = 1;
+    const U = []; for (let c = 0; c < 36; c++) if (!seen[c]) U.push(c);
+    for (let i = U.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; const t = U[i]; U[i] = U[j]; U[j] = t; }
+    const w = copyW(World(), base);
+    const k = Math.max(0, Math.min(U.length, st.oppN - st.oppKnown.length));
+    st.oppKnown.forEach(c => add(w.H, 1, c));
+    for (let i = 0; i < k; i++) add(w.H, 1, U[i]);
+    const deck = new Int8Array(36); let n = 0;
+    if (st.deckN > 0) deck[n++] = st.trumpCard;
+    for (let i = k; i < U.length && n < st.deckN; i++) deck[n++] = U[i];
+    w.deck = deck; w.dp = n;
+    return w;
+  }
+
+  /* opt: ms (time to think), worlds (most worlds), exactDeck (solve every world exactly once the deck has at most
+     this many cards; -1 never), solveNodes (budget for the empty-deck solve), worldNodes (budget per world), eps */
+  function decide(st, opt = {}) {
+    T = st.T;
+    const t0 = now(), ms = opt.ms || 300, eps = opt.eps == null ? .06 : opt.eps;
+    const ph = phaseOf(st); if (!ph) return { move: -1, why: 'not my move' };
+    const base = baseWorld(st), moves = movesOf(st, ph, base);
+    if (moves.length === 1) return { move: moves[0], why: 'only move' };
+    // the deck is gone: everything is known, solve it
+    if (st.deckN === 0 && opt.solveNodes) {
+      const w = deal(st, base);
+      try {
+        const S = Solver(opt.solveNodes, t0 + ms * 2.5), v = moves.map(m => S.move(w, ph, m));
+        const top = Math.max(...v), best = moves.filter((m, i) => v[i] === top);
+        if (best.length === 1) return { move: best[0], why: 'solved', v: top, vals: v };
+        // equal on paper: take the one an ordinary player is likelier to get wrong against
+        const sc = best.map(() => 0), until = now() + Math.max(40, ms * .35);
+        let n = 0; while (n < 40 || (now() < until && n < 4000)) { best.forEach((m, i) => { sc[i] += playMove(w, ph, m, .15); }); n++; }
+        return { move: best[sc.indexOf(Math.max(...sc))], why: 'solved, tie broken', v: top, vals: v };
+      } catch (e) { if (e !== OVER) throw e; }
+    }
+    const sum = moves.map(() => 0);
+    let worlds = 0, exact = opt.exactDeck != null && opt.exactDeck >= 0 && st.deckN <= opt.exactDeck;
+    const maxW = opt.worlds || 400;
+    while (worlds < maxW && (worlds < 12 || now() - t0 < ms)) {
+      const w = deal(st, base);
+      let done = false;
+      if (exact) {
+        try { const S = Solver(opt.worldNodes || 50000, now() + ms); const v = moves.map(m => S.move(w, ph, m)); v.forEach((x, i) => { sum[i] += x; }); done = true; }
+        catch (e) { if (e !== OVER) throw e; exact = false; }   // too big to solve in time: play the worlds out instead
+      }
+      if (!done) moves.forEach((m, i) => { sum[i] += playMove(w, ph, m, eps); });
+      worlds++;
+    }
+    let bi = 0; for (let i = 1; i < moves.length; i++) if (sum[i] > sum[bi] + 1e-9) bi = i;
+    return { move: moves[bi], why: exact ? 'worlds solved' : 'worlds played', worlds, v: sum[bi] / worlds };
+  }
+  return { decide };
+}
+
+/* the dealer's side of it: a worker when the browser allows one, the page itself when not */
+const DurakAI = (() => {
+  const LEVEL = {
+    pale: { ms: 160, worlds: 140, exactDeck: -1, solveNodes: 60000, eps: .06 },
+    tv: { ms: 900, worlds: 12000, exactDeck: -1, solveNodes: 4000000, eps: .06 }
+  };
+  let brain = null, worker = null, seq = 0;
+  const stats = { worker: 0, page: 0, ms: 0, max: 0 };
+  const waiting = new Map();
+  function local() { return brain || (brain = DurakBrain()); }
+  function start() {
+    if (worker || typeof Worker === 'undefined' || typeof Blob === 'undefined') return worker;
+    try {
+      const src = `'use strict';\n${DurakBrain.toString()}\nconst B = DurakBrain();\nonmessage = e => { let r; try { r = B.decide(e.data.st, e.data.opt); } catch (err) { r = { move: null, err: String(err) }; } postMessage({ id: e.data.id, r }); };`;
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      worker.onmessage = e => { const f = waiting.get(e.data.id); if (f) { waiting.delete(e.data.id); f(e.data.r); } };
+      worker.onerror = () => { worker = null; waiting.forEach(f => f(null)); waiting.clear(); };
+    } catch (e) { worker = null; }
+    return worker;
+  }
+  // st as DurakBrain.decide expects; resolves to { move, ... } (move = card number or -1)
+  function think(st, level, quick = 1) {
+    const L0 = LEVEL[level] || LEVEL.pale, opt = Object.assign({}, L0, { ms: Math.round(L0.ms * quick) });
+    const t0 = Date.now(), done = r => { const ms = Date.now() - t0; stats.ms = ms; stats.max = Math.max(stats.max, ms); return r; };
+    const onPage = () => { stats.page++; return local().decide(st, Object.assign({}, opt, { ms: Math.min(opt.ms, 220), solveNodes: Math.min(opt.solveNodes, 300000) })); };
+    const w = start();
+    if (!w) return Promise.resolve(done(onPage()));
+    return new Promise(res => {
+      const id = ++seq;
+      const t = setTimeout(() => { if (waiting.has(id)) { waiting.delete(id); res(done(onPage())); } }, opt.ms * 3 + 2500);
+      waiting.set(id, r => { clearTimeout(t); if (r && r.move != null) { stats.worker++; res(done(r)); } else res(done(onPage())); });
+      w.postMessage({ id, st, opt });
+    });
+  }
+  return { think, LEVEL, stats, Brain: DurakBrain };
+})();
+
+</script>
+<script>
+'use strict';
 /* Durak (podkidnoy), one on one against the dealer. 36 cards, trump under the deck. */
 (() => {
   const V = $('#v-durak');
@@ -4612,7 +5107,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     </div>`;
   const room = $('#dk-room');
   const bp = BetPanel($('#dk-bet'), { start: 100, label: 'Stake' });
-  let kind = null, dealer = null, ph = null;
+  let kind = null, dealer = null, ph = null, gameNo = 0;
   let deck = [], trump = null, me = [], ai = [], table = [], discard = [], attacker = 'me', taking = false, first = true, defStart = 6, phase = 'pick', stake = 0, busy = false, z = 10, picked = null, seenPlayer = new Set(), out = new Set();
 
   /* ---------- geometry ---------- */
@@ -4665,7 +5160,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   /* ---------- moving cards ---------- */
   function drawTo(hand, who) {
     const c = deck.pop(); if (!c) return null;
-    hand.push(c); if (who === 'me') { if (!c.up) Cards.flip(c, true); } else if (c.up) Cards.flip(c, false);
+    hand.push(c); if (who === 'me') { if (!c.up) Cards.flip(c, true); if (c === trump) seenPlayer.add(c.id); } else if (c.up) Cards.flip(c, false);
     return c;
   }
   async function refill() {
@@ -4699,6 +5194,27 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
 
   /* ---------- AI ---------- */
   const lvl = () => kind === 'sack' ? 0 : kind === 'pale' ? 1 : 2;
+  /* Wendell and Static think it through (durak_ai.js): this is what they can see from their side of the table */
+  const SI = { S: 0, H: 1, D: 2, C: 3 }, RI = { 6: 0, 7: 1, 8: 2, 9: 3, 10: 4, J: 5, Q: 6, K: 7, A: 8 };
+  const cid = c => SI[c.s] * 9 + RI[c.r];
+  function seen() {
+    return {
+      T: SI[trump.s], trumpCard: cid(trump), ai: ai.map(cid), oppN: me.length,
+      oppKnown: me.filter(c => seenPlayer.has(c.id)).map(cid), deckN: deck.length, out: discard.map(cid),
+      table: table.map(p => [cid(p.a), p.d ? cid(p.d) : -1]), att: attacker === 'ai' ? 0 : 1, taking, first, defStart
+    };
+  }
+  // what to attack with (null: nothing more), or what to cover a with (null: take). Sack keeps his old habits
+  async function aiThink(what, a, quick = 1) {
+    if (lvl() === 0 || typeof DurakAI === 'undefined') return what === 'defend' ? aiPickDefense(a) : aiPickAttack();
+    let r = null;
+    try { r = await DurakAI.think(seen(), kind, quick); } catch (e) { r = null; }
+    if (r && r.move >= 0) {
+      const c = ai.find(x => cid(x) === r.move);
+      if (c && (what === 'defend' ? beats(c, a) : canAdd(c))) return c;
+    } else if (r && r.move === -1 && (what === 'defend' || table.length)) return null;
+    return what === 'defend' ? aiPickDefense(a) : aiPickAttack();
+  }
   function aiPickAttack() {
     const L = lvl();
     if (L === 1) { _all = null; return table.length ? medThrow() : medLead(); }
@@ -4814,27 +5330,36 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   }
   async function step() {
     if (phase !== 'play') return;
+    const g = gameNo;
     if (await checkEnd()) return;
     busy = true; ui();
     if (attacker === 'ai') {
       if (taking) {
         await wait(600);
-        let c; while ((c = aiPickAttack())) { await aiPlace(c, 'attack'); await wait(350); }
+        while (true) {
+          const c = await aiThink('attack', null, .4); if (g !== gameNo) return;
+          if (!c) break;
+          await aiPlace(c, 'attack'); await wait(350); if (g !== gameNo) return;
+        }
         status('You pick up the cards'); await wait(500);
         return endBout(true);
       }
-      if (!table.length) { status(`${Dealers.INFO[kind].name} attacks`); await wait(700); await aiPlace(aiPickAttack(), 'attack'); busy = false; status('Beat it, or take'); ui(); return; }
+      if (!table.length) {
+        status(`${Dealers.INFO[kind].name} attacks`);
+        const [c] = await Promise.all([aiThink('attack'), wait(700)]); if (g !== gameNo) return;
+        await aiPlace(c, 'attack'); busy = false; status('Beat it, or take'); ui(); return;
+      }
       if (unbeaten().length) { busy = false; status('Beat it, or take'); ui(); return; }
-      await wait(650);
-      const c = ai.length ? aiPickAttack() : null;
+      const [c] = await Promise.all([ai.length ? aiThink('attack') : null, wait(650)]); if (g !== gameNo) return;
       if (c) { await aiPlace(c, 'attack'); busy = false; status('He throws in. Beat it, or take'); ui(); return; }
       status('Bito'); banner('Bito'); await wait(700); banner('');
       return endBout(false);
     } else {
       if (taking) { busy = false; status('He takes. Throw in more, or press Done'); ui(); return; }
       if (unbeaten().length) {
-        status(`${Dealers.INFO[kind].name} is thinking…`); await wait(500 + Math.random() * 700);
-        const p = unbeaten()[0], d = aiPickDefense(p.a);
+        status(`${Dealers.INFO[kind].name} is thinking…`);
+        const p = unbeaten()[0];
+        const [d] = await Promise.all([aiThink('defend', p.a), wait(500 + Math.random() * 700)]); if (g !== gameNo) return;
         if (!d) { taking = true; banner('He takes'); dealer.talk(kind === 'pale' ? "I'll take them." : kind === 'sack' ? 'mine.' : '.', 900).then(() => dealer.hush()); await wait(700); banner(''); }
         else await aiPlace(d, p);
         return step();
@@ -4890,7 +5415,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   async function start() {
     if (phase !== 'bet') return;
     const b = bp.get(); if (!App.take(b)) return;
-    stake = b; phase = 'deal'; busy = true; ui(); banner('');
+    stake = b; phase = 'deal'; busy = true; ui(); banner(''); gameNo++;
     $('#dk-stack').innerHTML = stackHTML(b, 50); Snd.chips();
     await ph.push(...circleXY());
     deck = Cards.deck(RANKS, 1); trump = deck[0]; me = []; ai = []; table = []; discard = []; seenPlayer = new Set(); out = new Set();
@@ -4940,6 +5465,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     if (!unbeaten().length) return endBout(false);
   }
   function teardown() {
+    gameNo++;
     if (dealer) dealer.destroy(); dealer = null; if (ph) { ph.remove(); ph = null; }
     $$('.card', room).forEach(e => e.remove());
     deck = []; me = []; ai = []; table = []; discard = []; trump = null; phase = 'pick'; busy = false;
