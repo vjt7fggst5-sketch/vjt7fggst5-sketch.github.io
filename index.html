@@ -871,7 +871,7 @@ const App = (() => {
   $('#snd').onclick = () => { S.sound = !S.sound; save(); sndUI(); };
   sndUI();
 
-  /* full screen: on with the first click, toggle with the button or F */
+  /* full screen: only when asked, with the button or F */
   const fsEl = document.documentElement;
   const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function enterFS() { try { const r = fsEl.requestFullscreen ? fsEl.requestFullscreen() : fsEl.webkitRequestFullscreen && fsEl.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
@@ -879,8 +879,6 @@ const App = (() => {
   function fsUI() { $('#fs span').textContent = isFS() ? 'Exit full screen' : 'Full screen'; setTimeout(() => fit(), 120); }
   $('#fs').onclick = e => { e.stopPropagation(); isFS() ? exitFS() : enterFS(); };
   document.addEventListener('fullscreenchange', fsUI); document.addEventListener('webkitfullscreenchange', fsUI);
-  let autoFS = false;
-  addEventListener('pointerdown', () => { if (autoFS) return; autoFS = true; if (!isFS() && matchMedia('(pointer:fine)').matches) enterFS(); }, { once: true });
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f' && !(e.target.closest && e.target.closest('input')) && $('#modal').hidden) { isFS() ? exitFS() : enterFS(); } });
   function start() { emit(); route(); }
   return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, start, save, reset() { Object.assign(S, fresh(), { sound: S.sound, nick: S.nick }); emit(); } };
@@ -2985,227 +2983,277 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
 </script>
 <script>
 'use strict';
-/* Networking. Players find each other through a public PeerJS broker, then talk directly over WebRTC.
-   A room is a peer with a known id. A tiny directory peer lists open rooms; whichever tab claims it first serves it.
-   With ?mock in the URL a BroadcastChannel stands in for the network (tabs of one browser), for testing. */
+/* Networking with no server of our own. Every player opens a secure WebSocket to public MQTT brokers (several, in
+   case one is down) and all messages go through them: no peer-to-peer connection that a home router or a phone
+   network could block. A room is a pair of topics on one broker; the list of open rooms is one kept ("retained")
+   message per room, refreshed every few seconds by its host.
+   For testing, ?broker=ws://host:port/path in the page address uses that broker alone. */
 const Net = (() => {
-  const PFX = 'tilt7x', VER = 1, DIR = PFX + '-dir';
-  const MOCK = /[?&]mock\b/.test(location.search);
+  const VER = 2, PFX = 'tilt-casino-7x/v2';
+  const custom = (location.search.match(/[?&]broker=([^&]+)/) || [])[1];
+  const BROKERS = custom ? [decodeURIComponent(custom)] : [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://mqtt.eclipseprojects.io:443/mqtt',
+    'wss://test.mosquitto.org:8081/mqtt'
+  ];
+  const rid = n => Math.random().toString(36).slice(2, 2 + n).padEnd(n, '0');
+  const ME = 'p' + rid(10);   // this tab
 
   /* ---------- tiny event emitter ---------- */
   class Em { constructor() { this._h = {}; } on(e, f) { (this._h[e] = this._h[e] || []).push(f); return this; } off(e, f) { this._h[e] = (this._h[e] || []).filter(x => x !== f); } emit(e, ...a) { (this._h[e] || []).slice().forEach(f => { try { f(...a); } catch (err) { console.error(err); } }); } }
 
-  /* ---------- mock transport (same API surface as PeerJS) ---------- */
-  class MockConn extends Em {
-    constructor(peer, remote, cid, metadata) { super(); this.peer = remote; this._p = peer; this.cid = cid; this.metadata = metadata; this.open = false; }
-    send(d) { if (this.open) this._p._bc.postMessage({ t: 'msg', cid: this.cid, to: this.peer, from: this._p.id, d: JSON.parse(JSON.stringify(d)) }); }
-    close() { if (!this.open) return; this.open = false; this._p._bc.postMessage({ t: 'cls', cid: this.cid, to: this.peer }); delete this._p._conns[this.cid]; this.emit('close'); }
-  }
-  class MockPeer extends Em {
-    constructor(id) {
-      super(); this.id = id || 'm' + Math.random().toString(36).slice(2, 10); this._conns = {}; this._pend = {}; this.destroyed = false;
-      this._bc = new BroadcastChannel('tilt-mock');
-      this._bc.onmessage = ev => this._msg(ev.data);
-      let taken = false; this._claim = Math.random();
-      this._waitWho = v => { if (v === this.id) taken = true; };
-      this._bc.postMessage({ t: 'who', id: this.id });
-      setTimeout(() => { this._waitWho = null; if (taken) { this.emit('error', { type: 'unavailable-id' }); this.destroy(); } else { this._ok = true; this.emit('open', this.id); } }, 250);
+  /* ---------- a minimal MQTT 3.1.1 client over WebSocket (QoS 0: TCP keeps it in order) ---------- */
+  const te = new TextEncoder(), td = new TextDecoder();
+  const cat = parts => { let n = 0; parts.forEach(p => { n += p.length; }); const o = new Uint8Array(n); let i = 0; parts.forEach(p => { o.set(p, i); i += p.length; }); return o; };
+  const vlen = n => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n) b |= 128; o.push(b); } while (n); return Uint8Array.from(o); };
+  const u16 = n => Uint8Array.of(n >> 8, n & 255);
+  const mstr = s => { const b = te.encode(s); return cat([u16(b.length), b]); };
+  const pkt = (h, body) => cat([Uint8Array.of(h), vlen(body.length), body]);
+  class Mqtt extends Em {
+    constructor(url) { super(); this.url = url; this.ws = null; this.up = false; this.pid = 1; this.subs = new Set(); this.buf = new Uint8Array(0); this.seen = 0; }
+    open(ms = 7000) {
+      return new Promise((res, rej) => {
+        let done = false;
+        const fail = e => { if (done) return; done = true; try { this.ws && this.ws.close(); } catch (x) {} rej(e || new Error('broker')); };
+        const to = setTimeout(() => fail(new Error('timeout')), ms);
+        let ws;
+        try { ws = new WebSocket(this.url, ['mqtt']); } catch (e) { clearTimeout(to); return fail(e); }
+        this.ws = ws; ws.binaryType = 'arraybuffer';
+        ws.onopen = () => {
+          // CONNECT: protocol MQTT level 4, clean session, keep-alive 40 s
+          ws.send(pkt(0x10, cat([mstr('MQTT'), Uint8Array.of(4, 2), u16(40), mstr('tc' + rid(14))])));
+        };
+        ws.onmessage = ev => {
+          this.seen = Date.now();
+          const d = new Uint8Array(ev.data), b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b;
+          for (;;) {
+            if (this.buf.length < 2) break;
+            let mul = 1, len = 0, i = 1, ok = false;
+            while (i < this.buf.length && i < 5) { const c = this.buf[i++]; len += (c & 127) * mul; mul *= 128; if (!(c & 128)) { ok = true; break; } }
+            if (!ok || this.buf.length < i + len) break;
+            const h = this.buf[0], body = this.buf.slice(i, i + len); this.buf = this.buf.slice(i + len);
+            const kind = h >> 4;
+            if (kind === 2) {   // CONNACK
+              if (body[1] === 0) { if (!done) { done = true; clearTimeout(to); this.up = true; this.beat(); res(this); } }
+              else fail(new Error('refused'));
+            } else if (kind === 3) {   // PUBLISH
+              const n = (body[0] << 8) | body[1], topic = td.decode(body.slice(2, 2 + n));
+              let p = 2 + n; if ((h >> 1) & 3) p += 2;
+              const payload = td.decode(body.slice(p));
+              this.emit('msg', topic, payload, !!(h & 1));
+            }
+          }
+        };
+        ws.onerror = () => fail(new Error('broker'));
+        ws.onclose = () => { const was = this.up; this.up = false; clearInterval(this.hb); if (!done) fail(new Error('broker')); else if (was) this.emit('close'); };
+      });
     }
-    _msg(m) {
-      if (this.destroyed) return;
-      if (m.t === 'who' && m.id === this.id && this._ok) this._bc.postMessage({ t: 'here', id: this.id });
-      if (m.t === 'here' && this._waitWho) this._waitWho(m.id);
-      if (!this._ok) return;
-      if (m.t === 'conn' && m.to === this.id) { const c = new MockConn(this, m.from, m.cid, m.meta); c.open = true; this._conns[m.cid] = c; this._bc.postMessage({ t: 'acc', cid: m.cid, to: m.from }); this.emit('connection', c); setTimeout(() => c.emit('open'), 10); }
-      if (m.t === 'acc' && m.to === this.id && this._pend[m.cid]) { const c = this._pend[m.cid]; delete this._pend[m.cid]; c.open = true; this._conns[m.cid] = c; c.emit('open'); }
-      if (m.t === 'msg' && m.to === this.id && this._conns[m.cid]) this._conns[m.cid].emit('data', m.d);
-      if (m.t === 'cls' && m.to === this.id && this._conns[m.cid]) { const c = this._conns[m.cid]; delete this._conns[m.cid]; c.open = false; c.emit('close'); }
-    }
-    connect(id, o = {}) {
-      const cid = Math.random().toString(36).slice(2), c = new MockConn(this, id, cid, o.metadata); this._pend[cid] = c;
-      this._bc.postMessage({ t: 'conn', from: this.id, to: id, cid, meta: o.metadata });
-      setTimeout(() => { if (this._pend[cid]) { delete this._pend[cid]; this.emit('error', { type: 'peer-unavailable', message: id }); } }, 1200);
-      return c;
-    }
-    destroy() { if (this.destroyed) return; Object.values(this._conns).forEach(c => c.close()); this.destroyed = true; setTimeout(() => this._bc.close(), 50); }
+    beat() { clearInterval(this.hb); this.hb = setInterval(() => { if (!this.up) return; if (Date.now() - this.seen > 60000) { try { this.ws.close(); } catch (e) {} return; } this.raw(Uint8Array.of(0xc0, 0)); }, 15000); }
+    raw(b) { if (this.up && this.ws.readyState === 1) { try { this.ws.send(b); return true; } catch (e) {} } return false; }
+    sub(t) { this.subs.add(t); this.pid = (this.pid % 65000) + 1; this.raw(pkt(0x82, cat([u16(this.pid), mstr(t), Uint8Array.of(0)]))); }
+    unsub(t) { this.subs.delete(t); this.pid = (this.pid % 65000) + 1; this.raw(pkt(0xa2, cat([u16(this.pid), mstr(t)]))); }
+    pub(t, obj, retain = false) { return this.raw(pkt(0x30 | (retain ? 1 : 0), cat([mstr(t), obj == null ? new Uint8Array(0) : te.encode(JSON.stringify(obj))]))); }
+    close() { this.up = false; clearInterval(this.hb); try { this.raw(Uint8Array.of(0xe0, 0)); this.ws.close(); } catch (e) {} }
   }
 
-  /* ---------- loading PeerJS ---------- */
-  let libP = null;
-  function lib() {
-    if (MOCK) return Promise.resolve(MockPeer);
-    if (window.Peer) return Promise.resolve(window.Peer);
-    if (libP) return libP;
-    const srcs = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
-    libP = new Promise((res, rej) => {
-      const tryOne = i => {
-        if (i >= srcs.length) { libP = null; return rej(new Error('lib')); }
-        const s = document.createElement('script'); s.src = srcs[i]; s.async = true;
-        s.onload = () => window.Peer ? res(window.Peer) : tryOne(i + 1);
-        s.onerror = () => { s.remove(); tryOne(i + 1); };
-        document.head.appendChild(s);
-      };
-      tryOne(0);
-    });
-    return libP;
+  /* ---------- the brokers: each opened once, reopened (with its subscriptions) if it drops ---------- */
+  const links = new Map();   // url -> { m: Mqtt|null, p: Promise|null, fails }
+  function link(url) {
+    let L = links.get(url);
+    if (!L) { L = { m: null, p: null, fails: 0, subs: new Set(), on: [] }; links.set(url, L); }
+    if (L.m && L.m.up) return Promise.resolve(L.m);
+    if (L.p) return L.p;
+    L.p = new Mqtt(url).open().then(m => {
+      L.m = m; L.p = null; L.fails = 0;
+      m.on('msg', (t, s, r) => L.on.forEach(f => f(t, s, r)));
+      // dropped: keep trying while anything here still listens
+      const again = () => setTimeout(() => { if (L.subs.size && !(L.m && L.m.up)) link(url).catch(again); }, 2000);
+      m.on('close', () => { L.m = null; again(); });
+      L.subs.forEach(t => m.sub(t));
+      return m;
+    }, e => { L.p = null; L.fails++; throw e; });
+    return L.p;
   }
-  /* a peer with a fixed id (or random). resolves once it is registered with the broker */
-  async function peer(id) {
-    const P = await lib();
+  const sub = (url, t) => { const L = links.get(url); L.subs.add(t); if (L.m && L.m.up) L.m.sub(t); };
+  const unsub = (url, t) => { const L = links.get(url); if (!L) return; L.subs.delete(t); if (L.m && L.m.up) L.m.unsub(t); };
+  const pub = (url, t, o, r) => { const L = links.get(url); return !!(L && L.m && L.m.pub(t, o, r)); };
+  const listen = (url, f) => { link(url).catch(() => {}); links.get(url).on.push(f); return () => { const L = links.get(url); L.on = L.on.filter(x => x !== f); }; };
+  // the first broker that answers (all are tried at once)
+  function anyLink() {
     return new Promise((res, rej) => {
-      let p;
-      try { p = MOCK ? new P(id) : new P(id, { debug: 0 }); } catch (e) { return rej(e); }
-      const to = setTimeout(() => { rej(new Error('timeout')); try { p.destroy(); } catch (e) {} }, 12000);
-      p.on('open', () => { clearTimeout(to); res(p); });
-      p.on('error', e => { clearTimeout(to); rej(e); });
+      let left = BROKERS.length;
+      BROKERS.forEach(u => link(u).then(m => res(u), () => { if (--left === 0) rej(new Error('lib')); }));
     });
   }
-  function connect(p, id, meta) {
-    return new Promise((res, rej) => {
-      const c = p.connect(id, { reliable: true, serialization: 'json', metadata: meta });
-      const to = setTimeout(() => { p.off && p.off('error', onErr); rej(new Error('timeout')); }, 10000);
-      const onErr = e => { if (e && e.type === 'peer-unavailable') { clearTimeout(to); rej(e); } };
-      p.on('error', onErr);
-      c.on('open', () => { clearTimeout(to); p.off && p.off('error', onErr); res(c); });
-      c.on('error', e => { clearTimeout(to); rej(e); });
-    });
-  }
+
   const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'room';
-  const roomId = name => PFX + '-r-' + slug(name) + '-' + hash(name);
   function hash(s) { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return (h % 46656).toString(36); }
+  const roomId = name => 'r-' + slug(name) + '-' + hash(String(name).trim().toLowerCase());   // typing the name in any case finds it
+  const T = { dir: id => `${PFX}/dir/${id}`, dirAll: `${PFX}/dir/+`, host: id => `${PFX}/room/${id}/host`, to: (id, p) => `${PFX}/room/${id}/p/${p}` };
 
-  /* ---------- directory of open rooms ---------- */
+  /* ---------- the list of open rooms, from every broker that answers ---------- */
   const Dir = (() => {
-    let mode = null, dirPeer = null, myPeer = null, conn = null, rooms = new Map(), mine = null, ticking = null, starting = null, listWait = [];
-    const fresh = () => { const now = Date.now(); for (const [k, r] of rooms) if (now - r.seen > 16000) rooms.delete(k); return [...rooms.values()].map(r => r.info); };
-    function serve(p) {
-      mode = 'serve'; dirPeer = p;
-      p.on('connection', c => {
-        c.on('data', m => {
-          if (!m) return;
-          if (m.t === 'reg' && m.room) rooms.set(m.room.id, { info: m.room, seen: Date.now() });
-          if (m.t === 'unreg') rooms.delete(m.id);
-          if (m.t === 'list') c.send({ t: 'rooms', list: fresh() });
+    const rooms = new Map();   // id -> { info, url, got }
+    let started = false;
+    function start() {
+      if (started) return; started = true;
+      BROKERS.forEach(u => {
+        link(u).catch(() => {});
+        sub(u, T.dirAll);
+        listen(u, (t, s, kept) => {
+          if (!t.startsWith(`${PFX}/dir/`)) return;
+          const id = t.slice(PFX.length + 5);
+          if (!s) { rooms.delete(id); return; }
+          try {
+            const info = JSON.parse(s);
+            if (!info || info.id !== id) return;
+            const old = rooms.get(id);
+            // a kept message may be left over from a host that is gone; only a fresh one proves he is there
+            rooms.set(id, { info, url: u, live: kept ? (old ? old.live : 0) : Date.now() });
+          } catch (e) {}
         });
       });
-      p.on('disconnected', () => { try { p.reconnect(); } catch (e) {} });
     }
-    async function ensure() {
-      if (mode === 'serve' && dirPeer && !dirPeer.destroyed) return;
-      if (mode === 'client' && conn && conn.open) return;
-      if (starting) return starting;
-      starting = (async () => {
-        try { serve(await peer(DIR)); }
-        catch (e) {
-          if (!myPeer || myPeer.destroyed) myPeer = await peer();
-          conn = await connect(myPeer, DIR);
-          mode = 'client';
-          conn.on('data', m => { if (m && m.t === 'rooms') { const w = listWait; listWait = []; w.forEach(f => f(m.list)); } });
-          conn.on('close', () => { mode = null; conn = null; });
-        }
-      })().finally(() => { starting = null; });
-      return starting;
-    }
+    // a room counts while its host keeps refreshing it (every 4 s)
+    const alive = r => Date.now() - r.live < 12000 || Math.abs(Date.now() - (r.info.ts || 0)) < 12000;
     async function list() {
-      await ensure();
-      if (mode === 'serve') return fresh();
-      return new Promise(res => { listWait.push(res); conn.send({ t: 'list' }); setTimeout(() => { const i = listWait.indexOf(res); if (i >= 0) { listWait.splice(i, 1); res([]); } }, 3000); });
+      start();
+      if (![...links.values()].some(L => L.m && L.m.up)) {
+        try { await anyLink(); } catch (e) { throw new Error('lib'); }
+        await new Promise(r => setTimeout(r, 900));   // the kept room messages arrive right after subscribing
+      }
+      return [...rooms.values()].filter(alive).map(r => r.info);
     }
-    function announce(info) {
-      mine = info;
-      const push = async () => {
-        if (!mine) return;
-        try { await ensure(); if (mode === 'serve') rooms.set(mine.id, { info: mine, seen: Date.now() }); else conn.send({ t: 'reg', room: mine }); } catch (e) {}
-      };
-      push(); clearInterval(ticking); ticking = setInterval(push, 5000);
-    }
-    function withdraw() {
-      if (mine) { const id = mine.id; if (mode === 'serve') rooms.delete(id); else if (conn && conn.open) conn.send({ t: 'unreg', id }); }
-      mine = null; clearInterval(ticking);
-    }
-    return { list, announce, withdraw, ensure };
+    const find = id => { start(); const r = rooms.get(id); return r && alive(r) ? r : null; };
+    return { list, find, start };
   })();
 
   /* ---------- hosting a room ---------- */
   async function host(cfg) {
     const id = roomId(cfg.name);
-    let p;
-    try { p = await peer(id); } catch (e) { if (e && e.type === 'unavailable-id') throw new Error('taken'); throw e; }
+    Dir.start();
+    let url;
+    try { url = await anyLink(); } catch (e) { throw new Error('lib'); }
+    await new Promise(r => setTimeout(r, 700));
+    const other = Dir.find(id);
+    if (other && other.info.host !== ME) throw new Error('taken');
     const R = new Em();
-    const info = () => ({ id, name: cfg.name, game: cfg.game, max: cfg.max, stake: cfg.stake, free: cfg.free, n: R.players.length, started: R.started, ver: VER });
     R.id = id; R.cfg = cfg; R.started = false; R.closed = false;
-    R.players = [{ seat: 0, nick: cfg.nick, jacket: JACKETS[0], local: true, conn: null, live: true }];
+    R.players = [{ seat: 0, nick: cfg.nick, jacket: JACKETS[0], local: true, pid: null, live: true }];
+    const info = () => ({ id, name: cfg.name, game: cfg.game, max: cfg.max, stake: cfg.stake, free: cfg.free, n: R.players.length, started: R.started, ver: VER, host: ME, ts: Date.now() });
+    const to = (p, m) => pub(url, T.to(id, p), m);
     const lobby = () => ({ t: 'lobby', room: info(), players: R.players.map(x => ({ seat: x.seat, nick: x.nick, jacket: x.jacket, live: x.live })) });
-    const bcast = () => { const m = lobby(); R.players.forEach(x => x.conn && x.conn.open && x.conn.send(m)); R.emit('players', R.players); if (!R.started) Dir.announce(info()); };
-    p.on('connection', c => {
-      let me = null, last = Date.now();
-      c.on('data', m => {
-        last = Date.now();
-        if (!m) return;
-        if (m.t === 'hello') {
-          if (m.ver !== VER) return c.send({ t: 'deny', why: 'Different game version. Reload the page.' });
-          if (R.started) return c.send({ t: 'deny', why: 'The game has already started.' });
-          if (R.players.length >= cfg.max) return c.send({ t: 'deny', why: 'The room is full.' });
-          const used = new Set(R.players.map(x => x.seat)); let seat = 0; while (used.has(seat)) seat++;
-          const jk = JACKETS.find(j => !R.players.some(x => x.jacket === j)) || JACKETS[seat % 4];
-          let nick = String(m.nick || 'Player').slice(0, 14); if (R.players.some(x => x.nick === nick)) nick = nick.slice(0, 12) + ' ' + (seat + 1);
-          me = { seat, nick, jacket: jk, conn: c, live: true };
-          R.players.push(me); R.players.sort((a, b) => a.seat - b.seat);
-          c.send({ t: 'welcome', seat, nick });
-          bcast(); Snd.chip();
-          return;
-        }
-        if (m.t === 'ping') return c.send({ t: 'pong' });
-        if (me) R.emit('msg', me.seat, m);
-      });
-      const gone = () => {
-        if (!me || !me.live) return; me.live = false;
-        if (!R.started) { R.players = R.players.filter(x => x !== me); bcast(); }
-        else { R.emit('drop', me.seat); bcast(); }
-      };
-      c.on('close', gone); c.on('error', gone);
-      const hb = setInterval(() => { if (!c.open || R.closed) { clearInterval(hb); return; } if (Date.now() - last > 15000) { clearInterval(hb); gone(); try { c.close(); } catch (e) {} } else c.send({ t: 'ping' }); }, 4000);
+    const announce = () => { if (!R.closed && !R.started) pub(url, T.dir(id), info(), true); };
+    const bcast = () => { const m = lobby(); R.players.forEach(x => x.pid && x.live && to(x.pid, m)); R.emit('players', R.players); announce(); };
+    const gone = x => {
+      if (!x || !x.live) return; x.live = false;
+      if (!R.started) { R.players = R.players.filter(y => y !== x); bcast(); }
+      else { R.emit('drop', x.seat); bcast(); }
+    };
+    sub(url, T.host(id));
+    const off = listen(url, (t, s) => {
+      if (t !== T.host(id) || R.closed) return;
+      let m; try { m = JSON.parse(s); } catch (e) { return; }
+      if (!m || !m.from) return;
+      let x = R.players.find(q => q.pid === m.from);
+      if (x) x.last = Date.now();
+      if (m.t === 'hello') {
+        if (x && x.live) { to(m.from, { t: 'welcome', seat: x.seat, nick: x.nick }); return; }   // asked twice
+        if (m.ver !== VER) return to(m.from, { t: 'deny', why: 'Different game version. Reload the page.' });
+        if (R.started) return to(m.from, { t: 'deny', why: 'The game has already started.' });
+        if (R.players.length >= cfg.max) return to(m.from, { t: 'deny', why: 'The room is full.' });
+        const used = new Set(R.players.map(q => q.seat)); let seat = 0; while (used.has(seat)) seat++;
+        const jk = JACKETS.find(j => !R.players.some(q => q.jacket === j)) || JACKETS[seat % 4];
+        let nick = String(m.nick || 'Player').slice(0, 14); if (R.players.some(q => q.nick === nick)) nick = nick.slice(0, 12) + ' ' + (seat + 1);
+        x = { seat, nick, jacket: jk, pid: m.from, live: true, last: Date.now() };
+        R.players.push(x); R.players.sort((a, b) => a.seat - b.seat);
+        to(m.from, { t: 'welcome', seat, nick });
+        bcast(); Snd.chip();
+        return;
+      }
+      if (!x || !x.live) return;
+      if (m.t === 'bye') return gone(x);
+      if (m.t === 'ping') return to(m.from, { t: 'pong' });
+      if (m.t === 'pong') return;
+      R.emit('msg', x.seat, m);
     });
-    p.on('disconnected', () => { if (!R.closed) try { p.reconnect(); } catch (e) {} });
-    R.send = (seat, m) => { const x = R.players.find(q => q.seat === seat); if (x && x.conn && x.conn.open) x.conn.send(m); };
-    R.sendAll = m => R.players.forEach(x => x.conn && x.conn.open && x.conn.send(m));
-    R.kick = seat => { const x = R.players.find(q => q.seat === seat); if (x && x.conn) { x.conn.send({ t: 'deny', why: 'The host removed you.' }); setTimeout(() => x.conn.close(), 200); } };
-    R.start = () => { R.started = true; Dir.withdraw(); };
+    // keep the room in the list, check on everyone
+    const tick = setInterval(() => {
+      if (R.closed) return clearInterval(tick);
+      announce();
+      R.players.forEach(x => { if (!x.pid || !x.live) return; if (Date.now() - (x.last || 0) > 16000) gone(x); else to(x.pid, { t: 'ping' }); });
+    }, 4000);
+    R.send = (seat, m) => { const x = R.players.find(q => q.seat === seat); if (x && x.pid && x.live) to(x.pid, m); };
+    R.sendAll = m => R.players.forEach(x => x.pid && x.live && to(x.pid, m));
+    R.kick = seat => { const x = R.players.find(q => q.seat === seat); if (x && x.pid) { to(x.pid, { t: 'deny', why: 'The host removed you.' }); gone(x); } };
+    R.start = () => { R.started = true; pub(url, T.dir(id), null, true); };
     R.reopen = () => { R.started = false; R.players = R.players.filter(x => x.live); bcast(); };
-    R.close = () => { R.closed = true; Dir.withdraw(); R.sendAll({ t: 'closed' }); setTimeout(() => { try { p.destroy(); } catch (e) {} }, 300); };
+    R.close = () => {
+      if (R.closed) return;
+      R.sendAll({ t: 'closed' }); R.closed = true; clearInterval(tick);
+      pub(url, T.dir(id), null, true); unsub(url, T.host(id)); off();
+    };
     bcast();
     return R;
   }
 
   /* ---------- joining a room ---------- */
   async function join(id, nick) {
-    const p = await peer();
-    let c;
-    try { c = await connect(p, id); } catch (e) { p.destroy(); throw new Error('noroom'); }
+    const known = Dir.find(id);
+    let urls = known ? [known.url] : null;
+    if (!urls) {
+      // not in the list yet: ask on every broker that answers
+      try { await anyLink(); } catch (e) { throw new Error('lib'); }
+      await new Promise(r => setTimeout(r, 700));
+      const k2 = Dir.find(id);
+      urls = k2 ? [k2.url] : BROKERS.filter(u => { const L = links.get(u); return L && L.m && L.m.up; });
+    } else { try { await link(urls[0]); } catch (e) { throw new Error('lib'); } }
     const C = new Em(); C.id = id; C.closed = false;
-    let last = Date.now();
+    let url = null, last = Date.now(), offs = [], hb = null;
+    const mine = T.to(id, ME);
     const welcome = new Promise((res, rej) => {
-      const to = setTimeout(() => rej(new Error('timeout')), 8000);
-      c.on('data', m => {
-        last = Date.now();
-        if (!m) return;
-        if (m.t === 'welcome') { clearTimeout(to); C.seat = m.seat; C.nick = m.nick; res(); return; }
-        if (m.t === 'deny') { clearTimeout(to); C.closed = true; rej(new Error(m.why)); C.emit('denied', m.why); return; }
-        if (m.t === 'ping') { c.send({ t: 'pong' }); return; }
-        if (m.t === 'closed') { C.closed = true; C.emit('closed', 'The host closed the room.'); return; }
-        C.emit('msg', m);
+      let tries = 0;
+      const hello = () => urls.forEach(u => pub(u, T.host(id), { t: 'hello', from: ME, nick, ver: VER }));
+      const again = setInterval(() => { if (++tries > 5) { clearInterval(again); cleanup(); rej(new Error(known ? 'timeout' : 'noroom')); } else hello(); }, 1500);
+      const cleanup = () => { clearInterval(again); };
+      urls.forEach(u => {
+        sub(u, mine);
+        offs.push(listen(u, (t, s) => {
+          if (t !== mine) return;
+          let m; try { m = JSON.parse(s); } catch (e) { return; }
+          if (!m) return;
+          if (!url) {
+            if (m.t === 'welcome') { url = u; C.seat = m.seat; C.nick = m.nick; cleanup(); urls.filter(x => x !== u).forEach(x => unsub(x, mine)); res(); }
+            else if (m.t === 'deny') { cleanup(); C.closed = true; rej(new Error(m.why)); }
+            return;
+          }
+          if (u !== url) return;
+          last = Date.now();
+          if (m.t === 'welcome') return;
+          if (m.t === 'ping') { pub(url, T.host(id), { t: 'pong', from: ME }); return; }
+          if (m.t === 'pong') return;
+          if (m.t === 'deny') { if (!C.closed) { C.closed = true; C.emit('denied', m.why); } return; }
+          if (m.t === 'closed') { if (!C.closed) { C.closed = true; C.emit('closed', 'The host closed the room.'); } return; }
+          C.emit('msg', m);
+        }));
       });
+      setTimeout(hello, 250);
     });
-    const lost = () => { if (C.closed) return; C.closed = true; C.emit('closed', 'Lost the connection to the host.'); };
-    c.on('close', lost); c.on('error', lost);
-    const hb = setInterval(() => { if (C.closed) { clearInterval(hb); return; } if (Date.now() - last > 15000) { clearInterval(hb); lost(); } else if (c.open) c.send({ t: 'ping' }); }, 4000);
-    c.send({ t: 'hello', nick, ver: VER });
-    await welcome;
-    C.send = m => { if (c.open) c.send(m); };
-    C.leave = () => { C.closed = true; try { c.close(); } catch (e) {} setTimeout(() => { try { p.destroy(); } catch (e) {} }, 200); };
+    const stop = () => { clearInterval(hb); offs.forEach(f => f()); offs = []; urls.forEach(u => unsub(u, mine)); };
+    try { await welcome; } catch (e) { stop(); throw e; }
+    last = Date.now();
+    hb = setInterval(() => {
+      if (C.closed) return stop();
+      if (Date.now() - last > 16000) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); stop(); return; }
+      pub(url, T.host(id), { t: 'ping', from: ME });
+    }, 4000);
+    C.send = m => { if (!C.closed) pub(url, T.host(id), Object.assign({}, m, { from: ME })); };
+    C.leave = () => { if (!C.closed) pub(url, T.host(id), { t: 'bye', from: ME }); C.closed = true; stop(); };
     return C;
   }
-  return { host, join, rooms: () => Dir.list(), roomId, lib, MOCK, VER };
+
+  return { host, join, rooms: () => Dir.list(), roomId, VER };
 })();
 
 </script>
