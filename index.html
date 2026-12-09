@@ -638,9 +638,6 @@ img.rattle{animation:rattle .11s steps(2) infinite}
 .art-ro::before{content:"";position:absolute;left:50%;top:58%;width:300px;height:118px;margin:-59px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);}
 .art-ro canvas{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;transform:perspective(700px) rotateX(60deg);image-rendering:pixelated}
 /* slots: which lines are played, and what just won */
-.sl-lb{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--hf);font-style:normal;color:#3a2a1a;background:#2a1712;border:2px solid #1a0d0a;box-sizing:border-box;border-radius:3px;transition:background .15s,color .15s}
-.sl-lb.on{background:var(--c);color:#120c08}
-.sl-lb.hit{box-shadow:0 0 0 2px #fff3c8,0 0 12px var(--c)}
 .sl-wl{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--hf);letter-spacing:.04em;color:#120c08;background:var(--c);border-top:2px solid rgba(0,0,0,.5);white-space:nowrap}
 .pcl.off{opacity:.25}
 
@@ -4059,7 +4056,6 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
           <img src="${A.cab}" alt="" style="width:100%;height:100%">
           <canvas id="sl-reels" width="127" height="76" style="left:${px(20)};top:${px(58)};width:${px(127)};height:${px(76)}"></canvas>
           <canvas id="sl-bulbs" width="${A.cw}" height="56" style="left:0;top:0;width:${px(A.cw)};height:${px(56)}"></canvas>
-          ${LINES.map((L, i) => `<i class="sl-lb" id="sl-lb${i}" style="--c:${LCOL[i]};left:${px(L[0] && i > 2 ? 12.5 : 5.5)};top:${px(58 + 38 + 34 * Math.sin(L[0] * .6) - 3.5)};width:${px(7)};height:${px(7)}">${i + 1}</i>`).join('')}
           <div class="sl-wl" id="sl-wl" hidden style="left:${px(20)};top:${px(135)};width:${px(127)};height:${px(12)}"></div>
           ${['CREDIT', 'BET', 'WIN'].map((t, i) => `<div class="led" style="left:${px(21 + i * 43)};top:${px(149)};width:${px(39)};height:${px(12)}"><span>${t}</span><b id="sl-led${i}">0</b></div>`).join('')}
           <div class="deck" style="left:${px(14)};top:${px(173)};width:${px(140)};height:${px(22)}">
@@ -4126,10 +4122,11 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
         rx.fillStyle = '#d8cfb4'; rx.fillRect(RX[k] + 5, Math.round(y - h / 2) - 2, 29, Math.round(h) + 4);
         rx.drawImage(symImg, idx * 24, 0, 24, 24, RX[k] + 8, Math.round(y - h / 2), 23, Math.max(1, Math.round(h)));
       });
-      const ext = (p, q, x) => [x, p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])];
-      const pts = [ext(P[0], P[1], 1), ...P, ext(P[1], P[2], 126)];
-      rx.lineJoin = 'round'; rx.lineCap = 'round';
-      [['rgba(0,0,0,.75)', 4], [col, 2]].forEach(([c, lw]) => { rx.strokeStyle = c; rx.lineWidth = lw; rx.beginPath(); pts.forEach(([x, y], i) => i ? rx.lineTo(x, y) : rx.moveTo(x, y)); rx.stroke(); });
+      const pts = P.slice(0, w.n);
+      if (pts.length > 1) {
+        rx.lineJoin = 'round'; rx.lineCap = 'round';
+        [['rgba(0,0,0,.75)', 4], [col, 2]].forEach(([c, lw]) => { rx.strokeStyle = c; rx.lineWidth = lw; rx.beginPath(); pts.forEach(([x, y], i) => i ? rx.lineTo(x, y) : rx.moveTo(x, y)); rx.stroke(); });
+      }
       L.forEach((row, k) => {
         if (k >= w.n) return;
         const y = CY + R * Math.sin(row * TH), h = 22 * Math.cos(row * TH);
@@ -4172,8 +4169,8 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       }
     });
     if (moving && Math.floor(now / 70) !== frame.lt) { frame.lt = Math.floor(now / 70); Snd.tick(); }
-    drawReels(now); drawBulbs(now);
     if (wins.length && !spinning && Math.floor(now / 1400) !== frame.lw) { frame.lw = Math.floor(now / 1400); if (frame.lw !== frame.first) showLine = (showLine + 1) % wins.length; showWin(); }
+    drawReels(now); drawBulbs(now);   // after the switch, so the picture and the caption always show the same win
     if (winFlash > 0 && Math.floor(now / 700) !== frame.lf) { frame.lf = Math.floor(now / 700); winFlash--; }
     if (spinning && reels.every(r => r.done)) { spinning = false; settle(); }
     if (active) raf = requestAnimationFrame(frame);
@@ -4181,15 +4178,14 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   const NAMES = { seven: 'SEVEN', diamond: 'DIAMOND', bell: 'BELL', bar: 'BAR', plum: 'PLUM', lemon: 'LEMON', cherry: 'CHERRY' };
   function showWin() {
     const w = wins[showLine], el = $('#sl-wl');
-    LINES.forEach((L, i) => $('#sl-lb' + i).classList.toggle('hit', !!w && w.line === i));
     if (!w) { el.hidden = true; return; }
     el.hidden = false; el.style.setProperty('--c', LCOL[w.line]);
-    el.textContent = `LINE ${w.line + 1} · ${w.n > 1 ? w.n + ' × ' : ''}${NAMES[w.s]} · ${App.money(w.mult * per)}`;
+    el.textContent = `${NAMES[w.s]}${w.n > 1 ? ' × ' + w.n : ''} · ${App.money(w.mult * per)}`;
   }
   /* ---------- game ---------- */
   const total = () => per * nl;
   function ui() {
-    $('#sl-nl').textContent = nl; LINES.forEach((L, i) => { $('#sl-lb' + i).classList.toggle('on', i < nl); $('#sl-pcl' + i).classList.toggle('off', i >= nl); }); if (document.activeElement !== $('#sl-pl')) $('#sl-pl').value = per; $('#sl-tot').textContent = App.money(total());
+    $('#sl-nl').textContent = nl; LINES.forEach((L, i) => $('#sl-pcl' + i).classList.toggle('off', i >= nl)); if (document.activeElement !== $('#sl-pl')) $('#sl-pl').value = per; $('#sl-tot').textContent = App.money(total());
     $('#sl-led1').textContent = total(); $('#sl-led0').textContent = Math.floor(App.S.bal);
     ['#sl-lines', '#sl-down', '#sl-up', '#sl-max', '#sl-spin'].forEach(s => $(s).disabled = spinning);
     $('#sl-pay').innerHTML = Object.entries(PAY).map(([k, v]) => `<tr><td>${[0, 1, 2].map(() => `<i class="si" style="background-position:${-SI(k) * 24}px 0"></i>`).join('')}</td><td>${App.money(v * per)}</td></tr>`).join('') +
@@ -4249,9 +4245,9 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   $('#sl-down').onclick = () => { if (spinning) return; per = [...PERLINE].reverse().find(v => v < per) || per; Snd.chip(); ui(); };
   $('#sl-max').onclick = () => { if (spinning) return; nl = 5; per = Math.max(1, Math.floor(App.S.bal / 5)); Snd.chip(); ui(); };
   $('[data-help]', V).onclick = () => App.help('Lucky 7', `<ul>
-    <li>A <b>line</b> is a path across the three reels: <b>1</b> the middle row, <b>2</b> the top row, <b>3</b> the bottom row, <b>4</b> and <b>5</b> the two diagonals. The numbered tags left of the window light up for the lines you play.</li>
+    <li>A <b>line</b> is a path across the three reels: the middle row, the top row, the bottom row and the two diagonals (drawn on the card).</li>
     <li><b>LINES</b> switches between playing 1, 3 or all 5 of them. Each line costs the <b>bet per line</b>, so the total bet is the two multiplied.</li>
-    <li>After the reels stop, every line that won is drawn through its symbols, one at a time, with what it paid underneath.</li>
+    <li>After the reels stop, the symbols that won light up and the rest go dark, one win at a time, with what it paid underneath.</li>
     <li>Pull the lever or press <b>Spin</b>. Three matching symbols on an active line pay the amount on the card, left to right.</li>
     <li>Cherries pay even alone on the first reel, more with two in a row.</li>
     <li>Wins on several lines add up. The machine pays back about 93% over the long run.</li>
@@ -4545,7 +4541,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     const bg = x.createRadialGradient(bx - 4, by - 4, 1, bx, by, 12); bg.addColorStop(0, '#fff'); bg.addColorStop(.6, '#e2ddd0'); bg.addColorStop(1, '#8a857a');
     x.fillStyle = bg; x.beginPath(); x.arc(bx, by, 12, 0, 7); x.fill();
     const lg = x.createRadialGradient(C - 120, C - 200, 40, C, C, 520); lg.addColorStop(0, 'rgba(255,210,140,.12)'); lg.addColorStop(.6, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.45)');
-    x.fillStyle = lg; x.fillRect(0, 0, 960, 960);
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = lg; x.fillRect(0, 0, 960, 960); x.globalCompositeOperation = 'source-over';   // light on the wheel only, not its square
     const o = document.createElement('canvas'); o.width = o.height = size; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.drawImage(c, 0, 0, size, size);
     return o;
   }
