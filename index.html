@@ -2620,7 +2620,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     if (a.kind === 'me') { if (live) await hurtMe(dmg); else await wait(300); return; }
     if (a.kind === 'mask') { if (live) await a.g.hit(); else await a.g.flinch(); return; }
     if (dealerKind === 'pale') {
-      if (live) { dealer.st.dy = -8; await dealer.frames([['cover1', 160], ['cover2', 160], ['cover1', 160], ['anxious', 900]]); dealer.st.dy = 0; dealer.draw(); }   // eyes stay open after a hit
+      if (live) await dealer.frames([['cry', 1100], ['anxious', 300]]);   // a hit: he shuts his eyes, no hands to the face, no jump
       else await dealer.frames([['exhale', 900], ['anxious', 300]]);
     } else if (dealerKind === 'sack') {
       if (live) { dealer.st.dy = -6; await dealer.frames([['tip', 500], ['lookDL', 600], ['sway', 300]]); dealer.st.dy = 0; dealer.draw(); }
