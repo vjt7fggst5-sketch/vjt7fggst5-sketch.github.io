@@ -894,79 +894,339 @@ const App = (() => {
   return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, start, save, reset() { Object.assign(S, fresh(), { sound: S.sound, nick: S.nick }); emit(); } };
 })();
 
-/* ---------- Sound: synthesized with WebAudio ---------- */
+/* ---------- Sound ----------
+   Every sound is built sample by sample when the page starts (no recordings): real impacts are a burst of noise
+   ringing through a set of resonances, so that is how they are made here, from measured kinds of material (clay
+   chips, ceramic ball on brass frets, coins, a shotgun's steel), each in a few variations so nothing repeats exactly.
+   Everything goes through a small dark room (a generated reverb) and a gentle compressor. */
 const Snd = (() => {
-  let ctx, master, nb, verb;
+  let ctx = null, master = null, verbIn = null, SR = 48000;
+  const R = Math.random, TAU = Math.PI * 2;
+  const bank = {};
+  const NOTES = { 523: 523.25, 659: 659.25, 784: 783.99, 988: 987.77, 1047: 1046.5, 1319: 1318.51, 1568: 1567.98, 262: 261.63 };
+
+  /* ---------- sample tools ---------- */
+  const mk = sec => new Float32Array(Math.max(1, Math.round(sec * SR)));
+  // a resonance: f Hz ringing down with time constant tau s
+  function mode(x, t0, f, tau, a) {
+    const i0 = Math.round(t0 * SR), n = Math.min(x.length - i0, Math.round(tau * 7 * SR)), w = TAU * f / SR, k = Math.exp(-1 / (tau * SR));
+    let e = a, ph = R() * TAU;
+    for (let i = 0; i < n; i++) { x[i0 + i] += e * Math.sin(ph + w * i); e *= k; }
+  }
+  function biquad(x, type, f, Q = .707) {
+    const w = TAU * Math.min(f, SR * .45) / SR, c = Math.cos(w), s = Math.sin(w), al = s / (2 * Q);
+    let b0, b1, b2; const a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+    if (type === 'lp') { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; }
+    else if (type === 'hp') { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; }
+    else { b0 = al; b1 = 0; b2 = -al; }
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) { const v = x[i], y = (b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; }
+    return x;
+  }
+  // a low-pass whose cutoff moves (from f0 to f1, exponentially) through the sound
+  function sweepLP(x, f0, f1, Q = .7) {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const B = 64;
+    for (let j = 0; j < x.length; j += B) {
+      const f = f0 * Math.pow(f1 / f0, j / x.length), w = TAU * f / SR, c = Math.cos(w), s = Math.sin(w), al = s / (2 * Q);
+      const a0 = 1 + al, a1 = -2 * c, a2 = 1 - al, b0 = (1 - c) / 2, b1 = 1 - c, b2 = b0;
+      for (let i = j; i < Math.min(x.length, j + B); i++) { const v = x[i], y = (b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; }
+    }
+    return x;
+  }
+  // a burst of noise: attack, then decay with time constant tau; filtered
+  function burst(x, t0, dur, a, { att = .001, tau = dur / 4, hp = 0, lp = 0, bp = 0, q = 1 } = {}) {
+    const n = Math.round(dur * SR), y = new Float32Array(n), na = Math.max(1, Math.round(att * SR));
+    for (let i = 0; i < n; i++) y[i] = (R() * 2 - 1) * (i < na ? i / na : Math.exp(-(i - na) / (tau * SR)));
+    if (hp) biquad(y, 'hp', hp); if (lp) biquad(y, 'lp', lp); if (bp) biquad(y, 'bp', bp, q);
+    const i0 = Math.round(t0 * SR); for (let i = 0; i < n && i0 + i < x.length; i++) x[i0 + i] += a * y[i];
+  }
+  // a sine whose pitch glides from f0 to f1, ringing down
+  function glide(x, t0, f0, f1, dur, a, tau = dur / 3, att = .004) {
+    const i0 = Math.round(t0 * SR), n = Math.min(x.length - i0, Math.round(dur * SR)), na = Math.round(att * SR); let ph = 0;
+    for (let i = 0; i < n; i++) { const u = i / n, f = f0 * Math.pow(f1 / f0, u); ph += TAU * f / SR; x[i0 + i] += a * Math.sin(ph) * (i < na ? i / na : Math.exp(-(i - na) / (tau * SR))) * (u > .8 ? (1 - u) / .2 : 1); }   // fades out, never stops dead
+  }
+  function finish(x, peak = .9, sat = 0) {
+    if (sat) for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * sat) / Math.tanh(sat);
+    let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+    const g = m ? peak / m : 1, f = Math.round(.004 * SR);
+    for (let i = 0; i < x.length; i++) x[i] *= g * (i > x.length - f ? (x.length - i) / f : 1);
+    return x;
+  }
+  // a plucked string (Karplus-Strong): the win tunes
+  function pluck(f, dur = 1.4, bright = .5) {
+    const x = mk(dur), P = Math.max(2, Math.round(SR / f)), buf = new Float32Array(P);
+    for (let i = 0; i < P; i++) buf[i] = R() * 2 - 1;
+    let lp = 0; for (let i = 0; i < P; i++) { lp += (buf[i] - lp) * (.3 + bright * .6); buf[i] = lp; }
+    let j = 0; const damp = .9965 + Math.min(.003, f / 3e6);
+    for (let i = 0; i < x.length; i++) { const a = buf[j], b = buf[(j + 1) % P]; x[i] = a; buf[j] = (a + b) * .5 * damp; j = (j + 1) % P; }
+    return x;
+  }
+
+  /* ---------- the sounds (each returns one variation) ---------- */
+  const S = {
+    chip() { const x = mk(.09), s = .92 + R() * .16; burst(x, 0, .004, .7, { hp: 2500 }); [[3050, .018, .55], [4600, .012, .4], [6150, .009, .3], [8300, .006, .18]].forEach(([f, t, a]) => mode(x, .0005, f * s, t, a)); return finish(x, .85); },
+    rustle() { const x = mk(.12); burst(x, 0, .12, .5, { att: .03, tau: .04, bp: 2600, q: .6 }); return finish(x, .5); },
+    card() {
+      const x = mk(.24), s = .9 + R() * .2;
+      burst(x, 0, .13, .55, { att: .035, tau: .05, bp: 3200 * s, q: .7 }); burst(x, 0, .13, .12, { att: .03, tau: .05, hp: 6000 });
+      burst(x, .115, .05, .55, { tau: .012, lp: 900 }); mode(x, .115, 170 * s, .02, .25);
+      return finish(x, .8);
+    },
+    flip() { const x = mk(.09); burst(x, 0, .03, .7, { tau: .006, bp: 4800, q: .8 }); mode(x, .002, 1150 * (.9 + R() * .2), .006, .25); burst(x, .012, .03, .2, { tau: .01, lp: 700 }); return finish(x, .7); },
+    tick() { const x = mk(.04), s = .95 + R() * .1; burst(x, 0, .002, .5, { hp: 3000 }); mode(x, 0, 2450 * s, .006, .6); mode(x, 0, 3950 * s, .004, .4); return finish(x, .8); },
+    thunk() {
+      const x = mk(.32), s = .95 + R() * .1;
+      mode(x, 0, 105 * s, .07, .9); mode(x, 0, 228 * s, .04, .45); mode(x, 0, 640 * s, .02, .3); mode(x, .001, 2600 * s, .008, .3);
+      burst(x, 0, .02, .45, { tau: .006, lp: 2200 });
+      return finish(x, .9, 1.2);
+    },
+    clack() { const x = mk(.06), s = .9 + R() * .2; burst(x, 0, .0025, .6, { hp: 4000 }); [[3300, .012, .6], [5250, .008, .42], [7900, .005, .28]].forEach(([f, t, a]) => mode(x, 0, f * s, t, a)); return finish(x, .85); },
+    click() { const x = mk(.03); burst(x, 0, .0015, .4, { hp: 2000 }); mode(x, 0, 1750, .005, .5); mode(x, 0, 3400, .003, .3); return finish(x, .7); },
+    deny() { const x = mk(.32); [0, .12].forEach((t, i) => { mode(x, t, 172 - i * 22, .05, .8); mode(x, t, 350 - i * 40, .025, .3); mode(x, t, 920, .008, .15); burst(x, t, .015, .3, { tau: .004, lp: 1500 }); }); return finish(x, .8); },
+    whoosh() { const x = mk(.5); burst(x, 0, .5, .6, { att: .16, tau: .1, lp: 900 }); return finish(x, .6); },
+    lever() {
+      const x = mk(.62); let t = 0;
+      for (let i = 0; i < 8; i++) { burst(x, t, .002, .35, { hp: 3000 }); mode(x, t, 2100 + R() * 300, .006, .35); mode(x, t, 3400, .004, .2); t += .045 - i * .003; }
+      glide(x, .26, 420, 250, .35, .12, .1);   // the spring
+      mode(x, .3, 830, .12, .08); mode(x, .3, 1320, .08, .06);
+      mode(x, .34, 92, .09, .9); mode(x, .34, 190, .05, .35); mode(x, .34, 1500, .01, .2); burst(x, .34, .02, .4, { tau: .006, lp: 1800 });
+      return finish(x, .9, 1.2);
+    },
+    coin() {
+      const x = mk(.5), s = .9 + R() * .2;
+      const hit = (t, a) => { burst(x, t, .002, .4 * a, { hp: 5000 }); [[2150, .22, .35], [3480, .16, .3], [5870, .11, .24], [8420, .07, .15], [10900, .045, .08]].forEach(([f, tt, aa]) => mode(x, t, f * s, tt, aa * a)); };
+      hit(0, 1); hit(.06 + R() * .05, .45); if (R() < .5) hit(.15 + R() * .05, .2);
+      return finish(x, .8);
+    },
+    bell() { const x = mk(1.6); [[1250, 1.1, .5], [3450, .55, .25], [6750, .28, .12], [11100, .14, .06]].forEach(([f, t, a]) => mode(x, 0, f, t, a)); burst(x, 0, .003, .3, { hp: 4000 }); return finish(x, .7); },
+    typing() { const x = mk(.03); burst(x, 0, .002, .4, { hp: 2500 }); mode(x, 0, 2900 + R() * 400, .004, .35); mode(x, .001, 1300, .004, .15); return finish(x, .6); },
+    buzz() { const x = mk(.55); for (let i = 0; i < x.length; i++) { const t = i / SR; let v = 0; for (let h = 1; h < 12; h++) v += Math.sin(TAU * 60 * h * t) / h * (h % 2 ? 1 : .6); x[i] = v * Math.min(1, t / .02) * Math.min(1, (.55 - t) / .08); } biquad(x, 'lp', 900); return finish(x, .5); },
+    lose() {
+      const x = mk(1.5);
+      [[196, 165, 0, .55], [147, 131, .32, .9]].forEach(([f0, f1, t, d]) => { glide(x, t, f0, f1, d, .5, d / 2.2, .03); glide(x, t, f0 * 2, f1 * 2, d, .12, d / 3, .03); });
+      biquad(x, 'lp', 1400); return finish(x, .6);
+    },
+    boom() {
+      const x = mk(2.2);
+      const n = mk(2.2); for (let i = 0; i < n.length; i++) n[i] = (R() * 2 - 1) * Math.exp(-i / (.45 * SR)) * Math.min(1, i / (.003 * SR));
+      sweepLP(n, 3500, 120); for (let i = 0; i < x.length; i++) x[i] += n[i] * 1.3;
+      glide(x, 0, 62, 26, 1.6, 1, .45, .002);
+      for (let k = 0; k < 40; k++) burst(x, R() * .7, .01, .25 * R(), { tau: .003, hp: 1500 });
+      return finish(x, .95, 1.6);
+    },
+    // Russian roulette
+    bang() {
+      const x = mk(1.9);
+      burst(x, 0, .0015, 1, {});                                   // the crack
+      burst(x, 0, .06, .95, { tau: .018, hp: 700 });                // the blast
+      burst(x, 0, .45, .85, { tau: .12, lp: 950 });                 // the body
+      glide(x, 0, 64, 34, .9, 1, .22, .001);                        // the thump in the chest
+      burst(x, .02, 1.8, .22, { att: .03, tau: .5, lp: 420 });      // the room answering
+      for (let k = 0; k < 14; k++) burst(x, .01 + R() * .12, .006, .2, { tau: .002, hp: 2500 });   // pellets, debris
+      return finish(x, .97, 2.2);
+    },
+    dry() { const x = mk(.12); burst(x, 0, .002, .6, { hp: 3000 }); mode(x, 0, 2950, .01, .6); mode(x, 0, 4700, .006, .4); mode(x, .001, 1250, .012, .2); mode(x, .003, 640, .04, .08); return finish(x, .85); },
+    pump() {
+      const x = mk(.42);
+      burst(x, 0, .07, .35, { att: .015, tau: .025, bp: 2200, q: 1.2 });
+      [[1450, .02, .6], [2900, .012, .42], [4800, .008, .3]].forEach(([f, t, a]) => mode(x, .065, f, t, a)); burst(x, .065, .004, .5, { hp: 2500 });
+      burst(x, .17, .06, .3, { att: .012, tau: .02, bp: 1800, q: 1.2 });
+      [[920, .03, .7], [2100, .016, .5], [3700, .01, .32]].forEach(([f, t, a]) => mode(x, .225, f, t, a)); burst(x, .225, .005, .55, { hp: 2000 }); mode(x, .225, 140, .05, .5);
+      return finish(x, .9, 1.3);
+    },
+    shell() {
+      const x = mk(.4), s = .93 + R() * .14;
+      [[0, 1], [.11, .5], [.19, .25], [.24, .12]].forEach(([t, a]) => { burst(x, t, .002, .4 * a, { hp: 4000 }); [[3900, .06, .5], [6300, .04, .35], [9200, .025, .2], [1800, .03, .2]].forEach(([f, tt, aa]) => mode(x, t, f * s, tt, aa * a)); mode(x, t, 210, .02, .12 * a); });
+      return finish(x, .75);
+    },
+    load() { const x = mk(.12); burst(x, 0, .045, .3, { att: .01, tau: .015, bp: 1800, q: 1 }); burst(x, .035, .003, .4, { hp: 2000 }); mode(x, .035, 1600, .015, .45); mode(x, .035, 2700, .01, .3); mode(x, .035, 380, .02, .15); return finish(x, .8); },
+    heart() { const x = mk(.5); glide(x, 0, 64, 42, .16, 1, .05, .006); glide(x, .2, 56, 38, .18, .75, .055, .006); burst(x, 0, .05, .15, { tau: .015, lp: 160 }); burst(x, .2, .05, .12, { tau: .015, lp: 160 }); biquad(x, 'lp', 220); return finish(x, .9); },
+    pour() {
+      const x = mk(1.05);
+      burst(x, 0, 1.0, .18, { att: .08, tau: .5, bp: 1100, q: .5 });
+      for (let k = 0; k < 55; k++) { const t = R() * .9, f = 420 + R() * 1000, d = .008 + R() * .012; glide(x, t, f, f * (1.25 + R() * .4), d * 4, .25 + R() * .3, d, .001); }
+      biquad(x, 'lp', 4000); return finish(x, .7);
+    },
+    gulp() { const x = mk(.4); glide(x, 0, 150, 92, .14, .8, .04, .008); glide(x, .06, 520, 260, .06, .35, .015, .002); burst(x, 0, .05, .15, { tau: .015, lp: 400 }); return finish(x, .8); },
+    // roulette: the ceramic ball on brass
+    ball() { const x = mk(.07), s = .88 + R() * .24; burst(x, 0, .002, .5, { hp: 4500 }); [[2650, .014, .5], [4400, .01, .45], [6900, .007, .32], [9800, .004, .18]].forEach(([f, t, a]) => mode(x, 0, f * s, t, a)); mode(x, 0, 820 * s, .01, .12); return finish(x, .85); },
+    // win tunes: plucked strings with a soft bell on top
+    note(f) { const x = pluck(f, 1.6, .55); const b = mk(1.6); mode(b, 0, f * 2, .5, .2); mode(b, 0, f * 4.01, .25, .08); for (let i = 0; i < x.length; i++) x[i] += b[i]; return finish(x, .8); },
+    shimmer() { const x = mk(1.2); burst(x, 0, 1.2, .5, { att: .02, tau: .35, hp: 6500 }); return finish(x, .4); }
+  };
+  const VARIANTS = { chip: 6, card: 5, flip: 4, tick: 4, thunk: 3, clack: 5, coin: 6, typing: 4, shell: 3, ball: 6, rustle: 2 };
+
+  /* ---------- the room and the output ---------- */
+  function makeVerb() {
+    const len = Math.round(1.6 * SR), ir = ctx.createBuffer(2, len, SR);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (R() * 2 - 1) * Math.exp(-i / (.2 * SR)) * Math.min(1, i / (.012 * SR));
+      sweepLP(d, 7000, 900);
+      [[.007, .5], [.013, .35], [.021, .3], [.029, .22], [.037, .18]].forEach(([t, a]) => { const k = Math.round((t + c * .0013) * SR); d[k] += a * (c ? -1 : 1); });
+    }
+    const cv = ctx.createConvolver(); cv.buffer = ir; return cv;
+  }
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.gain.value = .55; master.connect(ctx.destination);
-      nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      // small room reverb
-      verb = ctx.createConvolver(); const len = ctx.sampleRate * 1.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
-      verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = .22; verb.connect(vg); vg.connect(master);
+      ctx = new (window.AudioContext || window.webkitAudioContext)(); SR = ctx.sampleRate;
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = .003; comp.release.value = .18;
+      master = ctx.createGain(); master.gain.value = .8; master.connect(comp); comp.connect(ctx.destination);
+      const cv = makeVerb(), vr = ctx.createGain(); vr.gain.value = .32;
+      verbIn = ctx.createGain(); const pre = ctx.createBiquadFilter(); pre.type = 'highpass'; pre.frequency.value = 180;
+      verbIn.connect(pre); pre.connect(cv); cv.connect(vr); vr.connect(master);
+      // build the sounds in the background, a few at a time, so the first time each plays it is already there
+      const todo = Object.keys(S).filter(k => k !== 'note').map(k => [k]).concat(Object.values(NOTES).map(f => ['note', f]));
+      const step = () => { const k = todo.shift(); if (!k) return; get(k[0], k[1]); setTimeout(step, 12); };
+      setTimeout(step, 50);
     } catch (e) { ctx = null; }
   }
   addEventListener('pointerdown', init); addEventListener('keydown', init);
   const ok = () => ctx && App.S.sound;
-  function out(node, wet = true) { node.connect(master); if (wet && verb) node.connect(verb); }
-  function tone(f, dur, { type = 'sine', vol = .2, at = 0, slide = 0, attack = .005, wet = true } = {}) {
-    if (!ok()) return; const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f + slide), t + dur);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); out(g, wet); o.start(t); o.stop(t + dur + .05);
+  function toBuf(x) { const b = ctx.createBuffer(1, x.length, SR); b.copyToChannel(x, 0); return b; }
+  function get(name, arg) {
+    const key = arg == null ? name : name + ':' + arg;
+    if (!bank[key]) { const n = VARIANTS[name] || 1; bank[key] = []; for (let i = 0; i < n; i++) bank[key].push(toBuf(S[name](arg))); }
+    return bank[key];
   }
+  // play a prepared sound. vol, at (s from now), rate, pan (-1..1), wet (reverb send)
+  function play(name, { vol = 1, at = 0, rate = 1, pan = 0, wet = .25, arg = null, jitter = .03 } = {}) {
+    if (!ok()) return;
+    const v = get(name, arg), s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + at;
+    s.buffer = v[(R() * v.length) | 0]; s.playbackRate.value = rate * (1 + (R() - .5) * jitter);
+    g.gain.value = vol; s.connect(g);
+    let node = g;
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+    node.connect(master);
+    if (wet) { const w = ctx.createGain(); w.gain.value = wet; node.connect(w); w.connect(verbIn); }
+    s.start(t);
+  }
+
+  /* ---------- the old building blocks, still used here and there ---------- */
+  function out(node, wet = true) { node.connect(master); if (wet && verbIn) { const w = ctx.createGain(); w.gain.value = .25; node.connect(w); w.connect(verbIn); } }
+  function tone(f, dur, { type = 'sine', vol = .2, at = 0, slide = 0, attack = .005, wet = true } = {}) {
+    if (!ok()) return; const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f + slide), t + dur);
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(12000, f * 6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(lp); lp.connect(g); out(g, wet); o.start(t); o.stop(t + dur + .05);
+  }
+  let nb = null;
+  const noiseBuf = () => { if (!nb) { nb = ctx.createBuffer(1, SR * 2, SR); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; } return nb; };
   function noise(dur, { vol = .3, at = 0, freq = 3000, q = 1, type = 'bandpass', attack = .002, wet = true, rate = 1 } = {}) {
     if (!ok()) return; const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = nb; s.playbackRate.value = rate; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    s.buffer = noiseBuf(); s.playbackRate.value = rate; f.type = type; f.frequency.value = freq; f.Q.value = q;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(f); f.connect(g); out(g, wet); s.start(t, Math.random()); s.stop(t + dur + .05);
+    s.connect(f); f.connect(g); out(g, wet); s.start(t, R()); s.stop(t + dur + .05);
   }
   function loop({ freq = 900, q = 1.5, vol = .15, type = 'bandpass' } = {}) {
     if (!ok()) return { set() {}, stop() {} };
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = nb; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
+    s.buffer = noiseBuf(); s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
     g.gain.linearRampToValueAtTime(vol, ctx.currentTime + .15);
     s.connect(f); f.connect(g); out(g, false); s.start();
+    return { set(v, fr) { const t = ctx.currentTime; g.gain.setTargetAtTime(v, t, .08); if (fr) f.frequency.setTargetAtTime(fr, t, .08); }, stop() { const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, .06); s.stop(t + .4); } };
+  }
+  // a hum: two slightly detuned saws through a soft filter (the crash line)
+  function osc({ f = 80, vol = .06, lp = 600 } = {}) {
+    if (!ok()) return { set() {}, stop() {} };
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    o1.type = o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f * 1.006; fl.type = 'lowpass'; fl.frequency.value = lp; fl.Q.value = 2; g.gain.value = 0;
+    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + .25);
+    o1.connect(fl); o2.connect(fl); fl.connect(g); out(g, false); o1.start(); o2.start();
     return {
-      set(v, fr) { const t = ctx.currentTime; g.gain.setTargetAtTime(v, t, .08); if (fr) f.frequency.setTargetAtTime(fr, t, .08); },
-      stop() { const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, .06); s.stop(t + .4); }
+      set(fr, v) { const t = ctx.currentTime; o1.frequency.setTargetAtTime(fr, t, .05); o2.frequency.setTargetAtTime(fr * 1.006, t, .05); fl.frequency.setTargetAtTime(Math.min(4000, lp + fr * 3), t, .05); if (v != null) g.gain.setTargetAtTime(v, t, .05); },
+      stop() { const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, .05); o1.stop(t + .4); o2.stop(t + .4); }
     };
   }
-  function osc({ f = 80, type = 'sawtooth', vol = .06, lp = 600 } = {}) {
-    if (!ok()) return { set() {}, stop() {} };
-    const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-    o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = lp; g.gain.value = 0;
-    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + .2);
-    o.connect(fl); fl.connect(g); out(g, false); o.start();
-    return { set(fr, v) { const t = ctx.currentTime; o.frequency.setTargetAtTime(fr, t, .05); if (v != null) g.gain.setTargetAtTime(v, t, .05); }, stop() { const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, .05); o.stop(t + .4); } };
+
+  /* ---------- roulette: the ball running round the wooden track, the rotor turning ---------- */
+  function wheelRun() {
+    if (!ok()) return { set() {}, hit() {}, stop() {} };
+    const t0 = ctx.currentTime;
+    // the ball: noise through a bright band, pulsing once per lap (it passes the seam, the deflectors)
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf(); s.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = .8;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000;
+    const g = ctx.createGain(); g.gain.value = 0;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 2.5; lg.gain.value = 0;
+    lfo.connect(lg); lg.connect(g.gain);
+    s.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master);
+    const w = ctx.createGain(); w.gain.value = .3; g.connect(w); w.connect(verbIn);
+    // the rotor: a low wooden rumble
+    const r = ctx.createBufferSource(); r.buffer = noiseBuf(); r.loop = true; r.playbackRate.value = .5;
+    const rl = ctx.createBiquadFilter(); rl.type = 'lowpass'; rl.frequency.value = 220; const rg = ctx.createGain(); rg.gain.value = 0;
+    r.connect(rl); rl.connect(rg); rg.connect(master);
+    s.start(); r.start(); lfo.start();
+    g.gain.linearRampToValueAtTime(.16, t0 + .25); rg.gain.linearRampToValueAtTime(.12, t0 + .4);
+    let lastHit = 0;
+    return {
+      // speed 0..1 of the ball, laps per second
+      set(speed, laps) {
+        const t = ctx.currentTime, v = Math.max(0, speed);
+        g.gain.setTargetAtTime(.04 + .16 * v, t, .1); lg.gain.setTargetAtTime(.05 * v, t, .1);
+        bp.frequency.setTargetAtTime(1300 + 2200 * v, t, .1); lp.frequency.setTargetAtTime(2500 + 4000 * v, t, .1);
+        if (laps) lfo.frequency.setTargetAtTime(Math.max(.5, laps), t, .1);
+        rg.gain.setTargetAtTime(.05 + .08 * v, t, .2);
+      },
+      // the ball strikes a deflector or a fret; strength 0..1
+      hit(strength = 1) { const now = performance.now(); if (now - lastHit < 25) return; lastHit = now; play('ball', { vol: .25 + .55 * strength, rate: .95 + R() * .1, pan: (R() - .5) * .4, wet: .3 }); },
+      stop() {
+        const t = ctx.currentTime;
+        g.gain.setTargetAtTime(0, t, .05); rg.gain.setTargetAtTime(0, t, .6);
+        s.stop(t + .5); lfo.stop(t + .5); r.stop(t + 3);
+      }
+    };
   }
+  // the ball drops into its pocket: a last clatter, smaller and smaller
+  function ballSettle() { [[0, .9], [.075, .55], [.13, .35], [.17, .2], [.2, .1]].forEach(([t, a]) => play('ball', { at: t, vol: a, rate: .9 + R() * .2, wet: .3 })); }
+
+  /* ---------- slots: the motor behind the reels ---------- */
+  function whir() {
+    if (!ok()) return { stop() {} };
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; s.playbackRate.value = .7;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 1.4;
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 118; const og = ctx.createGain(); og.gain.value = .05;
+    const g = ctx.createGain(); g.gain.value = 0;
+    s.connect(f); f.connect(g); o.connect(og); og.connect(g); g.connect(master);
+    s.start(); o.start(); g.gain.linearRampToValueAtTime(.22, ctx.currentTime + .12);
+    return { stop() { const t = ctx.currentTime; g.gain.setTargetAtTime(0, t, .08); s.stop(t + .5); o.stop(t + .5); } };
+  }
+
   return {
-    tone, noise, loop, osc,
-    chip() { noise(.04, { freq: 4200, q: 4, vol: .45 }); noise(.035, { freq: 3100, q: 4, vol: .3, at: .045 }); },
-    chips() { for (let i = 0; i < 5; i++) noise(.035, { freq: 3000 + Math.random() * 1800, q: 4, vol: .3, at: i * .05 + Math.random() * .02 }); },
-    card() { noise(.16, { freq: 1800, q: .6, vol: .28, attack: .02 }); },
-    flip() { noise(.07, { freq: 4500, q: .8, vol: .2 }); tone(300, .05, { vol: .05, type: 'triangle' }); },
-    tick() { noise(.015, { freq: 2600, q: 6, vol: .25, wet: false }); },
-    thunk() { tone(90, .25, { vol: .6, slide: -40 }); noise(.08, { freq: 500, q: 1, vol: .35 }); },
-    clack() { noise(.05, { freq: 2200, q: 3, vol: .5 }); tone(1300, .04, { vol: .08, type: 'square' }); },
-    click() { tone(900, .03, { vol: .06, type: 'square', wet: false }); },
-    deny() { tone(140, .18, { vol: .18, type: 'square' }); tone(110, .22, { vol: .15, type: 'square', at: .1 }); },
-    whoosh() { noise(.35, { freq: 600, q: .5, vol: .08, attack: .12, type: 'lowpass' }); },
-    lever() { noise(.25, { freq: 400, q: 2, vol: .4, attack: .05 }); tone(70, .3, { vol: .4, at: .2 }); noise(.06, { freq: 3000, q: 3, vol: .3, at: .25 }); },
-    coin() { tone(2400 + Math.random() * 600, .12, { type: 'triangle', vol: .07 }); tone(3600, .14, { type: 'triangle', vol: .04, at: .03 }); },
+    tone, noise, loop, osc, play, wheelRun, ballSettle, whir,
+    chip() { play('chip', { vol: .55, pan: (R() - .5) * .3 }); },
+    chips() { const n = 4 + (R() * 3 | 0); for (let i = 0; i < n; i++) play('chip', { vol: .45 - i * .04, at: i * .045 + R() * .015, pan: (R() - .5) * .3 }); play('rustle', { vol: .25, at: .02 }); },
+    card() { play('card', { vol: .5, pan: (R() - .5) * .4 }); },
+    flip() { play('flip', { vol: .4 }); },
+    tick() { play('tick', { vol: .22, wet: .05 }); },
+    thunk() { play('thunk', { vol: .7, wet: .2 }); },
+    clack() { play('clack', { vol: .5 }); },
+    click() { play('click', { vol: .3, wet: 0 }); },
+    deny() { play('deny', { vol: .5, wet: .15 }); },
+    whoosh() { play('whoosh', { vol: .25, wet: .1 }); },
+    lever() { play('lever', { vol: .75, wet: .2 }); },
+    coin() { play('coin', { vol: .22, pan: (R() - .5) * .8, wet: .3 }); },
     win(level = 1) {
-      const notes = level > 2 ? [523, 659, 784, 1047, 1319, 1568] : level > 1 ? [523, 659, 784, 1047] : [659, 988];
-      notes.forEach((n, i) => { tone(n, .35, { type: 'square', vol: .045, at: i * .1 }); tone(n / 2, .4, { type: 'triangle', vol: .08, at: i * .1 }); });
+      const seq = level > 2 ? [523, 659, 784, 1047, 1319, 1568] : level > 1 ? [523, 659, 784, 1047] : [659, 988];
+      seq.forEach((n, i) => play('note', { arg: NOTES[n] || n, at: i * .095, vol: .42, pan: (i / Math.max(1, seq.length - 1) - .5) * .5, wet: .4, jitter: 0 }));
+      if (level > 1) play('note', { arg: NOTES[262], at: 0, vol: .32, wet: .3, jitter: 0 });
+      if (level > 2) play('shimmer', { at: .45, vol: .35, wet: .5 });
     },
-    lose() { tone(196, .45, { type: 'sawtooth', vol: .06, slide: -60 }); tone(147, .7, { type: 'sawtooth', vol: .06, at: .25, slide: -40 }); },
-    boom() { noise(1.6, { type: 'lowpass', freq: 500, vol: .9, attack: .005, rate: .6 }); tone(55, 1.2, { vol: .6, slide: -25 }); },
-    buzz() { tone(60, .5, { type: 'sawtooth', vol: .05 }); },
-    bell() { [1, 2.76, 5.4].forEach((m, i) => tone(1250 * m, 1.4 / (i + 1), { vol: .12 / (i + 1) })); },
-    typing() { noise(.02, { freq: 3500, q: 2, vol: .12, wet: false }); }
+    lose() { play('lose', { vol: .45, wet: .35 }); },
+    boom() { play('boom', { vol: 1, wet: .45 }); },
+    buzz() { play('buzz', { vol: .35, wet: .1 }); },
+    bell() { play('bell', { vol: .5, wet: .4 }); },
+    typing() { play('typing', { vol: .18, wet: .05 }); },
+    bang() { play('bang', { vol: 1, wet: .55, jitter: .02 }); },
+    dry() { play('dry', { vol: .7, wet: .25 }); },
+    pump() { play('pump', { vol: .8, wet: .25 }); },
+    shell() { play('shell', { vol: .5, pan: (R() - .5) * .6, wet: .25 }); },
+    load() { play('load', { vol: .6, wet: .2 }); },
+    heart() { play('heart', { vol: .9, wet: .1, jitter: 0 }); },
+    pour() { play('pour', { vol: .5, wet: .25 }); },
+    gulp() { play('gulp', { vol: .6, wet: .15 }); }
   };
 })();
 
@@ -2306,16 +2566,7 @@ const RREngine = (() => {
 <script>
 'use strict';
 /* Russian roulette: the table, the gun, the shells, every animation. Works for one dealer or for up to three masked players. */
-Object.assign(Snd, {
-  bang() { Snd.noise(1.1, { type: 'lowpass', freq: 1400, vol: 1, attack: .001, rate: .8 }); Snd.noise(.25, { freq: 3000, q: .4, vol: .7 }); Snd.tone(48, .9, { vol: .7, slide: -20 }); },
-  dry() { Snd.noise(.03, { freq: 3800, q: 5, vol: .5, wet: false }); Snd.tone(1800, .03, { type: 'square', vol: .05, wet: false }); },
-  pump() { Snd.noise(.09, { freq: 1200, q: 2, vol: .45 }); Snd.noise(.08, { freq: 2200, q: 3, vol: .4, at: .16 }); Snd.tone(160, .06, { vol: .2, at: .16, type: 'square' }); },
-  shell() { Snd.noise(.03, { freq: 5200, q: 6, vol: .3 }); Snd.tone(2600, .06, { type: 'triangle', vol: .05 }); Snd.noise(.03, { freq: 4800, q: 6, vol: .2, at: .09 }); },
-  load() { Snd.noise(.05, { freq: 1600, q: 3, vol: .4 }); Snd.tone(220, .05, { vol: .1, type: 'square', at: .02 }); },
-  heart() { Snd.tone(52, .16, { vol: .5 }); Snd.tone(46, .2, { vol: .4, at: .2 }); },
-  pour() { for (let i = 0; i < 10; i++) Snd.noise(.07, { freq: 900 + Math.random() * 700, q: 6, vol: .14, at: i * .07 }); },
-  gulp() { Snd.tone(180, .12, { vol: .2, slide: -80 }); Snd.tone(150, .12, { vol: .18, at: .3, slide: -60 }); }
-});
+/* its sounds (bang, dry, pump, shell, load, heart, pour, gulp) live with the others in core.js */
 
 function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onIdle = () => {} }) {
   const N = seats.length, ART = RR_ART;
@@ -4169,6 +4420,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       }
     });
     if (moving && Math.floor(now / 70) !== frame.lt) { frame.lt = Math.floor(now / 70); Snd.tick(); }
+    if (moving && !frame.motor) frame.motor = Snd.whir(); else if (!moving && frame.motor) { frame.motor.stop(); frame.motor = null; }   // the motor runs while any reel turns
     if (wins.length && !spinning && Math.floor(now / 1400) !== frame.lw) { frame.lw = Math.floor(now / 1400); if (frame.lw !== frame.first) showLine = (showLine + 1) % wins.length; showWin(); }
     drawReels(now); drawBulbs(now);   // after the switch, so the picture and the caption always show the same win
     if (winFlash > 0 && Math.floor(now / 700) !== frame.lf) { frame.lf = Math.floor(now / 700); winFlash--; }
@@ -4471,7 +4723,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       const landRot = W(Tb / 1000);
       const b0 = Math.random() * Math.PI * 2;
       let bEnd = landRot + pocket; while (bEnd > b0 - 8 * Math.PI * 2) bEnd -= Math.PI * 2;
-      const roll = Snd.loop({ freq: 900, q: 1.2, vol: .12 }); let lastClick = 0;
+      const roll = Snd.wheelRun(); let lastClick = 0, lastA = null, lastT = t0;
       wheel.ball = { a: b0, r: 96 };
       spin = {
         step(now) {
@@ -4481,10 +4733,17 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
             const e = 1 - Math.pow(1 - u, 2.6);
             let a = b0 + (bEnd - b0) * e;
             let r = 96;
-            if (u > .55) { const v = (u - .55) / .45; r = 96 - 38 * Math.min(1, v * 1.3) + Math.abs(Math.sin(v * 22)) * 9 * (1 - v); a += Math.sin(v * 31) * .05 * (1 - v); if (v > .3 && now - lastClick > 120 * (1 + v * 2)) { lastClick = now; Snd.clack(); } }
-            wheel.ball.a = a; wheel.ball.r = r; roll.set(.14 * (1 - u * .7), 900 - u * 400);
+            let bounce = 0;
+            if (u > .55) { const v = (u - .55) / .45; r = 96 - 38 * Math.min(1, v * 1.3) + Math.abs(Math.sin(v * 22)) * 9 * (1 - v); a += Math.sin(v * 31) * .05 * (1 - v); bounce = v; }
+            // how fast the ball really goes, in laps per second: the sound follows it
+            const dt = Math.max(.001, (now - lastT) / 1000), laps = lastA == null ? 1.5 : Math.abs(a - lastA) / dt / (Math.PI * 2); lastA = a; lastT = now;
+            const sp = Math.min(1, laps / 2.2);
+            roll.set(u > .55 ? sp * (1 - bounce * .7) : sp, laps);
+            // off the track: it skips over the deflectors and rattles across the frets, harder at first
+            if (u > .55 && bounce > .05) { const gap = 70 + bounce * 240 + Math.random() * 60; if (now - lastClick > gap) { lastClick = now; roll.hit(Math.max(.15, 1 - bounce)); } }
+            wheel.ball.a = a; wheel.ball.r = r;
           } else {
-            if (wheel.ball.lock == null) { wheel.ball.lock = pocket; roll.stop(); Snd.clack(); setTimeout(() => Snd.clack(), 90); }
+            if (wheel.ball.lock == null) { wheel.ball.lock = pocket; roll.stop(); Snd.ballSettle(); }
             if (now - t0 > Tend) { spin = null; wheel.w = Math.max(.25, w0 * (1 - (Tend / 1000) / (Tend / 1000 + 1.5))); res(); }
           }
         }
