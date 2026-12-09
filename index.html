@@ -559,6 +559,7 @@ img.rattle{animation:rattle .11s steps(2) infinite}
 .mp-card{background:var(--dirt),linear-gradient(180deg,#15130f,#0b0a08);border:1px solid #000;border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 1px 0 rgba(217,210,189,.07),0 20px 40px rgba(0,0,0,.5)}
 .mp-card h2{font-size:28px;color:var(--bone);display:flex;align-items:center;gap:10px}
 .mp-field{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mp-field[hidden]{display:none}
 .mp-field>span:first-child{width:120px;font:600 12px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .mp-field input{flex:1;min-width:140px;background:#000;border:3px solid #fff;color:#ffd27a;font:700 20px var(--hf);padding:6px 10px;outline:0}
 .mp-field .bp-field input{border:0;width:140px}
@@ -572,6 +573,7 @@ img.rattle{animation:rattle .11s steps(2) infinite}
 .mp-room b{font:700 18px var(--hf);color:#ffd27a}.mp-room em{font:400 24px var(--led);font-style:normal;color:#fff}
 .mp-room:hover{background:#1a1408}.mp-room:disabled{opacity:.4;cursor:not-allowed}
 .mp-empty{color:var(--mute);margin:20px 0}
+.mp-note{color:var(--mute);font-size:12px;margin:-4px 0 12px;line-height:1.4}
 .mp-you{color:var(--mute);margin-top:14px}.mp-you b{color:#ffd27a}
 .mp-wait{background:var(--dirt),linear-gradient(180deg,#15130f,#0b0a08);border-radius:8px;padding:24px;border:1px solid #000}
 .mp-wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
@@ -1210,7 +1212,7 @@ function createSpriteDealer(kind, host, o = {}) {
     if (drumI >= 0) { R.set(ROLL[drumI]); drumI++; if (drumI >= ROLL.length) { drumI = -1; const s = st.rr ? .8 : st.stress; drumAt = tick + (Math.random() < .22 ? 14 + (Math.random() * 30 | 0) : Math.max(2, Math.round(7 - 4 * s + Math.random() * 4))); } return; }
     if (tick >= drumAt) drumI = 0; else R.set('rest');
   }
-  /* Russian roulette: he keeps his face under control. No muttering, no looking away: he stares at you, blinks too often, breathes hard, and his head shakes a little */
+  /* Russian roulette: he keeps his face under control. No muttering, no looking away: he stares at you, blinks too often and breathes hard; his head stays still */
   function idleRR() {
     const fh = st.hp1 && handsFree();
     L.show(!fh && !held);
@@ -1220,8 +1222,6 @@ function createSpriteDealer(kind, host, o = {}) {
     else if (!fh && Math.random() < .035) stare = 12 + (Math.random() * 30 | 0);
     if (!fh && Math.random() < .006) face = 'exhale';
     if (tick >= blinkAt && !fh) { face = 'blink'; if (tick > blinkAt) blinkAt = tick + (Math.random() < .3 ? 2 : 14 + (Math.random() * 22 | 0)); }
-    if (quiver > 0) { quiver--; const d = quiver % 2 ? 1 : 0; if (d !== st.dy) { st.dy = d; draw(); } if (!quiver && st.dy) { st.dy = 0; draw(); } }
-    else if (Math.random() < .03) quiver = 4 + (Math.random() * 8 | 0);
     if (face !== st.face) { st.face = face; draw(); }
   }
   const iv = setInterval(() => {
@@ -2620,7 +2620,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     if (a.kind === 'me') { if (live) await hurtMe(dmg); else await wait(300); return; }
     if (a.kind === 'mask') { if (live) await a.g.hit(); else await a.g.flinch(); return; }
     if (dealerKind === 'pale') {
-      if (live) { dealer.st.dy = -8; await dealer.frames([['cover1', 160], ['cover2', 160], ['cover1', 160], ['cry', 900]]); dealer.st.dy = 0; dealer.draw(); }
+      if (live) { dealer.st.dy = -8; await dealer.frames([['cover1', 160], ['cover2', 160], ['cover1', 160], ['anxious', 900]]); dealer.st.dy = 0; dealer.draw(); }   // eyes stay open after a hit
       else await dealer.frames([['exhale', 900], ['anxious', 300]]);
     } else if (dealerKind === 'sack') {
       if (live) { dealer.st.dy = -6; await dealer.frames([['tip', 500], ['lookDL', 600], ['sway', 300]]); dealer.st.dy = 0; dealer.draw(); }
@@ -2983,27 +2983,31 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
 </script>
 <script>
 'use strict';
-/* Networking with no server of our own. Every player opens a secure WebSocket to public MQTT brokers (several, in
-   case one is down) and all messages go through them: no peer-to-peer connection that a home router or a phone
-   network could block. A room is a pair of topics on one broker; the list of open rooms is one kept ("retained")
-   message per room, refreshed every few seconds by its host.
-   For testing, ?broker=ws://host:port/path in the page address uses that broker alone. */
+/* Networking with no server of our own. Every player opens secure WebSockets to several public MQTT brokers and
+   messages go through them: no direct connection between players that a router or a phone network could block.
+   On top of that every message is numbered, acknowledged and sent again until it is acknowledged, and delivered in
+   order exactly once, so a lost packet or a slow broker cannot lose a move or a "start".
+   A room is one topic, listened to on every broker; the host answers each player on the broker that player reached.
+   Open rooms are listed through one kept ("retained") message per room; private rooms are never listed and are
+   found only by their name.
+   For testing, ?broker=ws://host:port/path (several separated by commas) uses those brokers instead. */
 const Net = (() => {
-  const VER = 2, PFX = 'tilt-casino-7x/v2';
+  const VER = 3, PFX = 'tilt-casino-7x/v3';
   const custom = (location.search.match(/[?&]broker=([^&]+)/) || [])[1];
-  const BROKERS = custom ? [decodeURIComponent(custom)] : [
+  const BROKERS = custom ? decodeURIComponent(custom).split(',') : [
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
     'wss://mqtt.eclipseprojects.io:443/mqtt',
     'wss://test.mosquitto.org:8081/mqtt'
   ];
-  const rid = n => Math.random().toString(36).slice(2, 2 + n).padEnd(n, '0');
+  const rid = n => { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
   const ME = 'p' + rid(10);   // this tab
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---------- tiny event emitter ---------- */
   class Em { constructor() { this._h = {}; } on(e, f) { (this._h[e] = this._h[e] || []).push(f); return this; } off(e, f) { this._h[e] = (this._h[e] || []).filter(x => x !== f); } emit(e, ...a) { (this._h[e] || []).slice().forEach(f => { try { f(...a); } catch (err) { console.error(err); } }); } }
 
-  /* ---------- a minimal MQTT 3.1.1 client over WebSocket (QoS 0: TCP keeps it in order) ---------- */
+  /* ---------- a minimal MQTT 3.1.1 client over WebSocket ---------- */
   const te = new TextEncoder(), td = new TextDecoder();
   const cat = parts => { let n = 0; parts.forEach(p => { n += p.length; }); const o = new Uint8Array(n); let i = 0; parts.forEach(p => { o.set(p, i); i += p.length; }); return o; };
   const vlen = n => { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n) b |= 128; o.push(b); } while (n); return Uint8Array.from(o); };
@@ -3011,19 +3015,16 @@ const Net = (() => {
   const mstr = s => { const b = te.encode(s); return cat([u16(b.length), b]); };
   const pkt = (h, body) => cat([Uint8Array.of(h), vlen(body.length), body]);
   class Mqtt extends Em {
-    constructor(url) { super(); this.url = url; this.ws = null; this.up = false; this.pid = 1; this.subs = new Set(); this.buf = new Uint8Array(0); this.seen = 0; }
-    open(ms = 7000) {
+    constructor(url) { super(); this.url = url; this.ws = null; this.up = false; this.pid = 1; this.buf = new Uint8Array(0); this.seen = 0; }
+    open(ms = 8000) {
       return new Promise((res, rej) => {
         let done = false;
-        const fail = e => { if (done) return; done = true; try { this.ws && this.ws.close(); } catch (x) {} rej(e || new Error('broker')); };
+        const fail = e => { if (done) return; done = true; clearTimeout(to); try { this.ws && this.ws.close(); } catch (x) {} rej(e || new Error('broker')); };
         const to = setTimeout(() => fail(new Error('timeout')), ms);
         let ws;
-        try { ws = new WebSocket(this.url, ['mqtt']); } catch (e) { clearTimeout(to); return fail(e); }
+        try { ws = new WebSocket(this.url, ['mqtt']); } catch (e) { return fail(e); }
         this.ws = ws; ws.binaryType = 'arraybuffer';
-        ws.onopen = () => {
-          // CONNECT: protocol MQTT level 4, clean session, keep-alive 40 s
-          ws.send(pkt(0x10, cat([mstr('MQTT'), Uint8Array.of(4, 2), u16(40), mstr('tc' + rid(14))])));
-        };
+        ws.onopen = () => ws.send(pkt(0x10, cat([mstr('MQTT'), Uint8Array.of(4, 2), u16(40), mstr('tc' + rid(14))])));
         ws.onmessage = ev => {
           this.seen = Date.now();
           const d = new Uint8Array(ev.data), b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b;
@@ -3034,14 +3035,13 @@ const Net = (() => {
             if (!ok || this.buf.length < i + len) break;
             const h = this.buf[0], body = this.buf.slice(i, i + len); this.buf = this.buf.slice(i + len);
             const kind = h >> 4;
-            if (kind === 2) {   // CONNACK
+            if (kind === 2) {
               if (body[1] === 0) { if (!done) { done = true; clearTimeout(to); this.up = true; this.beat(); res(this); } }
               else fail(new Error('refused'));
-            } else if (kind === 3) {   // PUBLISH
+            } else if (kind === 3) {
               const n = (body[0] << 8) | body[1], topic = td.decode(body.slice(2, 2 + n));
               let p = 2 + n; if ((h >> 1) & 3) p += 2;
-              const payload = td.decode(body.slice(p));
-              this.emit('msg', topic, payload, !!(h & 1));
+              this.emit('msg', topic, td.decode(body.slice(p)), !!(h & 1));
             }
           }
         };
@@ -3049,80 +3049,119 @@ const Net = (() => {
         ws.onclose = () => { const was = this.up; this.up = false; clearInterval(this.hb); if (!done) fail(new Error('broker')); else if (was) this.emit('close'); };
       });
     }
-    beat() { clearInterval(this.hb); this.hb = setInterval(() => { if (!this.up) return; if (Date.now() - this.seen > 60000) { try { this.ws.close(); } catch (e) {} return; } this.raw(Uint8Array.of(0xc0, 0)); }, 15000); }
+    beat() { clearInterval(this.hb); this.hb = setInterval(() => { if (!this.up) return; if (Date.now() - this.seen > 50000) { try { this.ws.close(); } catch (e) {} return; } this.raw(Uint8Array.of(0xc0, 0)); }, 15000); }
     raw(b) { if (this.up && this.ws.readyState === 1) { try { this.ws.send(b); return true; } catch (e) {} } return false; }
-    sub(t) { this.subs.add(t); this.pid = (this.pid % 65000) + 1; this.raw(pkt(0x82, cat([u16(this.pid), mstr(t), Uint8Array.of(0)]))); }
-    unsub(t) { this.subs.delete(t); this.pid = (this.pid % 65000) + 1; this.raw(pkt(0xa2, cat([u16(this.pid), mstr(t)]))); }
-    pub(t, obj, retain = false) { return this.raw(pkt(0x30 | (retain ? 1 : 0), cat([mstr(t), obj == null ? new Uint8Array(0) : te.encode(JSON.stringify(obj))]))); }
-    close() { this.up = false; clearInterval(this.hb); try { this.raw(Uint8Array.of(0xe0, 0)); this.ws.close(); } catch (e) {} }
+    sub(t) { this.pid = (this.pid % 65000) + 1; this.raw(pkt(0x82, cat([u16(this.pid), mstr(t), Uint8Array.of(0)]))); }
+    unsub(t) { this.pid = (this.pid % 65000) + 1; this.raw(pkt(0xa2, cat([u16(this.pid), mstr(t)]))); }
+    pub(t, s, retain = false) { return this.raw(pkt(0x30 | (retain ? 1 : 0), cat([mstr(t), te.encode(s)]))); }
   }
 
-  /* ---------- the brokers: each opened once, reopened (with its subscriptions) if it drops ---------- */
-  const links = new Map();   // url -> { m: Mqtt|null, p: Promise|null, fails }
+  /* ---------- every broker: opened once, reopened with its subscriptions whenever it drops ---------- */
+  const links = new Map();
+  const L = url => { let x = links.get(url); if (!x) { x = { url, m: null, p: null, subs: new Map(), on: new Set() }; links.set(url, x); } return x; };
   function link(url) {
-    let L = links.get(url);
-    if (!L) { L = { m: null, p: null, fails: 0, subs: new Set(), on: [] }; links.set(url, L); }
-    if (L.m && L.m.up) return Promise.resolve(L.m);
-    if (L.p) return L.p;
-    L.p = new Mqtt(url).open().then(m => {
-      L.m = m; L.p = null; L.fails = 0;
-      m.on('msg', (t, s, r) => L.on.forEach(f => f(t, s, r)));
-      // dropped: keep trying while anything here still listens
-      const again = () => setTimeout(() => { if (L.subs.size && !(L.m && L.m.up)) link(url).catch(again); }, 2000);
-      m.on('close', () => { L.m = null; again(); });
-      L.subs.forEach(t => m.sub(t));
+    const x = L(url);
+    if (x.m && x.m.up) return Promise.resolve(x.m);
+    if (x.p) return x.p;
+    x.p = new Mqtt(url).open().then(m => {
+      x.m = m; x.p = null;
+      m.on('msg', (t, s, r) => x.on.forEach(f => f(url, t, s, r)));
+      const again = () => setTimeout(() => { if (x.subs.size && !(x.m && x.m.up)) link(url).catch(again); }, 2000);
+      m.on('close', () => { x.m = null; again(); });
+      x.subs.forEach((n, t) => m.sub(t));
       return m;
-    }, e => { L.p = null; L.fails++; throw e; });
-    return L.p;
+    }, e => { x.p = null; throw e; });
+    return x.p;
   }
-  const sub = (url, t) => { const L = links.get(url); L.subs.add(t); if (L.m && L.m.up) L.m.sub(t); };
-  const unsub = (url, t) => { const L = links.get(url); if (!L) return; L.subs.delete(t); if (L.m && L.m.up) L.m.unsub(t); };
-  const pub = (url, t, o, r) => { const L = links.get(url); return !!(L && L.m && L.m.pub(t, o, r)); };
-  const listen = (url, f) => { link(url).catch(() => {}); links.get(url).on.push(f); return () => { const L = links.get(url); L.on = L.on.filter(x => x !== f); }; };
-  // the first broker that answers (all are tried at once)
-  function anyLink() {
+  const up = () => BROKERS.filter(u => { const x = links.get(u); return x && x.m && x.m.up; });
+  // subscriptions are counted, so two users of one topic do not cancel each other
+  function sub(url, t) { const x = L(url); x.subs.set(t, (x.subs.get(t) || 0) + 1); if (x.m && x.m.up) x.m.sub(t); else link(url).catch(() => {}); }
+  function unsub(url, t) { const x = links.get(url); if (!x || !x.subs.has(t)) return; const n = x.subs.get(t) - 1; if (n > 0) x.subs.set(t, n); else { x.subs.delete(t); if (x.m && x.m.up) x.m.unsub(t); } }
+  const pub = (url, t, o, r) => { const x = links.get(url); return !!(x && x.m && x.m.pub(t, o == null ? '' : JSON.stringify(o), r)); };
+  function listen(f) { BROKERS.forEach(u => L(u).on.add(f)); return () => BROKERS.forEach(u => L(u).on.delete(f)); }
+  // open every broker; resolves when the first one answers (rejects only if none does)
+  function openAll() {
     return new Promise((res, rej) => {
-      let left = BROKERS.length;
-      BROKERS.forEach(u => link(u).then(m => res(u), () => { if (--left === 0) rej(new Error('lib')); }));
+      let left = BROKERS.length, ok = false;
+      BROKERS.forEach(u => link(u).then(() => { if (!ok) { ok = true; res(); } }, () => { if (--left === 0 && !ok) rej(new Error('lib')); }));
     });
   }
 
   const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'room';
   function hash(s) { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return (h % 46656).toString(36); }
   const roomId = name => 'r-' + slug(name) + '-' + hash(String(name).trim().toLowerCase());   // typing the name in any case finds it
-  const T = { dir: id => `${PFX}/dir/${id}`, dirAll: `${PFX}/dir/+`, host: id => `${PFX}/room/${id}/host`, to: (id, p) => `${PFX}/room/${id}/p/${p}` };
+  const T = { dir: id => `${PFX}/dir/${id}`, dirAll: `${PFX}/dir/+`, room: id => `${PFX}/room/${id}` };
 
-  /* ---------- the list of open rooms, from every broker that answers ---------- */
+  /* ---------- a room's line: numbered, acknowledged, resent, in order, once ----------
+     envelope: f from, s sender's session, o to ('*' anyone), n number (reliable) | k 'a' ack (an: number, as: session) */
+  class Line extends Em {
+    constructor(id) {
+      super(); this.id = id; this.topic = T.room(id); this.ses = rid(6); this.seq = new Map(); this.out = new Map(); this.inb = new Map(); this.route = new Map(); this.heard = new Map(); this.dead = false;
+      BROKERS.forEach(u => sub(u, this.topic));
+      this.unlisten = listen((u, t, s) => { if (t === this.topic && !this.dead) this.rx(u, s); });
+      this.tm = setInterval(() => this.resend(), 700);
+    }
+    tx(e, all) {
+      const r = !all && e.o !== '*' && this.route.get(e.o);
+      const us = r && up().includes(r) ? [r] : up();
+      us.forEach(u => pub(u, this.topic, e));
+    }
+    send(to, d) {   // reliable
+      const n = (this.seq.get(to) || 0) + 1; this.seq.set(to, n);
+      const e = { f: ME, s: this.ses, o: to, n, d };
+      this.out.set(to + ' ' + n, { e, at: Date.now(), tries: 0 });
+      this.tx(e);
+    }
+    shout(to, d) { this.tx({ f: ME, s: this.ses, o: to, d }); }   // unreliable (pings, hello, bye)
+    resend() {
+      const now = Date.now();
+      this.out.forEach((x, k) => {
+        if (now - x.at < 650) return;
+        x.at = now; x.tries++;
+        if (x.tries > 45) { this.out.delete(k); this.emit('lost', x.e.o); return; }
+        this.tx(x.e, x.tries >= 3);   // after a few misses try every broker, the route may have changed
+      });
+    }
+    rx(u, s) {
+      let e; try { e = JSON.parse(s); } catch (err) { return; }
+      if (!e || e.f === ME || (e.o !== ME && e.o !== '*')) return;
+      this.route.set(e.f, u); this.heard.set(e.f, Date.now());
+      if (e.k === 'a') { if (e.as === this.ses) this.out.delete(e.f + ' ' + e.an); return; }
+      if (e.n == null) { this.emit('data', e.f, e.d, e.s); return; }
+      this.tx({ f: ME, s: this.ses, o: e.f, k: 'a', an: e.n, as: e.s });
+      const key = e.f + ' ' + e.s;
+      let q = this.inb.get(key); if (!q) { q = { next: 1, held: new Map() }; this.inb.set(key, q); }
+      if (e.n < q.next || q.held.has(e.n)) return;
+      q.held.set(e.n, e.d);
+      while (q.held.has(q.next)) { const d = q.held.get(q.next); q.held.delete(q.next); q.next++; this.emit('data', e.f, d, e.s); }
+    }
+    forget(pid) { [...this.out.keys()].forEach(k => { if (k.startsWith(pid + ' ')) this.out.delete(k); }); }
+    close() { if (this.dead) return; this.dead = true; clearInterval(this.tm); this.unlisten(); BROKERS.forEach(u => unsub(u, this.topic)); }
+  }
+
+  /* ---------- the list of open rooms (kept up to date for as long as the page is open) ---------- */
   const Dir = (() => {
-    const rooms = new Map();   // id -> { info, url, got }
+    const rooms = new Map();
     let started = false;
     function start() {
       if (started) return; started = true;
-      BROKERS.forEach(u => {
-        link(u).catch(() => {});
-        sub(u, T.dirAll);
-        listen(u, (t, s, kept) => {
-          if (!t.startsWith(`${PFX}/dir/`)) return;
-          const id = t.slice(PFX.length + 5);
-          if (!s) { rooms.delete(id); return; }
-          try {
-            const info = JSON.parse(s);
-            if (!info || info.id !== id) return;
-            const old = rooms.get(id);
-            // a kept message may be left over from a host that is gone; only a fresh one proves he is there
-            rooms.set(id, { info, url: u, live: kept ? (old ? old.live : 0) : Date.now() });
-          } catch (e) {}
-        });
+      BROKERS.forEach(u => sub(u, T.dirAll));
+      listen((u, t, s, kept) => {
+        if (!t.startsWith(`${PFX}/dir/`)) return;
+        const id = t.slice(PFX.length + 5);
+        if (!s) { const r = rooms.get(id); if (r && r.url === u) rooms.delete(id); return; }
+        try {
+          const info = JSON.parse(s); if (!info || info.id !== id) return;
+          const old = rooms.get(id);
+          // a kept message may be left from a host that is gone; only a fresh one proves he is there
+          rooms.set(id, { info, url: u, live: kept ? (old ? old.live : 0) : Date.now() });
+        } catch (e) {}
       });
     }
-    // a room counts while its host keeps refreshing it (every 4 s)
     const alive = r => Date.now() - r.live < 12000 || Math.abs(Date.now() - (r.info.ts || 0)) < 12000;
     async function list() {
       start();
-      if (![...links.values()].some(L => L.m && L.m.up)) {
-        try { await anyLink(); } catch (e) { throw new Error('lib'); }
-        await new Promise(r => setTimeout(r, 900));   // the kept room messages arrive right after subscribing
-      }
+      if (!up().length) { try { await openAll(); } catch (e) { throw new Error('lib'); } await wait(900); }
       return [...rooms.values()].filter(alive).map(r => r.info);
     }
     const find = id => { start(); const r = rooms.get(id); return r && alive(r) ? r : null; };
@@ -3133,66 +3172,73 @@ const Net = (() => {
   async function host(cfg) {
     const id = roomId(cfg.name);
     Dir.start();
-    let url;
-    try { url = await anyLink(); } catch (e) { throw new Error('lib'); }
-    await new Promise(r => setTimeout(r, 700));
+    try { await openAll(); } catch (e) { throw new Error('lib'); }
+    const line = new Line(id);
+    // is someone already hosting this name (listed or private)? ask on the room's line
+    let taken = false;
+    const probe = (pid, d) => { if (d && d.t === 'here') taken = true; };
+    line.on('data', probe);
+    for (let i = 0; i < 3 && !taken; i++) { line.shout('*', { t: 'probe' }); await wait(450); }
+    line.off('data', probe);
     const other = Dir.find(id);
-    if (other && other.info.host !== ME) throw new Error('taken');
+    if (taken || (other && other.info.host !== ME)) { line.close(); throw new Error('taken'); }
+
     const R = new Em();
     R.id = id; R.cfg = cfg; R.started = false; R.closed = false;
     R.players = [{ seat: 0, nick: cfg.nick, jacket: JACKETS[0], local: true, pid: null, live: true }];
     const info = () => ({ id, name: cfg.name, game: cfg.game, max: cfg.max, stake: cfg.stake, free: cfg.free, n: R.players.length, started: R.started, ver: VER, host: ME, ts: Date.now() });
-    const to = (p, m) => pub(url, T.to(id, p), m);
-    const lobby = () => ({ t: 'lobby', room: info(), players: R.players.map(x => ({ seat: x.seat, nick: x.nick, jacket: x.jacket, live: x.live })) });
-    const announce = () => { if (!R.closed && !R.started) pub(url, T.dir(id), info(), true); };
-    const bcast = () => { const m = lobby(); R.players.forEach(x => x.pid && x.live && to(x.pid, m)); R.emit('players', R.players); announce(); };
+    const announce = () => { if (!R.closed && !R.started && !cfg.private) up().forEach(u => pub(u, T.dir(id), info(), true)); };
+    const unlist = () => up().forEach(u => pub(u, T.dir(id), null, true));
+    const lobby = () => ({ t: 'lobby', room: Object.assign(info(), { private: !!cfg.private }), players: R.players.map(x => ({ seat: x.seat, nick: x.nick, jacket: x.jacket, live: x.live })) });
+    const bcast = () => { const m = lobby(); R.players.forEach(x => x.pid && x.live && line.send(x.pid, m)); R.emit('players', R.players); announce(); };
     const gone = x => {
-      if (!x || !x.live) return; x.live = false;
+      if (!x || !x.live) return; x.live = false; line.forget(x.pid);
       if (!R.started) { R.players = R.players.filter(y => y !== x); bcast(); }
       else { R.emit('drop', x.seat); bcast(); }
     };
-    sub(url, T.host(id));
-    const off = listen(url, (t, s) => {
-      if (t !== T.host(id) || R.closed) return;
-      let m; try { m = JSON.parse(s); } catch (e) { return; }
-      if (!m || !m.from) return;
-      let x = R.players.find(q => q.pid === m.from);
-      if (x) x.last = Date.now();
+    line.on('data', (pid, m, ses) => {
+      if (R.closed || !m) return;
+      if (m.t === 'probe') return line.shout(pid, { t: 'here' });
+      let x = R.players.find(q => q.pid === pid);
       if (m.t === 'hello') {
-        if (x && x.live) { to(m.from, { t: 'welcome', seat: x.seat, nick: x.nick }); return; }   // asked twice
-        if (m.ver !== VER) return to(m.from, { t: 'deny', why: 'Different game version. Reload the page.' });
-        if (R.started) return to(m.from, { t: 'deny', why: 'The game has already started.' });
-        if (R.players.length >= cfg.max) return to(m.from, { t: 'deny', why: 'The room is full.' });
+        if (x && x.live) { if (x.ses !== ses) { x.ses = ses; line.send(pid, { t: 'welcome', seat: x.seat, nick: x.nick }); line.send(pid, lobby()); } return; }
+        if (m.ver !== VER) return line.shout(pid, { t: 'deny', why: 'Different game version. Reload the page.' });
+        if (R.started) return line.shout(pid, { t: 'deny', why: 'The game has already started.' });
+        if (R.players.length >= cfg.max) return line.shout(pid, { t: 'deny', why: 'The room is full.' });
         const used = new Set(R.players.map(q => q.seat)); let seat = 0; while (used.has(seat)) seat++;
         const jk = JACKETS.find(j => !R.players.some(q => q.jacket === j)) || JACKETS[seat % 4];
         let nick = String(m.nick || 'Player').slice(0, 14); if (R.players.some(q => q.nick === nick)) nick = nick.slice(0, 12) + ' ' + (seat + 1);
-        x = { seat, nick, jacket: jk, pid: m.from, live: true, last: Date.now() };
+        x = { seat, nick, jacket: jk, pid, ses, live: true };
         R.players.push(x); R.players.sort((a, b) => a.seat - b.seat);
-        to(m.from, { t: 'welcome', seat, nick });
+        line.send(pid, { t: 'welcome', seat, nick });
         bcast(); Snd.chip();
         return;
       }
       if (!x || !x.live) return;
       if (m.t === 'bye') return gone(x);
-      if (m.t === 'ping') return to(m.from, { t: 'pong' });
-      if (m.t === 'pong') return;
+      if (m.t === 'ping') return;
       R.emit('msg', x.seat, m);
     });
-    // keep the room in the list, check on everyone
+    line.on('lost', pid => gone(R.players.find(q => q.pid === pid)));
+    // keep the room listed, check on everyone: a player silent for 20 s is gone
     const tick = setInterval(() => {
       if (R.closed) return clearInterval(tick);
       announce();
-      R.players.forEach(x => { if (!x.pid || !x.live) return; if (Date.now() - (x.last || 0) > 16000) gone(x); else to(x.pid, { t: 'ping' }); });
-    }, 4000);
-    R.send = (seat, m) => { const x = R.players.find(q => q.seat === seat); if (x && x.pid && x.live) to(x.pid, m); };
-    R.sendAll = m => R.players.forEach(x => x.pid && x.live && to(x.pid, m));
-    R.kick = seat => { const x = R.players.find(q => q.seat === seat); if (x && x.pid) { to(x.pid, { t: 'deny', why: 'The host removed you.' }); gone(x); } };
-    R.start = () => { R.started = true; pub(url, T.dir(id), null, true); };
+      R.players.forEach(x => {
+        if (!x.pid || !x.live) return;
+        if (Date.now() - (line.heard.get(x.pid) || 0) > 20000) gone(x); else line.shout(x.pid, { t: 'ping' });
+      });
+    }, 3000);
+    R.send = (seat, m) => { const x = R.players.find(q => q.seat === seat); if (x && x.pid && x.live) line.send(x.pid, m); };
+    R.sendAll = m => R.players.forEach(x => x.pid && x.live && line.send(x.pid, m));
+    R.kick = seat => { const x = R.players.find(q => q.seat === seat); if (x && x.pid) { line.send(x.pid, { t: 'deny', why: 'The host removed you.' }); gone(x); } };
+    R.start = () => { R.started = true; unlist(); };
     R.reopen = () => { R.started = false; R.players = R.players.filter(x => x.live); bcast(); };
     R.close = () => {
       if (R.closed) return;
-      R.sendAll({ t: 'closed' }); R.closed = true; clearInterval(tick);
-      pub(url, T.dir(id), null, true); unsub(url, T.host(id)); off();
+      R.players.forEach(x => { if (x.pid && x.live) { line.send(x.pid, { t: 'closed' }); line.shout(x.pid, { t: 'closed' }); } });
+      R.closed = true; clearInterval(tick); unlist();
+      setTimeout(() => line.close(), 2500);   // let the goodbyes go out
     };
     bcast();
     return R;
@@ -3200,56 +3246,49 @@ const Net = (() => {
 
   /* ---------- joining a room ---------- */
   async function join(id, nick) {
-    const known = Dir.find(id);
-    let urls = known ? [known.url] : null;
-    if (!urls) {
-      // not in the list yet: ask on every broker that answers
-      try { await anyLink(); } catch (e) { throw new Error('lib'); }
-      await new Promise(r => setTimeout(r, 700));
-      const k2 = Dir.find(id);
-      urls = k2 ? [k2.url] : BROKERS.filter(u => { const L = links.get(u); return L && L.m && L.m.up; });
-    } else { try { await link(urls[0]); } catch (e) { throw new Error('lib'); } }
+    Dir.start();
+    try { await openAll(); } catch (e) { throw new Error('lib'); }
+    const line = new Line(id);
     const C = new Em(); C.id = id; C.closed = false;
-    let url = null, last = Date.now(), offs = [], hb = null;
-    const mine = T.to(id, ME);
-    const welcome = new Promise((res, rej) => {
-      let tries = 0;
-      const hello = () => urls.forEach(u => pub(u, T.host(id), { t: 'hello', from: ME, nick, ver: VER }));
-      const again = setInterval(() => { if (++tries > 5) { clearInterval(again); cleanup(); rej(new Error(known ? 'timeout' : 'noroom')); } else hello(); }, 1500);
-      const cleanup = () => { clearInterval(again); };
-      urls.forEach(u => {
-        sub(u, mine);
-        offs.push(listen(u, (t, s) => {
-          if (t !== mine) return;
-          let m; try { m = JSON.parse(s); } catch (e) { return; }
-          if (!m) return;
-          if (!url) {
-            if (m.t === 'welcome') { url = u; C.seat = m.seat; C.nick = m.nick; cleanup(); urls.filter(x => x !== u).forEach(x => unsub(x, mine)); res(); }
-            else if (m.t === 'deny') { cleanup(); C.closed = true; rej(new Error(m.why)); }
-            return;
-          }
-          if (u !== url) return;
-          last = Date.now();
-          if (m.t === 'welcome') return;
-          if (m.t === 'ping') { pub(url, T.host(id), { t: 'pong', from: ME }); return; }
-          if (m.t === 'pong') return;
-          if (m.t === 'deny') { if (!C.closed) { C.closed = true; C.emit('denied', m.why); } return; }
-          if (m.t === 'closed') { if (!C.closed) { C.closed = true; C.emit('closed', 'The host closed the room.'); } return; }
-          C.emit('msg', m);
-        }));
-      });
-      setTimeout(hello, 250);
+    // messages that arrive before the page listens are kept and handed over when it does
+    const early = [], on0 = C.on.bind(C), emit0 = C.emit.bind(C);
+    C.emit = (e, ...a) => { if (e === 'msg' && !(C._h.msg || []).length) early.push(a[0]); else emit0(e, ...a); };
+    C.on = (e, f) => { on0(e, f); if (e === 'msg') while (early.length) emit0('msg', early.shift()); return C; };
+    let hostPid = null, last = Date.now(), hb = null;
+    const finish = () => { clearInterval(hb); line.close(); };
+    // one listener from the start, so nothing that follows the welcome can slip past
+    let onWelcome = null;
+    line.on('data', (pid, m) => {
+      if (!m || C.closed) return;
+      if (!hostPid) { if (m.t === 'welcome' || m.t === 'deny') onWelcome(pid, m); if (m.t !== 'welcome') return; }
+      if (pid !== hostPid) return;
+      last = Date.now();
+      if (m.t === 'welcome' || m.t === 'ping' || m.t === 'here') return;
+      if (m.t === 'deny') { C.closed = true; C.emit('denied', m.why); finish(); return; }
+      if (m.t === 'closed') { C.closed = true; C.emit('closed', 'The host closed the room.'); finish(); return; }
+      C.emit('msg', m);
     });
-    const stop = () => { clearInterval(hb); offs.forEach(f => f()); offs = []; urls.forEach(u => unsub(u, mine)); };
-    try { await welcome; } catch (e) { stop(); throw e; }
-    last = Date.now();
+    // say hello on every broker until the host answers (he may be on any of them, and a private room is not listed)
+    await new Promise((res, rej) => {
+      let tries = 0;
+      const hello = () => line.shout('*', { t: 'hello', nick, ver: VER });
+      const again = setInterval(() => { if (++tries > 12) { clearInterval(again); finish(); rej(new Error(Dir.find(id) ? 'timeout' : 'noroom')); } else hello(); }, 1000);
+      onWelcome = (pid, m) => {
+        if (hostPid) return;
+        clearInterval(again);
+        if (m.t === 'welcome') { hostPid = pid; C.seat = m.seat; C.nick = m.nick; res(); }
+        else { finish(); C.closed = true; rej(new Error(m.why)); }
+      };
+      hello();
+    });
+    line.on('lost', pid => { if (pid === hostPid && !C.closed) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); finish(); } });
     hb = setInterval(() => {
-      if (C.closed) return stop();
-      if (Date.now() - last > 16000) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); stop(); return; }
-      pub(url, T.host(id), { t: 'ping', from: ME });
-    }, 4000);
-    C.send = m => { if (!C.closed) pub(url, T.host(id), Object.assign({}, m, { from: ME })); };
-    C.leave = () => { if (!C.closed) pub(url, T.host(id), { t: 'bye', from: ME }); C.closed = true; stop(); };
+      if (C.closed) return finish();
+      if (Date.now() - Math.max(last, line.heard.get(hostPid) || 0) > 20000) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); finish(); return; }
+      line.shout(hostPid, { t: 'ping' });
+    }, 3000);
+    C.send = m => { if (!C.closed) line.send(hostPid, m); };
+    C.leave = () => { if (C.closed) return; C.closed = true; line.shout(hostPid, { t: 'bye' }); line.send(hostPid, { t: 'bye' }); setTimeout(finish, 1500); };
     return C;
   }
 
@@ -3289,6 +3328,8 @@ MPGames.rr = {
           <div class="mp-field"><span>Room name</span><input id="mp-name" maxlength="20" spellcheck="false" autocomplete="off"></div>
           <div class="mp-field"><span>Players</span><div class="seg" id="mp-max">${[2, 3, 4].map(n => `<button type="button" data-n="${n}" class="${n === 2 ? 'on' : ''}">${n}</button>`).join('')}</div></div>
           <div class="mp-field"><span>Money</span><div class="seg" id="mp-free"><button type="button" data-f="1" class="on">Free</button><button type="button" data-f="0">Real stake</button></div></div>
+          <div class="mp-field"><span>Who can join</span><div class="seg" id="mp-priv"><button type="button" data-p="0" class="on">Open</button><button type="button" data-p="1">Private</button></div></div>
+          <p class="mp-note" id="mp-privnote">Open: everyone sees the room in the list and can join.</p>
           <div class="mp-field" id="mp-stakef" hidden><span id="mp-stakel">Stake</span><span class="bp-field">$<input id="mp-stake" class="bp-in" inputmode="numeric" value="1000"></span></div>
           <button class="btn gold big" id="mp-host" type="button">Open room</button>
         </section>
@@ -3311,11 +3352,12 @@ MPGames.rr = {
       <div class="room grow" id="mp-room"></div>
       <div class="rail mp-rail"><div class="mp-railin" id="mp-rail"></div><button class="btn ghost" id="mp-leave" type="button">Leave</button></div>
     </div>`;
-  let game = 'rr', max = 2, free = true;
+  let game = 'rr', max = 2, free = true, priv = false;
   const seg = (id, f) => $$('#' + id + ' button').forEach(b => b.onclick = () => { $$('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); Snd.click(); f(b); });
   seg('mp-game', b => { game = b.dataset.g; stakeUI(); });
   seg('mp-max', b => { max = +b.dataset.n; });
   seg('mp-free', b => { free = b.dataset.f === '1'; stakeUI(); });
+  seg('mp-priv', b => { priv = b.dataset.p === '1'; $('#mp-privnote').textContent = priv ? 'Private: not in the list. Only people who type the room name can join.' : 'Open: everyone sees the room in the list and can join.'; });
   function stakeUI() { $('#mp-stakef').hidden = free; $('#mp-stakel').textContent = game === 'bj' ? 'Minimum bet' : 'Stake'; const m = minStake(); if (+$('#mp-stake').value < m) $('#mp-stake').value = m; }
   const minStake = () => game === 'rr' ? 1000 : game === 'bj' ? 10 : 100;
   $$('#mp-home input').forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
@@ -3356,8 +3398,8 @@ MPGames.rr = {
     if (!free && game !== 'bj' && App.S.bal < stake) return err(`You have ${App.money(App.S.bal)}. Not enough for this stake.`);
     busy = true; $('#mp-host').disabled = true; $('#mp-host').textContent = 'Opening…';
     try {
-      R = await Net.host({ name, game, max, stake, free, nick: App.S.nick });
-      mode = 'host'; mySeat = 0; roomInfo = { name, game, max, stake, free };
+      R = await Net.host({ name, game, max, stake, free, private: priv, nick: App.S.nick });
+      mode = 'host'; mySeat = 0; roomInfo = { name, game, max, stake, free, private: priv };
       R.on('players', ps => { players = ps.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: p.live })); if (!sess) renderWait(); });
       R.on('msg', (seat, m) => { if (m.t === 'act' && sess && sess.actSeat) sess.actSeat(seat, m.a); });
       R.on('drop', seat => { if (sess) sess.drop(seat); });
@@ -3370,7 +3412,7 @@ MPGames.rr = {
   /* ---------- join ---------- */
   async function joinRoom(id) {
     if (busy || !id) return;
-    busy = true; App.toast('Knocking…');
+    busy = true; App.toast('Joining…');
     try {
       C = await Net.join(id, App.S.nick);
       mode = 'client'; mySeat = C.seat;
@@ -3398,7 +3440,7 @@ MPGames.rr = {
     if (!roomInfo) return;
     const G = MPGames[roomInfo.game];
     $('#mp-wname').textContent = roomInfo.name;
-    $('#mp-winfo').textContent = `${gname(roomInfo.game)} · ${moneyTxt(roomInfo)} · ${roomInfo.max} players`;
+    $('#mp-winfo').textContent = `${gname(roomInfo.game)} · ${moneyTxt(roomInfo)} · ${roomInfo.max} players · ${roomInfo.private ? 'Private: friends join by typing the name' : 'Open: listed for everyone'}`;
     const el = $('#mp-seats'); el.innerHTML = '';
     for (let i = 0; i < roomInfo.max; i++) {
       const p = players[i];
@@ -3529,7 +3571,8 @@ MPGames.rr = {
   $('[data-help]', V).onclick = () => App.help('Multiplayer', `<ul>
     <li><b>Host</b> opens a room: pick the game, a name, how many players, and whether it is free or for real money.</li>
     <li>Friends open TILT, go to Multiplayer and pick your room under <b>Join</b>, or type its name.</li>
-    <li>Works best on the same Wi-Fi. Two tabs on one computer work too.</li>
+    <li><b>Open</b> rooms show up in everyone's list. <b>Private</b> rooms do not: friends join by typing the room name.</li>
+    <li>Works from anywhere, on any network. Two tabs on one computer work too.</li>
     <li>With real money everyone puts in the stake when the game starts. The winner takes the pot.</li>
     <li>If someone leaves mid-game, the house plays for them.</li></ul>`);
   App.games.mp = {
