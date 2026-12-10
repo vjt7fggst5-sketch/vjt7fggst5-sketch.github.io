@@ -641,6 +641,27 @@ img.rattle{animation:rattle .11s steps(2) infinite}
 .sl-wl{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--hf);letter-spacing:.04em;color:#120c08;background:var(--c);border-top:2px solid rgba(0,0,0,.5);white-space:nowrap}
 .pcl.off{opacity:.25}
 
+/* End It All */
+.nav-end[hidden],.tile-end[hidden]{display:none!important}
+.nav a.nav-end{color:#c9524a}.nav a.nav-end svg{color:#c9524a}
+.tile-end{box-shadow:inset 0 0 0 1px rgba(160,40,30,.35)}
+.tile-end:hover{box-shadow:inset 0 0 0 1px rgba(190,50,40,.6),0 0 40px rgba(140,20,10,.18),0 24px 48px rgba(0,0,0,.6)}
+.tile-end h3{color:#d0574c}
+.art-end{position:absolute;inset:0;background:radial-gradient(34% 46% at 50% 64%,rgba(255,190,110,.10),transparent 72%),linear-gradient(transparent 46%,#100b07 46%),#030302}
+.art-end img{filter:brightness(.62)}
+.end-room .lampcone{display:none}
+.end-room .end-tbg{filter:brightness(.55) saturate(.7)}
+.end-dark{position:absolute;inset:0;z-index:20;pointer-events:none;background:radial-gradient(260px 150px at var(--gx,50%) var(--gy,63%),rgba(0,0,0,0),rgba(0,0,0,.55) 55%,rgba(0,0,0,.9) 100%)}
+.end-room .end-gun{filter:brightness(.78) drop-shadow(0 10px 6px rgba(0,0,0,.6))}
+.end-room.myturn .end-gun{filter:brightness(.85) drop-shadow(0 10px 6px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(255,214,140,.3))}
+.end-room .end-hand{filter:brightness(.6)}
+.end-cue{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.55);border:1px solid rgba(217,210,189,.25);color:var(--bone);font:400 20px var(--hf);letter-spacing:.06em;padding:10px 26px;border-radius:4px;cursor:pointer}
+.end-cue:hover{border-color:rgba(201,82,74,.7);color:#e8b2a8}
+.end-cue[hidden]{display:none}
+.end-death{z-index:200}
+.mp-net{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:150;background:rgba(10,6,4,.92);border:1px solid rgba(224,162,74,.45);color:var(--amber);font:400 17px var(--hf);padding:8px 18px;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none;white-space:pre}
+.mp-net[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -674,6 +695,7 @@ img.rattle{animation:rattle .11s steps(2) infinite}
       <span><b>TILT</b><small>no windows · no clocks</small></span>
     </a>
     <nav class="nav" id="nav">
+      <a href="#end" data-v="end" class="nav-end" hidden><svg><use href="#i-gun"/></svg><span>End It All</span></a>
       <a href="#lobby" data-v="lobby"><svg><use href="#i-home"/></svg><span>Lobby</span></a>
       <a href="#slots" data-v="slots"><svg><use href="#i-slots"/></svg><span>Slots</span></a>
       <a href="#roulette" data-v="roulette"><svg><use href="#i-wheel"/></svg><span>Roulette</span></a>
@@ -703,6 +725,7 @@ img.rattle{animation:rattle .11s steps(2) infinite}
     <section class="view" id="v-rr" hidden></section>
     <section class="view" id="v-mp" hidden></section>
     <section class="view" id="v-cashier" hidden></section>
+    <section class="view" id="v-end" hidden></section>
   </main>
 </div>
 
@@ -826,7 +849,7 @@ const App = (() => {
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 
   /* ---------- routing ---------- */
-  const VIEWS = ['lobby', 'slots', 'roulette', 'blackjack', 'durak', 'rr', 'mp', 'crash', 'cashier'];
+  const VIEWS = ['lobby', 'slots', 'roulette', 'blackjack', 'durak', 'rr', 'mp', 'crash', 'cashier', 'end'];
   let cur = null;
   function route() {
     let h = location.hash.slice(1); if (!VIEWS.includes(h)) h = 'lobby';
@@ -1048,13 +1071,23 @@ const Snd = (() => {
       biquad(x, 'lp', 4000); return finish(x, .7);
     },
     gulp() { const x = mk(.4); glide(x, 0, 150, 92, .14, .8, .04, .008); glide(x, .06, 520, 260, .06, .35, .015, .002); burst(x, 0, .05, .15, { tau: .015, lp: 400 }); return finish(x, .8); },
+    // Wendell leaves: the chair pushed back on the boards, his steps, and what you hear after the shot
+    chair() {
+      const x = mk(.55), n = mk(.4);
+      for (let i = 0; i < n.length; i++) { const t = i / SR, env = Math.sin(Math.PI * Math.min(1, t / .4)), slip = Math.sin(TAU * (34 + 40 * t) * t) > 0 ? 1 : .35; n[i] = (R() * 2 - 1) * env * slip; }
+      biquad(n, 'bp', 650, 2.2); biquad(n, 'bp', 900, 1.1); for (let i = 0; i < n.length; i++) x[i] += n[i] * 3;
+      mode(x, .4, 150, .05, .45); mode(x, .4, 420, .02, .15); burst(x, .4, .03, .3, { tau: .008, lp: 900 });
+      return finish(x, .7);
+    },
+    step() { const x = mk(.16), s = .9 + R() * .2; mode(x, 0, 92 * s, .035, .8); mode(x, 0, 230 * s, .015, .25); burst(x, 0, .05, .5, { tau: .01, lp: 700 }); burst(x, .006, .02, .12, { tau: .004, bp: 2400 }); return finish(x, .75); },
+    fall() { const x = mk(.8); glide(x, 0, 72, 44, .4, 1, .1, .004); burst(x, 0, .3, .7, { tau: .06, lp: 480 }); mode(x, .05, 170, .05, .3); burst(x, .14, .12, .3, { tau: .03, lp: 900 }); mode(x, .2, 120, .04, .25); return finish(x, .85, 1.4); },
     // roulette: the ceramic ball on brass
     ball() { const x = mk(.07), s = .88 + R() * .24; burst(x, 0, .002, .5, { hp: 4500 }); [[2650, .014, .5], [4400, .01, .45], [6900, .007, .32], [9800, .004, .18]].forEach(([f, t, a]) => mode(x, 0, f * s, t, a)); mode(x, 0, 820 * s, .01, .12); return finish(x, .85); },
     // win tunes: plucked strings with a soft bell on top
     note(f) { const x = pluck(f, 1.6, .55); const b = mk(1.6); mode(b, 0, f * 2, .5, .2); mode(b, 0, f * 4.01, .25, .08); for (let i = 0; i < x.length; i++) x[i] += b[i]; return finish(x, .8); },
     shimmer() { const x = mk(1.2); burst(x, 0, 1.2, .5, { att: .02, tau: .35, hp: 6500 }); return finish(x, .4); }
   };
-  const VARIANTS = { chip: 6, card: 5, flip: 4, tick: 4, thunk: 3, clack: 5, coin: 6, typing: 4, shell: 3, ball: 6, rustle: 2 };
+  const VARIANTS = { step: 4, chip: 6, card: 5, flip: 4, tick: 4, thunk: 3, clack: 5, coin: 6, typing: 4, shell: 3, ball: 6, rustle: 2 };
 
   /* ---------- the room and the output ---------- */
   function makeVerb() {
@@ -1226,7 +1259,9 @@ const Snd = (() => {
     load() { play('load', { vol: .6, wet: .2 }); },
     heart() { play('heart', { vol: .9, wet: .1, jitter: 0 }); },
     pour() { play('pour', { vol: .5, wet: .25 }); },
-    gulp() { play('gulp', { vol: .6, wet: .15 }); }
+    gulp() { play('gulp', { vol: .6, wet: .15 }); },
+    chair() { play('chair', { vol: .45, wet: .25 }); },
+    fall() { play('fall', { vol: .6, pan: .7, wet: .55 }); }
   };
 })();
 
@@ -1447,20 +1482,23 @@ function createSpriteDealer(kind, host, o = {}) {
   const bust = SpriteKit.img(S.bust);
   const L = new PixHand(host, S, { flip: false, scale: SC }), R = new PixHand(host, S, { flip: true, scale: SC });
   const st = { face: 'idle', dx: 0, dy: 0, alpha: 1, stress: 0, rr: false, hp1: false };
-  let stare = 0, nextBlink2 = 0, quiver = 0, gone = false;
+  let stare = 0, nextBlink2 = 0, quiver = 0, gone = false, ext = null;
+  const extras = [];   // things a scene leaves in the room (the blood); they go when he does
   let busy = 0, held = false, alive = true, tick = 0, lastTap = 0, tapOn = 0, look = 0, blinkAt = 30, mutter = 0, count = 0, winning = false, rest = { lx: 0, ly: 0, rx: 0, ry: 0 }, override = null;
   function draw() {
-    const c = cv.getContext('2d'); c.clearRect(0, 0, S.fw, S.fh); c.imageSmoothingEnabled = false;
+    const c = cv.getContext('2d'); c.clearRect(0, 0, S.fw, cv.height); c.imageSmoothingEnabled = false;
     const f = S.frames[override || st.face] ?? 0;
     c.save(); c.globalAlpha = st.alpha;
     if (bust.complete) c.drawImage(bust, f * S.fw, 0, S.fw, S.fh, st.dx, st.dy, S.fw, S.fh);
+    if (st.ext && ext) c.drawImage(ext, st.dx, S.fh + st.dy);
     c.restore();
     // the lamp: light from above, everything below and at the edges falls off into the dark
     c.save(); c.globalCompositeOperation = 'source-atop';
-    const g = c.createRadialGradient(S.fw * .42, 8, 6, S.fw * .5, S.fh * .45, S.fh * .85);
+    const ly = 8 + (st.rise || 0), g = c.createRadialGradient(S.fw * .42, ly, 6, S.fw * .5, ly + S.fh * .37, S.fh * .85);
     const dk = kind === 'sack' ? .78 : .62; g.addColorStop(0, 'rgba(255,214,150,.07)'); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${dk})`);
-    c.fillStyle = g; c.fillRect(0, 0, S.fw, S.fh);
-    if (st.alpha < 1) { c.fillStyle = `rgba(0,0,0,${1 - st.alpha})`; c.fillRect(0, 0, S.fw, S.fh); }
+    c.fillStyle = g; c.fillRect(0, 0, S.fw, cv.height);
+    if (st.alpha < 1) { c.fillStyle = `rgba(0,0,0,${1 - st.alpha})`; c.fillRect(0, 0, S.fw, cv.height); }
+    if (st.dark) { c.fillStyle = `rgba(0,0,0,${st.dark})`; c.fillRect(0, 0, S.fw, cv.height); }
     c.restore();
   }
   SpriteKit.ready(bust).then(draw);
@@ -1571,16 +1609,150 @@ function createSpriteDealer(kind, host, o = {}) {
       await R.to(p.x, p.y, 800, 6, 1.35);
       await wait(1800); hush(); return;
     }
-    await Promise.all([L.to(rest.lx + 80, 120, 260, 3), R.to(rest.rx - 80, 120, 260, 3)]);
-    L.show(false); R.show(false);
-    for (let i = 0; i < 14; i++) { override = i % 2 ? 'cover2' : 'cover1'; draw(); await wait(i % 4 === 3 ? 360 : 170); }
-    override = 'cry'; draw(); await wait(500);
-    for (const dy of [-4, -9, -14]) { st.dy = dy; draw(); await wait(180); }
-    await wait(400);
-    for (const [dx, a] of [[10, .85], [22, .7], [34, .5], [46, .32], [58, .16], [70, 0]]) { st.dx = dx; st.alpha = a; draw(); await wait(240); }
-    await wait(1100);
-    host.classList.add('flash'); await wait(90); host.classList.remove('flash');
-    await wait(1500);
+    await paleLeaves();
+  }
+
+  /* ---------- Wendell loses the night: he gets up, excuses himself and walks out. Then the shot. ---------- */
+  const EXT = 44;
+  // more of his suit below the bust (it is behind the table until he stands): the last row of the bust carried down,
+  // the tie coming to its point, two buttons
+  function buildExt() {
+    const t = document.createElement('canvas'); t.width = S.fw; t.height = 1; const tx = t.getContext('2d');
+    tx.drawImage(bust, 0, S.fh - 1, S.fw, 1, 0, 0, S.fw, 1);
+    const row = tx.getImageData(0, 0, S.fw, 1).data;
+    const red = i => row[i * 4 + 3] && row[i * 4] > row[i * 4 + 1] + 25;
+    let t0 = -1, t1 = -1; for (let i = 0; i < S.fw; i++) if (red(i)) { if (t0 < 0) t0 = i; t1 = i; }
+    const c = document.createElement('canvas'); c.width = S.fw; c.height = EXT; const x = c.getContext('2d'), out = x.createImageData(S.fw, EXT), d = out.data;
+    const mid = (t0 + t1) / 2, half = (t1 - t0 + 1) / 2;
+    for (let y = 0; y < EXT; y++) for (let i = 0; i < S.fw; i++) {
+      let src = i;
+      if (t0 >= 0 && i >= t0 && i <= t1) { const w = y < 15 ? half : half - (y - 14) * .75; if (Math.abs(i - mid) > w - .5) src = i < mid ? t0 - 1 : t1 + 1; }
+      for (let k = 0; k < 4; k++) d[(y * S.fw + i) * 4 + k] = row[src * 4 + k];
+    }
+    const px = (i, y, r, g, b) => { const o = (y * S.fw + i) * 4; d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; };
+    if (t1 > 0) for (const by of [9, 24]) { px(t1 + 4, by, 12, 12, 15); px(t1 + 4, by - 1, 44, 44, 52); }
+    x.putImageData(out, 0, 0); return c;
+  }
+  // where the bust is: x to the side, up = how far he has risen (in bust pixels)
+  const place = (x, up) => { cv.style.transform = `translate(calc(-50% + ${Math.round(x)}px), ${Math.round(-up * SC)}px)`; };
+  // a hand going down behind the edge of the table is cut by it
+  function clipAt(H, line) { const top = H.y - H.anchor[1] * H.sc, h = H.sh.hh * H.sc, cut = Math.max(0, Math.min(h, top + h - line)); H.c.style.clipPath = cut ? `inset(0 0 ${cut}px 0)` : ''; }
+  async function paleLeaves() {
+    const felt = host.querySelector('.felt'), rail = felt ? felt.offsetTop : rest.ly - 40;
+    // his own face: no tears, no hands over it. He breathes out, looks at you and says it quietly.
+    await frames([['anxious', 600], ['exhale', 1200], ['idle', 800]]);
+    await talk('Excuse me.', 900); hush();
+    // he pushes himself up from the table; his hands leave it and go down to his sides, behind the edge
+    if (!ext) ext = buildExt();
+    cv.height = S.fh + EXT; cv.style.height = (S.fh + EXT) * SC + 'px'; st.ext = true;
+    // first he pushes up with his hands still on the table; once he is half up they leave it (only just clearing the
+    // edge) and go down to his sides behind it
+    const RISE = [1, 2, 4, 7, 11, 15, 19, 23, 27, 30, 32, 33, 34];
+    const lifted = rail - 2;   // the fingertips sit 2 px above the line of the hand's anchor
+    const hands = [[L, rest.lx, rest.ly, -1], [R, rest.rx, rest.ry, 1]];
+    Snd.chair();
+    for (let i = 0; i < RISE.length + 1; i++) {
+      const r = RISE[Math.min(i, RISE.length - 1)]; st.rise = r; place(0, r); draw();
+      for (const [H, hx, hy, sgn] of hands) {
+        const x = hx + sgn * Math.max(0, i - 4) * 4;
+        const y = i < 5 ? hy : i === 5 ? (hy + lifted) / 2 : lifted + (i - 6) * 46;
+        H.to(x, y, 0); if (i >= 6) clipAt(H, rail);
+      }
+      await wait(i < 3 ? 120 : 85);
+    }
+    for (const [H] of hands) { H.show(false); H.c.style.clipPath = ''; }
+    await wait(700);
+    // a last look where he is going, then he walks out of the light
+    await frames([['lookR', 900]]); override = 'lookR';
+    const W = host.clientWidth, far = W / 2 + S.fw * SC / 2 + 40, BOB = [0, 1, 2, 1];
+    let x = 0, k = 0;
+    while (x < far) {
+      k++; x += Math.min(30, 8 + k * 3);
+      const b = BOB[k % 4]; st.rise = 34 + b; st.dark = Math.min(.85, Math.max(0, (x - 120) / (far - 120)) * .9);
+      place(x, 34 + b); draw();
+      if (k % 2 === 0) Snd.play('step', { vol: .4 * (1 - st.dark * .7), pan: Math.min(.9, x / far), wet: .3 });
+      await wait(95);
+    }
+    cv.style.visibility = 'hidden';
+    await wait(1700);
+    shot(rail);
+    await wait(4200);
+  }
+  // off screen, to the right: the flash, the shot, and the wall
+  function shot(rail) {
+    const fl = document.createElement('div');
+    fl.style.cssText = 'position:absolute;inset:0;z-index:70;pointer-events:none;background:radial-gradient(130% 100% at 103% 12%,rgba(255,250,232,1),rgba(255,228,170,.85) 20%,rgba(255,196,120,.35) 46%,rgba(255,170,90,.08) 70%,rgba(0,0,0,0) 85%)';
+    host.appendChild(fl); extras.push(fl);
+    [[0, 1], [50, .9], [100, .6], [150, .35], [210, .18], [280, .07], [360, 0]].forEach(([t, a]) => setTimeout(() => { fl.style.opacity = a; }, t));
+    Snd.play('bang', { vol: 1, pan: .55, wet: .6, jitter: .02 });
+    setTimeout(() => Snd.fall(), 650);
+    if (typeof FX !== 'undefined' && FX.shake) FX.shake();
+    blood(rail);
+  }
+  function blood(rail) {
+    const P = SC, W = host.clientWidth, R = Math.random;
+    const mkc = (left, top, w, h, z) => {
+      const c = document.createElement('canvas'); c.width = Math.ceil(w / P); c.height = Math.ceil(h / P);
+      c.style.cssText = `position:absolute;left:${left}px;top:${top}px;width:${c.width * P}px;height:${c.height * P}px;image-rendering:pixelated;z-index:${z};pointer-events:none`;
+      host.appendChild(c); extras.push(c); const x = c.getContext('2d'); return [c, x];
+    };
+    const [wc, w] = mkc(0, 0, W, rail + 8, 1);
+    const gauss = () => (R() + R() + R() - 1.5) / 1.5;
+    // he stood just past the edge of the frame: the heaviest of it is right there, the rest flies across the wall
+    const sx = wc.width - 7, sy = 15;
+    const drops = [];
+    const add = (n, dist, ang, size, tail, a = 1) => { for (let i = 0; i < n; i++) { const d = dist(), th = ang(), g = (d / 90) ** 2 * 7; drops.push({ d, x: sx + Math.cos(th) * d, y: sy + Math.sin(th) * d + g, ux: Math.cos(th), uy: Math.sin(th), r: size(d), L: tail(d), a }); } };
+    const left = k => () => Math.PI + gauss() * k;
+    add(190, () => R() ** 1.5 * 30, () => R() * Math.PI * 2, d => 1.2 + R() * 3.6 * (1 - d / 40), () => 0);   // the mass
+    add(45, () => 10 + R() * 16, left(1.2), () => .9, () => 4 + R() * 14);                                // spines out of it
+    add(170, () => 20 + R() ** 1.3 * 105, left(.75), () => R() < .4 ? 1.3 : .8, d => R() * 3 + d / 40 * R() * 2);   // the spray
+    add(120, () => 70 + R() * 170, left(.6), () => .6, () => R() < .5 ? 0 : R() * 3);                       // the far drops
+    add(550, () => R() ** 2 * 60, left(1.1), () => .6, () => 0, .4);                                      // the mist
+    drops.sort((a, b) => a.d - b.d);
+    const COL = ['#4c0808', '#650b0b', '#7e100e', '#951713'];
+    function disc(o) {
+      w.globalAlpha = o.a; w.fillStyle = COL[o.r > 2.5 ? 1 + (R() * 2 | 0) : (R() * 4 | 0)];
+      const r = o.r, x0 = Math.round(o.x), y0 = Math.round(o.y);
+      if (r < 1) w.fillRect(x0, y0, 1, 1);
+      else for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) if (i * i + j * j <= r * r + .5) w.fillRect(x0 + i, y0 + j, 1, 1);
+      for (let s = 1; s <= o.L; s++) w.fillRect(Math.round(o.x + o.ux * (r + s)), Math.round(o.y + o.uy * (r + s)), 1, 1);   // the tail points the way it flew
+      w.globalAlpha = 1;
+    }
+    // the wall is lit the same way as the room: darker away from the lamp
+    function shade() {
+      w.save(); w.globalCompositeOperation = 'source-atop';
+      const g = w.createRadialGradient(wc.width * .45, 0, 10, wc.width * .5, wc.height * .3, wc.width * .62);
+      g.addColorStop(0, 'rgba(255,200,150,.06)'); g.addColorStop(.5, 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,.5)');
+      w.fillStyle = g; w.fillRect(0, 0, wc.width, wc.height); w.restore();
+    }
+    // it lands in three quick frames, nearest first
+    const parts = [drops.filter(o => o.d < 30), drops.filter(o => o.d >= 30 && o.d < 100), drops.filter(o => o.d >= 100)];
+    parts.forEach((ps, i) => setTimeout(() => { ps.forEach(disc); shade(); }, 20 + i * 45));
+    // a few drops reach the table
+    const fw2 = W * .34, [fc, f] = mkc(W - fw2, rail - 4, fw2, 130, 3);
+    setTimeout(() => {
+      for (let i = 0; i < 90; i++) {
+        const u = R() ** 1.6, x = fc.width - 1 - u * fc.width * (.6 + R() * .4), y = 2 + R() ** 1.3 * (fc.height - 4) * (1 - u * .5), r = R() < .2 ? 1.2 : .6;
+        f.fillStyle = R() < .5 ? '#3e0707' : '#560a09'; f.globalAlpha = .9;
+        if (r < 1) f.fillRect(Math.round(x), Math.round(y), 1, 1); else f.fillRect(Math.round(x) - 1, Math.round(y), 2, 2);
+      }
+    }, 90);
+    // then the heavy ones run down the wall
+    const runs = drops.filter(o => o.r >= 1.4 && o.y > 0 && o.y < wc.height - 8).sort(() => R() - .5).slice(0, 30)
+      .map(o => ({ x: Math.round(o.x), y0: Math.round(o.y + o.r), n: 0, to: 8 + R() * (o.d < 25 ? 85 : 45), wd: o.r > 2.5 && R() < .6 ? 2 : 1, t0: 300 + R() * 900 }));
+    const t0 = performance.now();
+    const tick = setInterval(() => {
+      if (!wc.isConnected) return clearInterval(tick);
+      const t = performance.now() - t0; let live = 0;
+      for (const r of runs) {
+        if (t < r.t0) { live++; continue; }
+        const u = Math.min(1, (t - r.t0) / 4200), n = Math.round(r.to * (1 - (1 - u) ** 2.2));
+        w.fillStyle = '#5a0a0a'; for (let y = r.n; y < n; y++) w.fillRect(r.x, r.y0 + y, r.wd, 1);
+        if (n > r.n && u >= 1) w.fillRect(r.x - (r.wd === 1 ? 0 : 0), r.y0 + n, r.wd + 1, 2);
+        r.n = n; if (u < 1) live++;
+      }
+      if (!live) clearInterval(tick);
+    }, 70);
   }
   async function drop() {
     busy++; hush(); override = null; L.show(false); R.show(false); gone = true;
@@ -1625,7 +1797,7 @@ function createSpriteDealer(kind, host, o = {}) {
     say.textContent = ''; await talk('thank you.', 1700);
     hush();
   }
-  function destroy() { alive = false; clearInterval(iv); cv.remove(); say.remove(); L.remove(); R.remove(); }
+  function destroy() { alive = false; clearInterval(iv); cv.remove(); say.remove(); L.remove(); R.remove(); extras.forEach(e => e.remove()); }
   function pose(f) { override = f; draw(); }
   return { kind, L, R, cv, st, setRest, home, use, talk, hush, turn, mood, drink, dealerWins, dealerLoses, drop, destroy, draw, pose, frames: async seq => { await frames(seq); override = null; draw(); }, get rest() { return rest; }, get busy() { return busy; }, set busy(v) { busy = v; }, hold(v) { held = !!v; L.show(!held); R.show(!held); } };
 }
@@ -2160,7 +2332,7 @@ const Cashier = (() => {
     <li>He lends until your debt reaches <b>${App.money(LIMIT)}</b>. The closer you get, the angrier he is.</li>
     <li>While you owe him, he adds ${RATE * 100}% every ${EVERY} rounds.</li>
     <li>Pay back 25%, 50% or all you can at any time. Pay everything and your credit is clean again.</li>
-    <li>Broke with no credit left means bankrupt: you start again from $1,000.</li></ul>`);
+    <li>Broke with no credit left: nobody will give you money again.</li></ul>`);
   App.onRound = () => {
     const s = S(); if (!s.debt) return;
     s.tick++;
@@ -2170,10 +2342,9 @@ const Cashier = (() => {
   function gameOver() {
     const s = S();
     App.modal({
-      title: 'Bankrupt', bad: true, lock: true, art: portrait(5, 150),
-      body: `<p>You are broke and Gene will not lend another dollar. You still owe him <b>${App.money(s.debt)}</b>.</p>
-        <table><tr><td>Rounds played</td><td>${s.rounds}</td></tr><tr><td>Best balance</td><td>${App.money(s.best)}</td></tr><tr><td>Biggest single win</td><td>${App.money(s.bigWin)}</td></tr><tr><td>Loans taken</td><td>${s.life}</td></tr></table>`,
-      actions: [{ label: 'Start over with $1,000', cls: 'gold', fn: async () => { App.reset(); S().ledger = []; await App.endToLobby(); } }]
+      title: 'Nothing left', bad: true, art: portrait(5, 150),
+      body: `<p>You are broke, and Gene will not lend you another dollar. You still owe him <b>${App.money(s.debt)}</b>.</p><p>Nobody will give you money now.</p>`,
+      actions: [{ label: 'Back to the lobby', cls: 'gold', fn: () => { location.hash = 'lobby'; } }]
     });
   }
   App.games.cashier = { enter() { active = true; frame = moodFrame(); override = null; render(); say(idleLine()); }, leave() { active = false; } };
@@ -3275,7 +3446,7 @@ const Net = (() => {
   const pkt = (h, body) => cat([Uint8Array.of(h), vlen(body.length), body]);
   class Mqtt extends Em {
     constructor(url) { super(); this.url = url; this.ws = null; this.up = false; this.pid = 1; this.buf = new Uint8Array(0); this.seen = 0; }
-    open(ms = 8000) {
+    open(ms = 4500) {
       return new Promise((res, rej) => {
         let done = false;
         const fail = e => { if (done) return; done = true; clearTimeout(to); try { this.ws && this.ws.close(); } catch (x) {} rej(e || new Error('broker')); };
@@ -3308,7 +3479,10 @@ const Net = (() => {
         ws.onclose = () => { const was = this.up; this.up = false; clearInterval(this.hb); if (!done) fail(new Error('broker')); else if (was) this.emit('close'); };
       });
     }
-    beat() { clearInterval(this.hb); this.hb = setInterval(() => { if (!this.up) return; if (Date.now() - this.seen > 50000) { try { this.ws.close(); } catch (e) {} return; } this.raw(Uint8Array.of(0xc0, 0)); }, 15000); }
+    // a ping every 4 s; a broker that has said nothing for 13 s is a dead line (a phone that changed networks keeps
+    // a socket that looks open for minutes): drop it at once and dial again
+    beat() { clearInterval(this.hb); this.hb = setInterval(() => { if (!this.up) return; if (Date.now() - this.seen > 13000) return this.kill(); this.raw(Uint8Array.of(0xc0, 0)); }, 4000); }
+    kill() { const ws = this.ws; if (!ws) return; const was = this.up; this.up = false; clearInterval(this.hb); ws.onclose = ws.onmessage = ws.onerror = null; try { ws.close(); } catch (e) {} if (was) this.emit('close'); }
     raw(b) { if (this.up && this.ws.readyState === 1) { try { this.ws.send(b); return true; } catch (e) {} } return false; }
     sub(t) { this.pid = (this.pid % 65000) + 1; this.raw(pkt(0x82, cat([u16(this.pid), mstr(t), Uint8Array.of(0)]))); }
     unsub(t) { this.pid = (this.pid % 65000) + 1; this.raw(pkt(0xa2, cat([u16(this.pid), mstr(t)]))); }
@@ -3325,7 +3499,7 @@ const Net = (() => {
     x.p = new Mqtt(url).open().then(m => {
       x.m = m; x.p = null;
       m.on('msg', (t, s, r) => x.on.forEach(f => f(url, t, s, r)));
-      const again = () => setTimeout(() => { if (x.subs.size && !(x.m && x.m.up)) link(url).catch(again); }, 2000);
+      const again = () => setTimeout(() => { if (x.subs.size && !(x.m && x.m.up)) link(url).catch(again); }, 800);
       m.on('close', () => { x.m = null; again(); });
       x.subs.forEach((n, t) => m.sub(t));
       return m;
@@ -3333,6 +3507,18 @@ const Net = (() => {
     return x.p;
   }
   const up = () => BROKERS.filter(u => { const x = links.get(u); return x && x.m && x.m.up; });
+  // really connected: some broker has answered in the last few seconds
+  const online = () => [...links.values()].some(x => x.m && x.m.up && Date.now() - x.m.seen < 13000);
+  // the network came back, or the page did (a phone puts background tabs to sleep): drop lines that went quiet and
+  // dial every broker again right away instead of waiting for the next try
+  function kick(all) {
+    links.forEach((x, url) => {
+      if (x.m && x.m.up && (all || Date.now() - x.m.seen > 6000)) x.m.kill();
+      if (x.subs.size && !(x.m && x.m.up)) link(url).catch(() => {});
+    });
+  }
+  addEventListener('online', () => kick(true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(false); });
   // subscriptions are counted, so two users of one topic do not cancel each other
   function sub(url, t) { const x = L(url); x.subs.set(t, (x.subs.get(t) || 0) + 1); if (x.m && x.m.up) x.m.sub(t); else link(url).catch(() => {}); }
   function unsub(url, t) { const x = links.get(url); if (!x || !x.subs.has(t)) return; const n = x.subs.get(t) - 1; if (n > 0) x.subs.set(t, n); else { x.subs.delete(t); if (x.m && x.m.up) x.m.unsub(t); } }
@@ -3373,11 +3559,12 @@ const Net = (() => {
     }
     shout(to, d) { this.tx({ f: ME, s: this.ses, o: to, d }); }   // unreliable (pings, hello, bye)
     resend() {
+      if (!online()) return;   // while our own line is down nothing is sent and nobody is given up on
       const now = Date.now();
       this.out.forEach((x, k) => {
         if (now - x.at < 650) return;
         x.at = now; x.tries++;
-        if (x.tries > 45) { this.out.delete(k); this.emit('lost', x.e.o); return; }
+        if (x.tries > 70) { this.out.delete(k); this.emit('lost', x.e.o); return; }
         this.tx(x.e, x.tries >= 3);   // after a few misses try every broker, the route may have changed
       });
     }
@@ -3473,21 +3660,32 @@ const Net = (() => {
         bcast(); Snd.chip();
         return;
       }
-      if (!x || !x.live) return;
+      if (!x || !x.live) {
+        // someone we had to give up on is back: tell him, so he is not left looking at a game that went on without him
+        if (m.t === 'ping' || m.t === 'act') line.shout(pid, { t: 'deny', away: true, why: R.started ? 'Your connection was gone too long. The house played your seat.' : 'Your connection was gone too long.' });
+        return;
+      }
       if (m.t === 'bye') return gone(x);
       if (m.t === 'ping') return;
       R.emit('msg', x.seat, m);
     });
     line.on('lost', pid => gone(R.players.find(q => q.pid === pid)));
-    // keep the room listed, check on everyone: a player silent for 20 s is gone
+    // keep the room listed and check on everyone. A player who loses the connection keeps his seat for 45 s and
+    // comes back to the same game; his silence only counts while the host himself is connected.
+    let lastQuiet = '';
     const tick = setInterval(() => {
       if (R.closed) return clearInterval(tick);
+      const on = online(), now = Date.now();
+      R.emit('net', on ? 'ok' : 'me');
+      if (!on) { R.players.forEach(x => x.pid && line.heard.set(x.pid, now)); return; }
       announce();
       R.players.forEach(x => {
         if (!x.pid || !x.live) return;
-        if (Date.now() - (line.heard.get(x.pid) || 0) > 20000) gone(x); else line.shout(x.pid, { t: 'ping' });
+        if (now - (line.heard.get(x.pid) || 0) > 45000) gone(x); else line.shout(x.pid, { t: 'ping' });
       });
-    }, 3000);
+      const quiet = R.players.filter(x => x.pid && x.live && now - (line.heard.get(x.pid) || 0) > 7000).map(x => x.seat), key = quiet.join(',');
+      if (key !== lastQuiet) { lastQuiet = key; R.emit('quiet', quiet); R.players.forEach(x => x.pid && x.live && line.send(x.pid, { t: 'quiet', seats: quiet })); }
+    }, 2000);
     R.send = (seat, m) => { const x = R.players.find(q => q.seat === seat); if (x && x.pid && x.live) line.send(x.pid, m); };
     R.sendAll = m => R.players.forEach(x => x.pid && x.live && line.send(x.pid, m));
     R.kick = seat => { const x = R.players.find(q => q.seat === seat); if (x && x.pid) { line.send(x.pid, { t: 'deny', why: 'The host removed you.' }); gone(x); } };
@@ -3523,7 +3721,7 @@ const Net = (() => {
       if (pid !== hostPid) return;
       last = Date.now();
       if (m.t === 'welcome' || m.t === 'ping' || m.t === 'here') return;
-      if (m.t === 'deny') { C.closed = true; C.emit('denied', m.why); finish(); return; }
+      if (m.t === 'deny') { C.closed = true; C.emit('denied', m.why, !!m.away); finish(); return; }
       if (m.t === 'closed') { C.closed = true; C.emit('closed', 'The host closed the room.'); finish(); return; }
       C.emit('msg', m);
     });
@@ -3543,15 +3741,18 @@ const Net = (() => {
     line.on('lost', pid => { if (pid === hostPid && !C.closed) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); finish(); } });
     hb = setInterval(() => {
       if (C.closed) return finish();
-      if (Date.now() - Math.max(last, line.heard.get(hostPid) || 0) > 20000) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); finish(); return; }
+      if (!online()) { last = Date.now(); C.emit('net', 'me'); return; }   // it is us who is cut off: wait, do not give up on the host
+      const q = Date.now() - Math.max(last, line.heard.get(hostPid) || 0);
+      if (q > 45000) { C.closed = true; C.emit('closed', 'Lost the connection to the host.'); finish(); return; }
+      C.emit('net', q > 7000 ? 'host' : 'ok');
       line.shout(hostPid, { t: 'ping' });
-    }, 3000);
+    }, 2000);
     C.send = m => { if (!C.closed) line.send(hostPid, m); };
     C.leave = () => { if (C.closed) return; C.closed = true; line.shout(hostPid, { t: 'bye' }); line.send(hostPid, { t: 'bye' }); setTimeout(finish, 1500); };
     return C;
   }
 
-  return { host, join, rooms: () => Dir.list(), roomId, VER };
+  return { host, join, rooms: () => Dir.list(), roomId, online, VER };
 })();
 
 </script>
@@ -3662,6 +3863,8 @@ MPGames.rr = {
       R.on('players', ps => { players = ps.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: p.live })); if (!sess) renderWait(); });
       R.on('msg', (seat, m) => { if (m.t === 'act' && sess && sess.actSeat) sess.actSeat(seat, m.a); });
       R.on('drop', seat => { if (sess) sess.drop(seat); });
+      R.on('net', v => netNote({ me: v === 'me' }));
+      R.on('quiet', seats => netNote({ quiet: seats }));
       players = R.players.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: true }));
       show('wait'); renderWait(); Snd.chips();
     } catch (e) {
@@ -3677,13 +3880,26 @@ MPGames.rr = {
       mode = 'client'; mySeat = C.seat;
       C.on('msg', onHostMsg);
       C.on('closed', why => { if (mode !== 'client') return; abort(why); });
-      C.on('denied', why => { if (mode === 'client') abort(why); });
+      C.on('denied', (why, away) => { if (mode !== 'client') return; if (away && T && !ended && paid) { App.roundDone(-paid); paid = 0; ended = true; } abort(why); });
+      C.on('net', v => netNote({ me: v === 'me', host: v === 'host' }));
       show('wait'); renderWait(); Snd.chips();
     } catch (e) {
       err(e.message === 'noroom' ? 'No room with that name.' : e.message === 'timeout' ? 'The host did not answer.' : e.message === 'lib' ? 'Cannot reach the network.' : e.message);
     } finally { busy = false; }
   }
+  /* a line at the top while someone's connection is down: they keep their seat and come back to the same game */
+  const netEl = document.createElement('div'); netEl.className = 'mp-net'; netEl.hidden = true; document.body.appendChild(netEl);
+  let net = { me: false, host: false, quiet: [] };
+  function netNote(o) {
+    if (o) net = Object.assign(net, o);
+    if (!mode) net = { me: false, host: false, quiet: [] };
+    const nick = s => { const p = players.find(q => q.seat === s); return p ? p.nick : 'A player'; };
+    const t = net.me ? 'Connection lost. Reconnecting…' : net.host ? 'The host lost the connection. Waiting…'
+      : net.quiet.filter(s => s !== mySeat).map(s => `${nick(s)} lost the connection. Waiting…`).join('   ');
+    netEl.textContent = t; netEl.hidden = !t || V.hidden;
+  }
   function onHostMsg(m) {
+    if (m.t === 'quiet') return netNote({ quiet: m.seats || [] });
     if (m.t === 'lobby') {
       roomInfo = m.room; players = m.players;
       if (!sess) renderWait();
@@ -3817,7 +4033,7 @@ MPGames.rr = {
     if (sess && sess.stop) sess.stop();
     if (T) T.destroy(); T = null; sess = null;
     if (R) R.close(); if (C) C.leave();
-    R = null; C = null; mode = null; players = []; roomInfo = null;
+    R = null; C = null; mode = null; players = []; roomInfo = null; netNote();
     show('home'); refresh();
   }
   function leaveAll() {
@@ -3833,10 +4049,10 @@ MPGames.rr = {
     <li><b>Open</b> rooms show up in everyone's list. <b>Private</b> rooms do not: friends join by typing the room name.</li>
     <li>Works from anywhere, on any network. Two tabs on one computer work too.</li>
     <li>With real money everyone puts in the stake when the game starts. The winner takes the pot.</li>
-    <li>If someone leaves mid-game, the house plays for them.</li></ul>`);
+    <li>If someone's internet drops, they keep their seat and come back to the same game. After 45 seconds without them, or if they leave, the house plays for them.</li></ul>`);
   App.games.mp = {
-    enter() { $('#mp-nick').textContent = App.S.nick; if (!$('#mp-name').value) $('#mp-name').value = (App.S.nick + "'s room").slice(0, 20); stakeUI(); if (!mode) { refresh(); clearInterval(poll); poll = setInterval(refresh, 3000); } if (T && T.place) T.place(); },
-    leave() { clearInterval(poll); },
+    enter() { $('#mp-nick').textContent = App.S.nick; if (!$('#mp-name').value) $('#mp-name').value = (App.S.nick + "'s room").slice(0, 20); stakeUI(); if (!mode) { refresh(); clearInterval(poll); poll = setInterval(refresh, 3000); } if (T && T.place) T.place(); netNote(); },
+    leave() { clearInterval(poll); netEl.hidden = true; },
     pending: () => (T && !ended ? paid + (T.pending ? T.pending() : 0) : 0),
     key(e) { if (T && T.key) T.key(e); }
   };
@@ -6067,6 +6283,99 @@ const DurakAI = (() => {
 </script>
 <script>
 'use strict';
+/* End It All: only there once you are broke and Gene will not lend another dollar. The Russian roulette table in the
+   dark, nobody across it, the shotgun. You take it and turn it on yourself. Everything is wiped and you start again. */
+const EndItAll = (() => {
+  const doomed = () => App.S.bal + App.pending() < App.MIN_BET && !Cashier.canBorrowAny();
+  const V = $('#v-end'), A3 = RR3, K = 2.5, TK = 2.25;
+  V.innerHTML = `<header class="vh"><h1>End It All</h1></header>
+    <div class="room rr-room end-room grow" id="end-room">
+      <div class="end-dark"></div>
+      <div class="rr-dim"></div>
+      <button class="end-cue" id="end-cue" type="button"></button>
+    </div>`;
+  const room = $('#end-room'), dark = $('.end-dark', room), dimEl = $('.rr-dim', room), cue = $('#end-cue');
+  const W = () => room.clientWidth, H = () => room.clientHeight, CX = () => W() / 2;
+  const mk = (cls, src) => { const e = document.createElement('img'); e.className = cls; e.src = src; e.draggable = false; room.insertBefore(e, dimEl); return e; };
+  const TB = A3.table;
+  const tbg = mk('rr-tbg end-tbg', TB.src);
+  const gun = mk('rr-spr rr-gun end-gun', A3.gunTable.src);
+  const meL = mk('rr-spr rr-mehand end-hand', A3.meRestL.src), meR = mk('rr-spr rr-mehand end-hand', A3.meRestR.src);
+  const pose = mk('rr-spr rr-pose', A3.meSelf.src); pose.hidden = true;
+  // the same placing as at the roulette table
+  function put(e, def, x, y, k = K, { ms = 0, from = null } = {}) {
+    e.style.width = def.w * k + 'px'; e.style.height = def.h * k + 'px';
+    const tx = x - def.a[0] * k, ty = y - def.a[1] * k;
+    e.hidden = false;
+    if (from) { e.style.transition = 'none'; e.style.transform = `translate(${tx + from[0]}px,${ty + from[1]}px)`; void e.offsetWidth; }
+    e.style.transition = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
+    e.style.transform = `translate(${tx}px,${ty}px)`; e._p = { x: tx, y: ty };
+    return wait(ms);
+  }
+  const nudge = (e, dx, dy, ms) => { e.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.25,1)`; e.style.transform = `translate(${e._p.x + dx}px,${e._p.y + dy}px)`; return wait(ms); };
+  const REST = () => ({ x: CX(), y: TB.mid ? TB.mid[1] * K - 26 : 468 });
+  const HX = 228;
+  function place() {
+    tbg.style.transform = `translate(${CX() - 230 * K}px,-26px)`;
+    if (phase === 'table') { const p = REST(); put(gun, A3.gunTable, p.x, p.y, TK); put(meL, A3.meRestL, CX() - HX, H()); put(meR, A3.meRestR, CX() + HX, H()); }
+    const p = REST(); dark.style.setProperty('--gx', p.x + 'px'); dark.style.setProperty('--gy', p.y + 'px');
+  }
+  let phase = 'table', beat = 0, busy = false;
+  function setCue(t) { cue.textContent = t; cue.hidden = !t; }
+  async function take() {
+    if (phase !== 'table' || busy) return;
+    busy = true; setCue(''); room.classList.remove('myturn'); Snd.click();
+    // your hands drop out of sight, the gun comes up toward you, then it is under your chin
+    await Promise.all([nudge(meL, 0, 280, 260), nudge(meR, 0, 280, 260)]);
+    meL.hidden = meR.hidden = true;
+    gun.animate([{ translate: '0 0', opacity: 1 }, { translate: '0 140px', opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }); Snd.load(); await wait(240);
+    gun.hidden = true; gun.getAnimations().forEach(x => x.cancel());
+    const d = A3.meSelf; await put(pose, d, CX() - 230 * K + (d.o[0] + d.a[0]) * K, (d.o[1] + d.a[1]) * K, K, { from: [0, 320], ms: 560 });
+    dimEl.classList.add('on'); room.classList.add('selfaim'); pose.classList.add('jit');
+    phase = 'aim'; busy = false;
+    Snd.heart(); beat = setInterval(() => Snd.heart(), 1250);
+    await wait(900); if (phase === 'aim') setCue('Pull the trigger');
+  }
+  async function pull() {
+    if (phase !== 'aim' || busy) return;
+    busy = true; phase = 'gone'; setCue(''); clearInterval(beat);
+    await wait(180);
+    const d = document.createElement('div'); d.className = 'rr-death end-death'; document.body.appendChild(d);
+    Snd.bang(); FX.shake();
+    await wait(130);
+    d.classList.add('black');
+    Snd.tone(3100, 2.8, { vol: .025, type: 'sine' });
+    // everything goes: the money, the debt, Gene's book, the best balance. Your name and the sound switch stay.
+    App.reset(); App.save();
+    try { sessionStorage.setItem('tilt-again', '1'); } catch (e) {}
+    await wait(3200);
+    location.hash = 'lobby'; location.reload();
+  }
+  cue.onclick = () => phase === 'table' ? take() : pull();
+  gun.style.pointerEvents = 'auto'; gun.style.cursor = 'pointer'; gun.onclick = take;
+  function enter() {
+    if (!doomed()) { location.hash = 'lobby'; return; }
+    phase = 'table'; busy = false; clearInterval(beat);
+    pose.hidden = true; pose.classList.remove('jit'); dimEl.classList.remove('on'); room.classList.remove('selfaim');
+    gun.hidden = false; meL.hidden = meR.hidden = false;
+    requestAnimationFrame(() => { place(); room.classList.add('myturn'); });
+    setCue('Take the gun');
+  }
+  function leave() { clearInterval(beat); }
+  function key(e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); phase === 'table' ? take() : pull(); } }
+  addEventListener('resize', () => { if (!V.hidden) place(); });
+  App.games.end = { enter, leave, key };
+  // the way in shows up only when there is no other way
+  function show() { const on = doomed(); $$('.nav-end,.tile-end').forEach(e => { e.hidden = !on; }); }
+  App.on(show); setTimeout(show, 0);
+  // after the shot the page starts again from black
+  try { if (sessionStorage.getItem('tilt-again')) { sessionStorage.removeItem('tilt-again'); const f = $('#fade'); f.classList.add('on'); f.style.transition = 'none'; f.style.opacity = 1; setTimeout(() => App.fadeIn(2400, 8), 700); } } catch (e) {}
+  return { doomed };
+})();
+
+</script>
+<script>
+'use strict';
 /* Lobby: the three dealers in the dark, the wallet, and the doors to every table */
 (() => {
   const V = $('#v-lobby');
@@ -6084,6 +6393,7 @@ const DurakAI = (() => {
       </div>
     </div>
     <div class="tiles">
+      ${tile('end', 'End It All', 'No money. Nobody will give you any. There is only one way out.', '', '<div class="art-end" id="lb-end"></div>')}
       ${tile('blackjack', 'Blackjack', 'Five hands against one of three dealers. Split, double, insure.', '3 dealers', '<div class="art-bj" id="lb-bj"></div>')}
       ${tile('durak', 'Durak', 'Podkidnoy, one on one, 36 cards. Do not be the fool.', '3 dealers', '<div class="art-dk" id="lb-dk"></div>')}
       ${tile('rr', 'Russian Roulette', 'A shotgun, red shells, grey shells. Stake $1,000 or more.', 'up to 3.5×', `<div class="art-rr" id="lb-rr"></div>`)}
@@ -6108,6 +6418,8 @@ const DurakAI = (() => {
   const cardsOn = (el, list) => list.forEach(([r, s, x, y, rot]) => { const c = { r, s }; const e = Cards.make(c, true); e.style.setProperty('--cw', '58px'); e.style.setProperty('--ch', '81px'); e.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; el.appendChild(e); });
   cardsOn($('#lb-bj'), [['A', 'S', 196, 108, -8], ['K', 'H', 236, 104, 7]]);
   cardsOn($('#lb-dk'), [['6', 'H', 170, 112, -16], ['9', 'C', 200, 104, -5], ['Q', 'D', 230, 102, 6], ['A', 'S', 260, 108, 16]]);
+  { const t = $('.tiles a[href="#end"]'); t.classList.add('tile-end'); t.hidden = !EndItAll.doomed();
+    const g = new Image(); g.src = RR_ART.gunSide; g.className = 'pix'; g.style.cssText = 'width:256px;height:48px;position:absolute;left:50%;top:112px;margin-left:-128px;transform:rotate(-4deg)'; $('#lb-end').appendChild(g); }
   const ni = $('#lb-nick');
   if (!App.S.nick) { App.S.nick = 'Player' + (100 + Math.random() * 900 | 0); App.save(); }
   ni.value = App.S.nick;
