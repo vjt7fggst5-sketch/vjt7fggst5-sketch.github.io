@@ -7,7 +7,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 const keep = (key, r) => { if (r && (r.ok || r.type === 'opaque')) { const q = r.clone(); return caches.open(C).then(c => c.put(key, q)).then(() => r, () => r); } return r; };
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
-  if (q.method !== 'GET') return;
+  if (q.method !== 'GET' || /version\.txt$/.test(u.pathname) || /^\?u=/.test(u.search)) return;   // questions about new versions go straight to the internet
   if (q.mode === 'navigate') {
     // on a bad connection the saved page opens after four seconds, and the new one waits for the next time
     const net = fetch(q, { cache: 'no-cache' }).then(r => keep('./', r));

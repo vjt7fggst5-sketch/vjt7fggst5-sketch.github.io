@@ -1343,14 +1343,36 @@ const Phone = (() => {
     // no page zoom on a double tap or a pinch
     document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('dblclick', e => e.preventDefault());
-    // an app left open for days picks up a new version the next time it is looked at, unless a game is on
-    let away = 0;
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { away = Date.now(); return; }
-      if (app && away && Date.now() - away > 1800000 && App.view === 'lobby' && !App.pending()) location.reload();
-    });
   }
-  return { on, app, ios, table, slide, install, bars, start };
+  /* ---------- new versions ----------
+     A phone keeps an app from the home screen in memory and shows the old page again. So each time the game comes back
+     into view it asks which version is the newest, and changes over as soon as you are in the lobby with nothing at stake. */
+  const VER = 'd5fc37d4'; let found = null, busy = false;
+  const idle = () => App.view === 'lobby' && !App.pending() && !document.querySelector('.gate') && document.getElementById('modal').hidden && !document.hidden;
+  async function newest() { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const v = (await r.text()).trim(); if (!/^[0-9a-f]{8}$/.test(v)) throw 0; return v; }
+  async function change(v) {
+    if (busy) return false; busy = true;
+    try {
+      // the whole new page first, put where the helper finds it, so that the reload cannot bring the old one back
+      const u = 'index.html?u=' + v, r = await fetch(u, { cache: 'no-store' }), t = await r.text(); if (!r.ok || !t.includes(v)) throw 0;
+      if (window.caches) for (const n of await caches.keys()) { const c = await caches.open(n); await c.put('./', new Response(t, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); await c.delete(u); }
+      const g = nav.serviceWorker && await nav.serviceWorker.getRegistration(); if (g) await g.update().catch(() => {});
+      try { sessionStorage.setItem('tilt-tried', v); } catch (e) {}
+      location.reload(); return true;
+    } catch (e) { busy = false; return false; }
+  }
+  const tried = v => { try { return sessionStorage.getItem('tilt-tried') === v; } catch (e) { return false; } };   // never the same change twice: no going round in circles
+  function settle() { if (found && idle() && !tried(found)) change(found); }
+  async function look() { try { const v = await newest(); found = v === VER ? null : v; } catch (e) { return; } settle(); }
+  // the button in the settings
+  async function update() { let v; try { v = await newest(); } catch (e) { return 'offline'; } if (v === VER) return 'newest'; return await change(v) ? 'changing' : 'offline'; }
+  if (/^https?:$/.test(location.protocol)) {
+    addEventListener('load', () => setTimeout(look, 1500));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+    addEventListener('pageshow', e => { if (e.persisted) look(); });
+    addEventListener('hashchange', () => setTimeout(settle, 900));
+  }
+  return { on, app, ios, table, slide, install, bars, start, update };
 })();
 
 </script>
@@ -1833,9 +1855,11 @@ const App = (() => {
     const row = (id, label, v) => `<label for="${id}">${label}</label><input type="range" id="${id}" min="0" max="100" value="${Math.round(v * 100)}"><output id="${id}-o"></output>`;
     modal({ title: 'Settings', body: `<div class="set${S.sound ? '' : ' off'}" id="set"><span>Sound</span><div class="two"><div class="seg" id="set-snd"><button type="button" data-v="1" class="${S.sound ? 'on' : ''}">On</button><button type="button" data-v="0" class="${S.sound ? '' : 'on'}">Off</button></div></div>
       ${row('set-vol', 'Volume', S.vol)}${row('set-amb', 'Music', S.amb)}
-      <span${Phone.app ? ' hidden' : ''}>Screen</span><div class="two"${Phone.app ? ' hidden' : ''}><button class="btn" id="set-fs" type="button">${Phone.on ? 'Add to Home Screen' : isFS() ? 'Exit full screen' : 'Full screen'}</button></div></div>`, actions: [{ label: 'Done', cls: 'gold' }] });
+      <span${Phone.app ? ' hidden' : ''}>Screen</span><div class="two"${Phone.app ? ' hidden' : ''}><button class="btn" id="set-fs" type="button">${Phone.on ? 'Add to Home Screen' : isFS() ? 'Exit full screen' : 'Full screen'}</button></div>
+      <span>Game</span><div class="two"><button class="btn" id="set-up" type="button">Update</button></div></div>`, actions: [{ label: 'Done', cls: 'gold' }] });
     const slide = (id, k) => { const e = $('#' + id), show = () => { e.style.setProperty('--p', e.value + '%'); $('#' + id + '-o').textContent = e.value; }; show(); e.oninput = () => { S[k] = e.value / 100; show(); Snd.apply(); }; e.onchange = () => { save(); if (k === 'vol') Snd.chips(); }; };
     slide('set-vol', 'vol'); slide('set-amb', 'amb');
+    $('#set-up').onclick = async e => { const b = e.currentTarget; Snd.click(); if (App.pending()) return toast('Finish your game first', 'bad'); b.disabled = true; b.textContent = 'Looking…'; const r = await Phone.update(); if (r === 'changing') { b.textContent = 'Updating…'; return; } b.disabled = false; b.textContent = 'Update'; toast(r === 'newest' ? 'You have the newest version' : 'No connection. Try again later.', r === 'newest' ? '' : 'bad'); };
     $$('#set-snd button').forEach(b => b.onclick = () => { setSound(b.dataset.v === '1'); $$('#set-snd button').forEach(x => x.classList.toggle('on', x === b)); $('#set').classList.toggle('off', !S.sound); });
     $('#set-fs').onclick = () => { closeModal(true); if (Phone.on) return Phone.install(); isFS() ? exitFS() : enterFS(); };
   }
