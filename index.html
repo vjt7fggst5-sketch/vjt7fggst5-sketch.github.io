@@ -52,68 +52,6 @@ input{font:inherit}
 body.shake .app{animation:quake .35s}
 @keyframes quake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
 
-/* ---------- shell ---------- */
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100vh}
-.side{display:flex;flex-direction:column;gap:18px;padding:22px 16px 18px;background:var(--dirt),linear-gradient(180deg,#141310,#0a0908);border-right:1px solid #000;box-shadow:inset -1px 0 0 rgba(217,210,189,.06);position:relative;z-index:3}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:0 6px}
-.emblem{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 8px rgba(224,162,74,.35))}
-.logo b{font:700 24px/1 var(--hf);color:var(--amber);display:block;text-shadow:0 0 12px rgba(224,162,74,.45)}
-.logo small{font-size:11px;color:var(--mute);white-space:nowrap}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:4px;color:#a9a390;text-decoration:none;font:500 16px/1 var(--hf);transition:background .2s,color .2s;position:relative}
-.nav a svg{width:18px;height:18px;flex:none;opacity:.8}
-.nav a:hover{background:rgba(217,210,189,.05);color:var(--bone)}
-.nav a.on{background:rgba(224,162,74,.1);color:var(--amber);text-shadow:0 0 10px rgba(224,162,74,.5)}
-.nav a.on::before{content:"▸";position:absolute;left:-6px;color:var(--amber)}
-.nav-cash{margin-top:8px;border-top:1px dashed rgba(217,210,189,.12);padding-top:14px!important}
-.nav-cash i{margin-left:auto;font:400 18px var(--led);color:#ffb3a8;background:rgba(179,38,30,.3);padding:0 7px;border-radius:3px}
-.nav-cash i:empty{display:none}
-.wallet{margin-top:auto;background:linear-gradient(180deg,#0b0a08,#151310);border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(217,210,189,.08),inset 0 8px 20px rgba(0,0,0,.6);border-radius:6px;padding:12px 14px}
-.wl{font-size:11px;color:var(--mute);text-transform:uppercase}
-.wv{display:block;font:400 46px/1 var(--led);color:var(--amber);margin:2px 0 8px;text-shadow:0 0 14px rgba(224,162,74,.55);transition:transform .25s,color .25s}
-.wv.up{transform:scale(1.06);color:#ffd38a}.wv.down{color:var(--red2);text-shadow:0 0 14px rgba(224,71,60,.6)}
-.wrow{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:2px 0}
-.wrow b{color:var(--ink);font-weight:600}
-.wrow b.neg{color:var(--red2)}
-.side-btns{display:flex;flex-direction:column;gap:2px}
-.snd{display:flex;align-items:center;gap:10px;color:var(--mute);padding:8px 12px;border-radius:4px;font-size:12px;text-transform:uppercase}
-.snd svg{width:18px;height:18px}.snd:hover{color:var(--ink);background:rgba(255,255,255,.04)}
-
-.stage{overflow:auto;position:relative;background:radial-gradient(900px 620px at 58% 32%,rgba(224,162,74,.10),transparent 70%),var(--bg)}
-.view{position:relative;padding:14px 30px 24px;max-width:1320px;margin:0 auto;animation:viewin .5s ease-out}
-@keyframes viewin{from{opacity:0;filter:brightness(2) blur(2px)}}
-.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:10px}
-.vh h1{font-size:30px;font-weight:700;color:var(--bone);text-shadow:2px 0 rgba(179,38,30,.55),-2px 0 rgba(90,170,160,.35)}
-.vh p{margin:2px 0 0;color:var(--mute);font-size:13px}
-.vh .btn{flex:none}
-
-/* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:4px;font:600 16px/1 var(--hf);background:linear-gradient(180deg,#24221d,#16140f);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(217,210,189,.12),0 2px 0 #000;color:var(--bone);transition:transform .1s,filter .2s;white-space:nowrap}
-.btn:hover:not(:disabled){filter:brightness(1.35)}
-.btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(217,210,189,.12)}
-.btn.gold{background:linear-gradient(180deg,#f0b55a,#c07f26 60%,#8d5815);color:#1a0f00;box-shadow:inset 0 1px 0 #ffd68f,0 2px 0 #3a2305,0 0 22px rgba(224,162,74,.25)}
-.btn.green{background:linear-gradient(180deg,#7c9a4e,#4c6a2a);color:#0d1405;box-shadow:inset 0 1px 0 #b9d38a,0 2px 0 #1b2809}
-.btn.red{background:linear-gradient(180deg,#c9372d,#7f1712);color:#fff1e8;box-shadow:inset 0 1px 0 #ff8d80,0 2px 0 #2b0503,0 0 20px rgba(179,38,30,.35)}
-.btn.big{min-height:58px;font-size:22px;padding:0 30px}
-.btn.ghost{background:transparent;box-shadow:none;border-color:rgba(217,210,189,.15)}
-.k{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:3px;font:600 11px "TiltDigits","Pixelify Sans";background:rgba(0,0,0,.3);border:1px solid rgba(0,0,0,.3);opacity:.85}
-
-/* ---------- chips & bet panel ---------- */
-.chip{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
-.tray{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:6px;background:var(--dirt),linear-gradient(180deg,#1a1713,#0c0b09);box-shadow:inset 0 3px 10px rgba(0,0,0,.85),0 1px 0 rgba(217,210,189,.06)}
-.chipbtn{width:60px;height:60px;border-radius:50%;transition:transform .15s}
-.chipbtn:hover:not(:disabled){transform:translateY(-4px)}
-.chipbtn.sel{transform:translateY(-8px);filter:drop-shadow(0 0 10px rgba(224,162,74,.8))}
-.bp{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.bp-amt{min-width:120px}
-.bp-amt span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase}
-.bp-amt b{font:400 42px/1 var(--led);color:var(--amber);text-shadow:0 0 12px rgba(224,162,74,.45)}
-.bp-ops{display:flex;gap:6px}
-.bp-ops .btn{min-height:38px;padding:0 12px;font-size:14px}
-.bp.locked .tray,.bp.locked .bp-ops{opacity:.35;pointer-events:none}
-.rail{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:16px;padding:14px 18px;border-radius:6px;background:var(--dirt),linear-gradient(180deg,#191712,#0d0c0a);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(217,210,189,.08),0 20px 40px rgba(0,0,0,.6)}
-.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-
 /* ---------- table lamp ---------- */
 .lamp{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(70% 75% at 50% 38%,rgba(255,196,110,.16),transparent 70%),radial-gradient(90% 90% at 50% 45%,var(--felt) 0,var(--felt2) 45%,var(--felt3) 80%,#030504 100%);box-shadow:inset 0 0 120px rgba(0,0,0,.85),0 30px 60px rgba(0,0,0,.7);border:1px solid #000}
 .lamp::before{content:"";position:absolute;inset:0;background:var(--dirt);opacity:.9;pointer-events:none;mix-blend-mode:multiply}
@@ -144,30 +82,6 @@ body.shake .app{animation:quake .35s}
 .card.shake .ci{animation:cshake .35s}
 @keyframes cshake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
-/* ---------- lobby ---------- */
-.hero{position:relative;overflow:hidden;border-radius:8px;padding:40px 44px 28px;background:radial-gradient(60% 90% at 72% 0,rgba(255,196,110,.22),transparent 70%),linear-gradient(180deg,#14120e,#070605);border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(217,210,189,.07),0 30px 60px rgba(0,0,0,.6)}
-.hero::after{content:"";position:absolute;inset:0;background:var(--dirt);opacity:.8;pointer-events:none;mix-blend-mode:multiply}
-.hero-lamp{position:absolute;right:90px;top:-10px;width:300px;height:380px;pointer-events:none;z-index:1}
-.hero-in{position:relative;z-index:2;max-width:600px}
-.hero h1{font-size:120px;letter-spacing:.04em;font-weight:700;color:var(--bone);text-shadow:3px 0 rgba(179,38,30,.6),-3px 0 rgba(90,170,160,.3)}
-.hero h1 em{font-style:normal;color:var(--amber);text-shadow:0 0 24px rgba(224,162,74,.6)}
-.lede{font-size:16px;color:#a9a390;margin:14px 0 0;max-width:46ch}
-.hero-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
-.hero-stats div{background:rgba(0,0,0,.5);border:1px solid rgba(217,210,189,.1);border-radius:4px;padding:10px 14px}
-.hero-stats span{font-size:11px;color:var(--mute);text-transform:uppercase}
-.hero-stats b{display:block;font:400 30px/1.05 var(--led);color:var(--amber);white-space:nowrap}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
-.tile{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border-radius:6px;overflow:hidden;background:linear-gradient(180deg,#13110e,#0a0908);border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(217,210,189,.07);transition:transform .25s,box-shadow .25s}
-.tile:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(224,162,74,.45),0 0 40px rgba(224,162,74,.12),0 24px 48px rgba(0,0,0,.6)}
-.tile:hover .art{filter:brightness(1.15)}
-.tile .art{height:196px;position:relative;overflow:hidden;transition:filter .3s}
-.tile .art::after{content:"";position:absolute;inset:0;background:var(--dirt);mix-blend-mode:multiply;opacity:.9;pointer-events:none}
-.tile .art svg{width:100%;height:100%;display:block}
-.tile .tx{padding:12px 16px 16px;border-top:1px solid rgba(0,0,0,.8)}
-.tile h3{font-size:28px;font-weight:700;color:var(--bone)}
-.tile p{margin:4px 0 0;color:var(--mute);font-size:13px}
-.tile .ttag{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.7);color:var(--amber);font:400 15px var(--hf);padding:2px 9px;border-radius:3px;border:1px solid rgba(224,162,74,.3)}
-
 /* ---------- overlays ---------- */
 #fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
 #toasts{position:fixed;top:110px;right:22px;display:flex;flex-direction:column;gap:8px;z-index:60;pointer-events:none}
@@ -194,21 +108,6 @@ body.shake .app{animation:quake .35s}
 .mbox td{padding:5px 0;border-bottom:1px dashed rgba(217,210,189,.1)}
 .mbox td:last-child{text-align:right;color:var(--amber);font:400 24px var(--led)}
 
-/* ---------- narrow screens ---------- */
-@media (max-width:900px){
-  body{overflow:auto}
-  .app{grid-template-columns:1fr;height:auto}
-  .side{flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px;gap:10px;position:sticky;top:0}
-  .nav{flex-direction:row;overflow-x:auto;order:3;width:100%}
-  .nav a span{display:none}.nav a.on::before{display:none}.nav-cash{margin:0;border:0;padding-top:9px!important}
-  .wallet{margin:0 0 0 auto;padding:6px 12px}.wv{font-size:30px;margin:0}.wrow,.wl{display:none}
-  .snd span{display:none}
-  .stage{overflow:visible}
-  .view{padding:18px 14px 40px}
-  .tiles{grid-template-columns:minmax(0,1fr)}
-  .hero{padding:28px 22px}.hero h1{font-size:58px}.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-lamp{display:none}
-}
-
 /* ---------- Undertale-style dialogue box ---------- */
 .say{position:absolute;z-index:20;background:#000;border:4px solid #fff;color:#fff;font:500 20px/1.35 var(--hf);padding:12px 18px;min-width:220px;max-width:460px;box-shadow:0 0 0 2px #000;image-rendering:pixelated}
 .say::before{content:"* ";}
@@ -219,28 +118,9 @@ body.shake .app{animation:quake .35s}
 #fade.on{pointer-events:all}
 
 .fit{width:1150px;transform-origin:0 0}
-.vh{margin-bottom:8px}
-/* ---------- money in every game ---------- */
-.vh{align-items:center}
-.vh-r{display:flex;align-items:center;gap:14px}
-.mhud{display:flex;flex-direction:column;align-items:flex-end;background:#000;border:3px solid #fff;padding:3px 14px 5px;min-width:150px}
-.mhud span{font:600 11px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.mhud b{font:400 38px/1 var(--led);color:#ffd27a;text-shadow:0 0 12px rgba(224,162,74,.5)}
-.mhud.debt{display:none;border-color:var(--red2)}.mhud.debt.on{display:flex}.mhud.debt b{color:#ff8a7a}
-/* typed bet */
-.bp-amt{cursor:text}
-.bp-amt span i{font-style:normal;color:#5d594c;margin-left:4px}
-.bp-field{display:flex;align-items:center;gap:2px;font:400 42px/1 var(--led);color:var(--amber);background:#000;border:2px solid #3a342a;padding:2px 10px;margin-top:2px}
-.bp-field:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(224,162,74,.25)}
-.bp-in{width:150px;background:transparent;border:0;outline:0;font:400 42px/1 var(--led);color:var(--amber);text-shadow:0 0 12px rgba(224,162,74,.45);padding:0}
-.bp-in:disabled{opacity:.6}
 /* toasts */
 .toast.bump{animation:tbump .25s}@keyframes tbump{50%{transform:scale(1.06)}}
 .toast.stop{background:#2a0503;border:3px solid var(--red2);color:#fff;font:700 26px var(--hf);letter-spacing:.06em;padding:14px 22px}
-.nick{display:inline-flex;align-items:center;gap:12px;margin-top:16px;background:#000;border:3px solid #fff;padding:8px 14px}
-.nick span{font:600 12px var(--hf);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
-.nick input{background:none;border:0;outline:0;color:#ffd27a;font:700 26px var(--hf);width:240px}
-.nick i{font:500 11px var(--hf);color:#5d594c;font-style:normal}
 .art-rr,.art-mp{position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 20%,rgba(255,190,110,.18),transparent 70%),#0b0806}
 .art-rr{background:radial-gradient(60% 70% at 50% 20%,rgba(255,190,110,.18),transparent 70%),linear-gradient(transparent 40%,#21160d 40%),#0b0806}
 canvas.pix,img.pix{image-rendering:pixelated}
@@ -453,15 +333,6 @@ canvas.phand{filter:drop-shadow(0 -6px 12px rgba(0,0,0,.6)) brightness(.8)}
 
 /* ---------- lobby ---------- */
 canvas.pix,img.pix{image-rendering:pixelated}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:20px;align-items:end}
-.hero-in{grid-column:1;grid-row:1;align-self:center}
-.hero-dealers{grid-column:2;grid-row:1/3;display:flex;align-items:flex-end;gap:4px;position:relative;z-index:2;margin:-20px -20px -28px 0;padding-top:20px}
-.hero-dealers::before{content:"";position:absolute;inset:-140px -20px 0 0;background:radial-gradient(46% 78% at 50% 0,rgba(255,196,110,.2),rgba(255,196,110,.07) 55%,transparent 100%);pointer-events:none}   /* the lamp's light, from the very top, fading out before any edge */
-.hd{position:relative;display:flex;flex-direction:column;align-items:center}
-.hd span{position:absolute;bottom:12px;font:700 15px var(--hf);color:var(--bone);display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 0 #000}
-.hd span i{font-style:normal;font-weight:500;font-size:12px;color:var(--mute)}
-.hd-sack span i{color:var(--sick)}.hd-pale span i{color:var(--amber)}.hd-tv span i{color:var(--red2)}
-.hero-stats{grid-column:1;grid-row:2}
 .tile .art{background:radial-gradient(60% 80% at 50% 0,rgba(255,190,110,.18),transparent 70%),#080706}
 .art-bj,.art-dk,.art-sl,.art-cs{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
 .art-bj canvas,.art-dk canvas{margin-left:-120px;margin-top:4px}
@@ -663,6 +534,297 @@ img.rattle{animation:rattle .11s steps(2) infinite}
 .mp-net[hidden]{display:none}
 
 </style>
+<style>
+/* ---------- the interface: one dark wooden frame around the games ----------
+   Everything you press is a cut-corner pixel block, every panel is the same stained wood, money is always top right. */
+:root{
+  --wood:#15100b;--wood2:#1e1710;--wood3:#2a2016;--edge:#3d2d1b;--edge2:#5b4327;
+  --mute:#a89f86;--dim:#7d745f;--gold1:#f3c066;--gold2:#d9973a;--gold3:#7e4f15;
+}
+body{font-size:16px}
+.pi{display:block;width:100%;height:100%}
+.app{display:grid;grid-template-columns:132px minmax(0,1fr);height:100vh}
+.col{display:flex;flex-direction:column;min-height:0;height:100vh}
+
+/* left: every room, one press away */
+.side{display:flex;flex-direction:column;background:var(--wood);border-right:3px solid #000;box-shadow:inset -3px 0 0 var(--edge);position:relative;z-index:3;height:100vh;padding:0 9px 8px 6px}
+.logo{display:block;text-align:center;text-decoration:none;font:700 34px/64px var(--hf);color:var(--amber);letter-spacing:.06em;text-shadow:3px 0 rgba(179,38,30,.55),-3px 0 rgba(90,170,160,.25)}
+.nav{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px}
+.nav a,.nav button{flex:1 1 0;min-height:44px;max-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--mute);text-decoration:none;font:500 13px/1 var(--hf);white-space:nowrap;position:relative}
+.nav [data-i]{width:32px;height:32px;flex:none}
+.nav a:hover,.nav button:hover{color:var(--bone);background:var(--wood2)}
+.nav a.on{color:#1d1204;background:var(--gold2);box-shadow:inset 0 3px 0 var(--gold1),inset 0 -4px 0 #a86f22}
+.nav a.on:hover{color:#1d1204}
+.nav a:focus-visible,.nav button:focus-visible{outline-offset:-3px}
+.nav .nav-cash{margin-bottom:auto}
+.nav a.nav-end{color:#e0574b}
+.nav a.nav-end.on{background:#8e1f17;color:#fff;box-shadow:inset 0 3px 0 #d4483b,inset 0 -4px 0 #5d100b}
+@media (max-height:760px){.nav [data-i]{width:24px;height:24px}.nav a,.nav button{gap:3px;min-height:38px}.logo{font-size:28px;line-height:48px}}
+
+/* top: where you are, what you have */
+.top{flex:none;height:64px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--wood);border-bottom:3px solid #000;box-shadow:inset 0 -3px 0 var(--edge);position:relative;z-index:3}
+.top h1{font-size:30px;color:var(--bone);white-space:nowrap}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.sq{width:40px;height:40px;padding:8px;color:var(--mute);background:var(--wood3);box-shadow:inset 0 2px 0 rgba(255,230,180,.09),inset 0 -3px 0 rgba(0,0,0,.4),0 -2px 0 #000,0 2px 0 #000,-2px 0 0 #000,2px 0 0 #000}
+.sq:hover{color:var(--gold1);background:#382a1c}
+.sq:active{transform:translateY(2px)}
+.sq[hidden]{display:none}
+.cash,.owe{display:flex;flex-direction:column;justify-content:center;height:52px;position:relative;text-decoration:none;text-align:right}
+.cash span,.owe span{font:500 13px/1 var(--hf);color:var(--mute)}
+.cash b{font:400 38px/.92 var(--led);color:#ffd27a;text-shadow:0 0 12px rgba(224,162,74,.4);min-width:130px}
+.cash b.up{animation:cup .5s steps(4)}.cash b.down{animation:cdn .5s steps(4)}
+@keyframes cup{30%{color:#fff3cf;transform:translateY(-3px)}}@keyframes cdn{30%{color:#ff6a5a;transform:translateY(3px)}}
+.cash em{position:absolute;right:0;top:100%;margin-top:6px;font:400 26px/1 var(--led);font-style:normal;color:#ffd27a;opacity:0;pointer-events:none;text-shadow:0 2px 0 #000,0 0 8px #000}
+.cash em.neg{color:#ff8a7a}.cash em.go{animation:dgo 1.8s ease-out}
+@keyframes dgo{0%{opacity:0;transform:translateY(-10px)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+.owe[hidden]{display:none}
+.owe{padding-right:16px;border-right:3px solid var(--edge)}
+.owe b{font:400 28px/.95 var(--led);color:#ff8a7a}
+.owe:hover b{color:#ffb7ad}
+.owe-bar{display:block;height:5px;background:#000;margin-top:2px}.owe-bar i{display:block;height:100%;background:#c8822e}.owe-bar i.hot{background:#d63a2c}
+
+.stage{flex:1;min-height:0;overflow:auto;position:relative;display:grid;justify-items:center;align-items:safe center;background:radial-gradient(900px 620px at 50% 24%,rgba(224,162,74,.09),transparent 70%),var(--bg)}
+.view{position:relative;padding:12px 0;max-width:1320px;width:100%;animation:viewin .45s ease-out}
+.view[hidden]{display:none}
+@keyframes viewin{from{opacity:0;filter:brightness(1.8)}}
+.vh{display:none}
+.fit{width:1150px;transform-origin:0 0}
+#v-lobby .fit{width:1320px}
+
+/* ---------- things you press ---------- */
+.btn{--f:#2b2118;--hi:rgba(255,226,170,.14);--lo:rgba(0,0,0,.42);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;margin:3px;font:600 17px/1 var(--hf);color:var(--bone);background:var(--f);white-space:nowrap;
+  box-shadow:inset 0 3px 0 var(--hi),inset 0 -4px 0 var(--lo),0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000;transition:filter .12s}
+.btn:hover:not(:disabled){filter:brightness(1.2)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 0 var(--lo),0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000}
+.btn:disabled{opacity:1;color:#6e6452;--f:#1a140e;--hi:rgba(255,226,170,.05)}
+.btn[hidden]{display:none}
+.btn.gold{--f:#dc9b3d;--hi:#f9d58c;--lo:#a56a1f;color:#1d1204}
+.btn.green{--f:#5f8038;--hi:#94b862;--lo:#3d5722;color:#f4ffe2}
+.btn.red{--f:#a92a20;--hi:#dc5a4b;--lo:#6d140d;color:#fff1e8}
+.btn.gold:disabled,.btn.green:disabled,.btn.red:disabled{--f:#1f1810;--hi:rgba(255,226,170,.06);--lo:rgba(0,0,0,.35);color:#6e6452}
+.btn.big{min-height:58px;font-size:22px;padding:0 26px}
+.btn.ghost{--f:#15100b;--hi:rgba(255,226,170,.06);color:var(--mute)}
+.btn.small{min-height:34px;font-size:15px;padding:0 12px}
+.k{display:inline-block;padding:3px 6px;font:600 12px/1 var(--hf);background:rgba(0,0,0,.24);color:inherit;opacity:.8}
+.btn:disabled .k{opacity:.5}
+
+/* ---------- the bar under every table: the bet on the left, what you can do on the right ---------- */
+.rail{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:92px;margin-top:12px;padding:10px 16px;background:var(--wood);box-shadow:inset 0 0 0 3px var(--edge),0 0 0 3px #000}
+.bj .rail,.dk .rail{margin-top:12px}
+.acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+.bp{display:flex;align-items:center;gap:14px}
+.bp-amt{cursor:text}
+.bp-amt>span:first-child{display:block;font:500 13px/1 var(--hf);color:var(--mute);margin-bottom:4px;white-space:nowrap}
+.bp-amt span i{display:none}
+.bp-field{display:flex;align-items:center;gap:2px;font:400 38px/1 var(--led);color:#ffd27a;background:#070503;box-shadow:inset 0 0 0 3px var(--edge2);padding:4px 12px}
+.bp-field:focus-within{box-shadow:inset 0 0 0 3px var(--amber)}
+.bp-in{width:118px;background:transparent;border:0;outline:0;font:400 38px/1 var(--led);color:#ffd27a;padding:0}
+.chip{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
+.tray{display:flex;gap:4px;align-items:center}
+.chipbtn{width:56px;height:56px;border-radius:50%;padding:0;transition:transform .12s}
+.chipbtn:hover:not(:disabled){transform:translateY(-4px)}
+.chipbtn:active{transform:translateY(0)}
+.chipbtn.sel{transform:translateY(-6px);filter:drop-shadow(0 0 8px rgba(255,210,122,.85))}
+.bp-ops{display:grid;grid-template-columns:auto auto;gap:4px}
+.bp-ops .btn{min-height:32px;font-size:15px;padding:0 12px;margin:2px;box-shadow:inset 0 2px 0 var(--hi),inset 0 -3px 0 var(--lo),0 -2px 0 #000,0 2px 0 #000,-2px 0 0 #000,2px 0 0 #000}
+.bp.locked .tray,.bp.locked .bp-ops{display:none}
+.bp.locked .bp-field{box-shadow:inset 0 0 0 3px var(--edge)}
+
+/* ---------- lobby ---------- */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);height:246px;overflow:hidden;padding:0 0 0 40px;background:linear-gradient(180deg,#17120c,#080605);box-shadow:inset 0 0 0 3px var(--edge),0 0 0 3px #000}
+.hero-in{align-self:center;position:relative;z-index:2}
+.hero h1{font-size:112px;letter-spacing:.04em;line-height:.9}
+.hero h1 em{font-style:normal;color:var(--amber);text-shadow:4px 0 rgba(179,38,30,.55),-4px 0 rgba(90,170,160,.25),0 0 30px rgba(224,162,74,.4)}
+.nick{display:inline-flex;align-items:center;gap:12px;margin-top:20px;background:#070503;box-shadow:inset 0 0 0 3px var(--edge2);padding:10px 16px}
+.nick:focus-within{box-shadow:inset 0 0 0 3px var(--amber)}
+.nick span{font:500 14px var(--hf);color:var(--mute)}
+.nick input{background:none;border:0;outline:0;color:#ffd27a;font:700 24px var(--hf);width:210px;padding:0}
+.hero-dealers{display:flex;align-items:flex-end;height:246px;gap:14px;position:relative;z-index:2;padding-right:34px;margin:0}
+.hero-dealers::before{content:"";position:absolute;inset:-100px -40px 0 -60px;background:radial-gradient(46% 78% at 50% 0,rgba(255,196,110,.22),rgba(255,196,110,.07) 55%,transparent 100%);pointer-events:none}
+.hd{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:-34px}
+.hd span{position:absolute;bottom:46px;font:700 17px/1.1 var(--hf);color:var(--bone);display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 0 #000,0 0 6px #000}
+.hd span i{font-style:normal;font-weight:500;font-size:14px}
+.hd-sack span i{color:var(--sick)}.hd-pale span i{color:var(--amber)}.hd-tv span i{color:#f0685b}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:21px}
+.tile{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--wood);box-shadow:inset 0 0 0 3px var(--edge),0 0 0 3px #000;transition:transform .14s}
+.tile[hidden]{display:none}
+.tile:hover,.tile:focus-visible{box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 3px #000;transform:translateY(-4px);outline:0}
+.tile .art{height:180px;margin:3px 3px 0;position:relative;overflow:hidden}
+.tile .art>*{position:absolute;inset:0}
+.tile .art::after{content:"";position:absolute;inset:0;background:var(--dirt);mix-blend-mode:multiply;opacity:.7;pointer-events:none}
+.tile .art svg{width:100%;height:100%;display:block}
+.tile .tx{padding:11px 16px 14px}
+.tile .th{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tile h3{font-size:21px;color:var(--bone);white-space:nowrap}
+.tile:hover h3{color:var(--gold1)}
+.tile .ttag{font:500 14px/1 var(--hf);color:var(--amber);white-space:nowrap}
+.tile p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.3}
+.tile-end{box-shadow:inset 0 0 0 3px #6d1a12,0 0 0 3px #000}
+.tile-end:hover,.tile-end:focus-visible{box-shadow:inset 0 0 0 3px #d63a2c,0 0 0 3px #000}
+.tile-end h3,.tile-end:hover h3{color:#f0685b}
+.art-bj canvas,.art-dk canvas{margin-top:-8px}
+
+/* ---------- pick a dealer ---------- */
+.pk-head{display:none}
+.booths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:3px}
+.booth{position:relative;display:flex;flex-direction:column;text-align:left;border-radius:0;padding:0;overflow:hidden;background:var(--wood);border:0;box-shadow:inset 0 0 0 3px var(--edge),0 0 0 3px #000;transition:transform .14s;cursor:pointer}
+.booth:hover,.booth:focus-visible{transform:translateY(-4px);box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 3px #000;outline:0}
+.booth.b-tv:hover,.booth.b-tv:focus-visible{box-shadow:inset 0 0 0 3px #d63a2c,0 0 0 3px #000}
+.pk-art{flex:1;height:auto;min-height:330px;margin:3px 3px 0;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;border:0;position:relative;
+  background:linear-gradient(transparent calc(100% - 62px),#3a2616 0 calc(100% - 56px),#1f3e2c 0 calc(100% - 54px),#1a3525 0),radial-gradient(62% 74% at 50% 0,rgba(255,196,110,.24),rgba(255,196,110,.06) 58%,transparent 78%),#050403}
+.pk-art canvas{display:block;flex:none;margin-bottom:-6px}
+.pk-tx{flex:none;padding:16px 20px 6px;min-height:176px}
+.pk-tx .pk-n{display:flex;align-items:baseline;justify-content:space-between}
+.pk-tx h3{font-size:30px;color:var(--bone);margin:0}
+.diff{display:inline;border:0;padding:0;font:600 17px var(--hf)}
+.d-sack{color:var(--sick)}.d-pale{color:var(--amber)}.d-tv{color:#f0685b}
+.pk-tx p{margin:8px 0 6px;color:#c4bba2;font-size:16px;line-height:1.35}
+.pk-tx small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.booth .btn{margin:6px 20px 20px;pointer-events:none;min-height:52px;font-size:19px}
+.rr-stake{margin-top:15px}
+.rr-stake .bp{justify-content:center;gap:24px;padding:10px 16px;background:var(--wood);box-shadow:inset 0 0 0 3px var(--edge),0 0 0 3px #000}
+.rr-stake>div{flex:1}
+
+/* ---------- rooms ---------- */
+.room,.slroom,.rlroom,.crroom,.cashroom{border-radius:0;border:0;box-shadow:0 0 0 3px #000}
+.rlroom{box-shadow:inset 0 0 120px rgba(0,0,0,.85),0 0 0 3px #000}
+.rl-info{font-size:16px}.rl-stats{font-size:15px}
+.rl-ops{display:grid;grid-template-columns:auto auto;gap:4px}
+.rl-ops .btn{min-height:32px;font-size:15px;padding:0 14px;margin:2px;box-shadow:inset 0 2px 0 var(--hi),inset 0 -3px 0 var(--lo),0 -2px 0 #000,0 2px 0 #000,-2px 0 0 #000,2px 0 0 #000}
+.rr-rail .rr-pot{gap:2px 14px;font-size:15px}
+.crroom{grid-template-columns:auto 300px;gap:26px}
+.cr-auto{font-size:16px;white-space:nowrap}.cr-auto input{border:0;box-shadow:inset 0 0 0 3px #2c4a34;width:96px;height:44px}
+.cr-pot span{font-size:15px}
+.cr-hist i{border-width:0;box-shadow:inset 0 0 0 2px #4a2019;font-size:20px;padding:3px 9px}.cr-hist i.hi{box-shadow:inset 0 0 0 2px #24573a}
+
+.pc-sub,.paycard em{font-size:14px}.pc-lines{font-size:15px}.pc-note{font-size:16px}.pc-keys{font-size:14px}
+.led span{font-size:10px;color:#a04a3a}
+
+/* ---------- cashier ---------- */
+.cs-panel{gap:12px}
+.cs-owes{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.cs-owes span{font:500 15px/1 var(--hf);color:var(--mute)}
+.cs-owes b{display:block;font:400 60px/.9 var(--led);color:#ffd27a;margin-top:6px}.cs-owes b.neg{color:#ff8a7a}
+.cs-owes>span{text-align:right;line-height:1.4}
+.cs-bar{position:relative;height:16px;background:#070503;border:0;box-shadow:inset 0 0 0 3px var(--edge2)}
+.cs-bar>i{position:absolute;left:3px;top:3px;bottom:3px;height:auto;max-width:calc(100% - 6px)}
+.cs-bar em{position:absolute;left:50%;top:-4px;bottom:-4px;width:3px;background:#d63a2c}
+.cs-terms{margin:0;color:var(--mute);font-size:15px;line-height:1.4}
+.cs-terms b{color:#ff9d8f;font-weight:600}
+.cs-h{font-size:18px;margin-top:2px}.cs-h em{font-size:15px;color:var(--mute)}
+.lnb{border:0;border-radius:0;margin:3px;padding:12px 4px 13px;background:#dc9b3d;color:#1d1204;box-shadow:inset 0 3px 0 #f9d58c,inset 0 -4px 0 #a56a1f,0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000}
+.lnb span{color:#4a2a00;font-size:19px;white-space:nowrap}
+.lnb:disabled{background:#1a140e;color:#6e6452;box-shadow:inset 0 3px 0 rgba(255,226,170,.05),0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000}.lnb:disabled span{color:#5d5443}
+.cs-pay .btn{flex-direction:column;gap:3px;min-height:56px;font-size:16px;padding:6px 4px 8px}.cs-pay small{font:400 19px/1 var(--led)}
+.receipt li{font-size:14px}
+
+/* ---------- multiplayer ---------- */
+.mp-cols{gap:20px;padding:3px}
+.mp-card,.mp-wait{background:var(--wood);border:0;border-radius:0;box-shadow:inset 0 0 0 3px var(--edge),0 0 0 3px #000;padding:28px 30px}
+.mp-card{gap:18px}
+.mp-field>span:first-child{width:126px;font:500 16px/1.2 var(--hf);color:var(--mute);text-transform:none;letter-spacing:0}
+.mp-field input{border:0;box-shadow:inset 0 0 0 3px var(--edge2);background:#070503;padding:10px 14px}
+.mp-field input:focus{box-shadow:inset 0 0 0 3px var(--amber)}
+.mp-field .bp-field input,.mp-field .bp-field input:focus{box-shadow:none;padding:0}
+.seg{gap:0;box-shadow:0 0 0 3px #000;margin:3px}
+.seg button{border:0;border-radius:0;background:#2b2118;color:var(--mute);font-size:15px;padding:12px 13px;box-shadow:inset 0 3px 0 rgba(255,226,170,.08),inset 0 -4px 0 rgba(0,0,0,.4)}
+.seg button+button{border-left:3px solid #000}
+.seg button:hover{color:var(--bone)}
+.seg button.on{background:#dc9b3d;color:#1d1204;box-shadow:inset 0 3px 0 #f9d58c,inset 0 -4px 0 #a56a1f}
+.mp-note{font-size:15px;margin:-8px 0 0}
+.mp-room{border:0;box-shadow:inset 0 0 0 3px var(--edge2);background:#0b0805;font-size:15px;padding:14px 18px}
+.mp-room:hover:not(:disabled){background:var(--wood3);box-shadow:inset 0 0 0 3px var(--gold2)}
+.mp-rooms{flex:1;max-height:none}
+.mp-you{font-size:15px}
+.mp-seat{border:0;border-radius:0;box-shadow:inset 0 0 0 3px var(--edge)}
+.mp-seat b{border:0}.mp-seat span{font-size:14px;text-transform:none;letter-spacing:0}
+.mp-hint{font-size:16px}
+.mp-net{top:74px;border:0;border-radius:0;background:#1d0a06;box-shadow:0 0 0 3px #000,inset 0 0 0 3px #a56a1f;padding:12px 22px;font-size:18px}
+.mp-back{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:3px 3px 20px;padding:14px 20px 14px 26px;background:#2a1a0a;box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 3px #000;font-size:18px;color:var(--bone)}
+.mp-back[hidden]{display:none}
+
+/* ---------- windows over the game ---------- */
+#toasts{top:122px;right:20px}
+.toast{border:0;border-radius:0;background:var(--wood2);font-size:17px;padding:13px 18px;max-width:380px;box-shadow:inset 5px 0 0 var(--dim),0 0 0 3px #000}
+.toast.win{box-shadow:inset 5px 0 0 var(--amber),0 0 0 3px #000}.toast.bad{box-shadow:inset 5px 0 0 #d63a2c,0 0 0 3px #000}
+.toast.stop{border:0;background:#4a0b06}
+.modal{background:rgba(3,2,1,.82)}
+.mbox{width:min(600px,92vw);border:0;border-radius:0;background:var(--wood);box-shadow:inset 0 0 0 3px var(--edge2),0 0 0 4px #000;padding:30px 34px 26px;font-size:17px;animation:mpop .22s steps(4)}
+@keyframes mpop{from{transform:translateY(14px);opacity:0}}
+.mbox h2{font-size:34px;margin-bottom:12px;text-shadow:none}
+.mbox h2.bad{color:#f0685b;text-shadow:none}
+.mbox p,.mbox li{color:#c4bba2;line-height:1.45}
+.mbox li{margin:5px 0}
+.mbox .macts{margin-top:24px;gap:10px}
+.mbox.wide{width:min(860px,94vw)}
+
+/* settings */
+.set{display:grid;grid-template-columns:170px 1fr 58px;gap:20px 18px;align-items:center;margin:20px 0 6px;font-size:18px;color:var(--bone)}
+.set output{font:400 24px/1 var(--led);color:#ffd27a;text-align:right}
+.set .two{grid-column:2/4;display:flex}
+.set input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;cursor:pointer;margin:0}
+.set input[type=range]::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,var(--gold2) var(--p,50%),#070503 0);box-shadow:0 0 0 3px #000}
+.set input[type=range]::-moz-range-track{height:12px;background:linear-gradient(90deg,var(--gold2) var(--p,50%),#070503 0);box-shadow:0 0 0 3px #000}
+.set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:28px;margin-top:-8px;background:var(--bone);box-shadow:inset 0 -4px 0 #a39a80,0 0 0 3px #000}
+.set input[type=range]::-moz-range-thumb{width:18px;height:28px;border:0;border-radius:0;background:var(--bone);box-shadow:inset 0 -4px 0 #a39a80,0 0 0 3px #000}
+.set.off input[type=range]{opacity:.35}
+
+/* the door: first visit */
+.gate{position:fixed;inset:0;z-index:77;display:grid;place-items:center;background:radial-gradient(50% 60% at 50% 34%,rgba(224,162,74,.16),transparent 70%),#050403;text-align:center;transition:opacity .9s steps(7)}
+.gate.out{opacity:0;pointer-events:none}
+.gate h1{font-size:min(190px,24vw);line-height:.9;letter-spacing:.04em;color:var(--amber);text-shadow:6px 0 rgba(179,38,30,.55),-6px 0 rgba(90,170,160,.25),0 0 40px rgba(224,162,74,.35)}
+.gate p{color:var(--mute);font-size:18px;margin:26px 0 24px}
+.gate .macts{display:flex;gap:16px;justify-content:center;margin-top:30px}
+.gate .nick{margin:0}
+
+/* Gene at your table */
+.gv{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:stretch}
+.gv canvas{width:360px;height:276px;image-rendering:pixelated;background:#050403;box-shadow:0 0 0 3px #000;display:block}
+.gv .say{position:static;max-width:none;min-width:0;min-height:120px;font-size:20px}
+.gv p{margin:16px 0 0}
+.gv-acts{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.gv-acts .btn{justify-content:space-between;min-height:58px;font-size:19px}
+.gv-acts .btn small{font:500 16px var(--hf);opacity:.85}
+
+/* the record: a file somebody keeps on you */
+.file{position:relative;display:grid;grid-template-columns:410px 1fr;gap:20px 64px;padding:44px 56px 48px;margin:3px;background:#cdbf9a;color:#2a2216;font-family:"Special Elite",ui-monospace,monospace;box-shadow:0 0 0 3px #000;filter:brightness(.82) sepia(.18)}
+.file::after{content:"";position:absolute;inset:0;background:var(--dirt);mix-blend-mode:multiply;opacity:.85;pointer-events:none}
+.file h2{font:400 40px/1 "Special Elite",ui-monospace,monospace;color:#2a2216}
+.file h3{font:400 23px/1 "Special Elite",ui-monospace,monospace;color:#2a2216;margin:26px 0 6px}
+.file h3:first-child{margin-top:0}
+.file .f-top{grid-column:1/3;display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #2a2216;padding-bottom:14px}
+.file .f-top span{font-size:20px}
+.file dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0;font-size:17px}
+.file dt,.file dd{margin:0;padding:7px 0 5px;border-bottom:1px dashed rgba(42,34,22,.4)}
+.file dd{text-align:right;font-weight:700}
+.file table{width:100%;border-collapse:collapse;font-size:17px}
+.file th{text-align:right;font-weight:400;font-size:15px;padding:0 0 6px;border-bottom:2px solid #2a2216}
+.file td{text-align:right;padding:8px 0 6px;border-bottom:1px dashed rgba(42,34,22,.4)}
+.file th:first-child,.file td:first-child{text-align:left}
+.file .r{color:#8a1a10}.file .g{color:#2f5a1a}
+.file ol{list-style:none;margin:0;padding:0;font-size:16px}
+.file li{padding:7px 0 5px;border-bottom:1px dashed rgba(42,34,22,.4);display:flex;justify-content:space-between;gap:16px}
+.file li b{color:#8a1a10;font-weight:400}
+
+/* ---------- small windows ---------- */
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .col{height:auto;grid-row:1}
+  .side{grid-row:2;height:auto;padding:4px;border:0;box-shadow:inset 0 3px 0 var(--edge)}
+  .logo{display:none}.nav{flex-direction:row;overflow-x:auto}.nav a,.nav button{flex:0 0 auto;width:86px;height:58px}.nav .nav-cash{margin:0}
+  .top{padding:0 10px;gap:8px}.top h1{font-size:20px}.owe,#fs{display:none}.cash b{min-width:0;font-size:30px}
+  .gv{grid-template-columns:1fr}.gate .macts{flex-direction:column}
+}
+/* big screens: the frame grows with the games */
+@media (min-height:980px) and (min-width:1500px){
+  .app{grid-template-columns:164px minmax(0,1fr)}
+  .nav a,.nav button{max-height:86px;font-size:16px;gap:7px}.nav [data-i]{width:40px;height:40px}
+  .logo{font-size:44px;line-height:78px}
+  .top{height:78px;padding:0 28px}.top h1{font-size:38px}.sq{width:50px;height:50px;padding:9px}
+  .cash,.owe{height:66px}.cash span,.owe span{font-size:16px}.cash b{font-size:48px;min-width:160px}.owe b{font-size:35px}
+}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -675,58 +837,51 @@ img.rattle{animation:rattle .11s steps(2) infinite}
   <symbol id="s-D" viewBox="0 0 100 100"><path d="M50 2C60 20 74 36 90 50 74 64 60 80 50 98 40 80 26 64 10 50 26 36 40 20 50 2Z"/></symbol>
   <symbol id="s-S" viewBox="0 0 100 100"><path d="M50 4C38 22 8 38 8 60c0 14 11 23 23 23 8 0 14-4 17-9-1 10-6 18-14 23h32c-8-5-13-13-14-23 3 5 9 9 17 9 12 0 23-9 23-23 0-22-30-38-42-56Z"/></symbol>
   <symbol id="s-C" viewBox="0 0 100 100"><circle cx="50" cy="27" r="20"/><circle cx="27" cy="57" r="20"/><circle cx="73" cy="57" r="20"/><path d="M46 50c0 22-6 34-14 46h36c-8-12-14-24-14-46Z"/><rect x="42" y="40" width="16" height="22"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="i-slots" viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 9v7M10.5 9v7M13.5 9v7M18 9h2.5V5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20.5" cy="4" r="1.8" fill="currentColor"/></symbol>
-  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v5.8M12 15.2V21M3 12h5.8M15.2 12H21M5.6 5.6l4.1 4.1M14.3 14.3l4.1 4.1M18.4 5.6l-4.1 4.1M9.7 14.3l-4.1 4.1" stroke="currentColor" stroke-width="1.2"/></symbol>
-  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="11" height="15" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-10 8 13)"/><rect x="10" y="4" width="11" height="15" rx="1.8" fill="currentColor" opacity=".9" transform="rotate(8 15 11)"/></symbol>
-  <symbol id="i-fan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="7" height="12" rx="1.2" transform="rotate(-28 12 20)"/><rect x="9" y="3" width="7" height="12" rx="1.2" transform="rotate(-8 12 20)"/><rect x="9" y="3" width="7" height="12" rx="1.2" transform="rotate(14 12 20)"/></g><path d="M8 17h9" stroke="currentColor" stroke-width="1.6"/></symbol>
-  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M3 20c6-1 11-5 14-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 4l6-1-1 6-3 1-3-3 1-3Z" fill="currentColor"/></symbol>
-  <symbol id="i-gun" viewBox="0 0 24 24"><path d="M2 10h15l1-2h4v4h-9l-2 2H7l-1 5H3l1-5H2Z" fill="currentColor"/></symbol>
-  <symbol id="i-mp" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M13.5 14.5c.9-.6 1.9-.9 3-.9 2.2 0 4.2 1.7 4.6 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9 12 4l9 5H3Zm2 2v7m4.7-7v7m4.6-7v7M19 11v7M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="M16 8.5c1.4 1 1.4 6 0 7M18.6 6c3 2.6 3 9.4 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
-  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path d="m16.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
 </svg>
 
 <div class="app">
   <aside class="side">
-    <a class="logo" href="#lobby" aria-label="TILT lobby">
-      <svg viewBox="0 0 48 48" class="emblem"><path d="M24 2 44 24 24 46 4 24Z" fill="#1a1712" stroke="#e0a24a" stroke-width="2.5"/><path d="M24 9 37 24 24 39 11 24Z" fill="none" stroke="#b3261e" stroke-width="1" opacity=".8"/><text x="24" y="31" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="22" fill="#e0a24a">T</text></svg>
-      <span><b>TILT</b><small>no windows · no clocks</small></span>
-    </a>
+    <a class="logo" href="#lobby" aria-label="TILT lobby">TILT</a>
     <nav class="nav" id="nav">
-      <a href="#end" data-v="end" class="nav-end" hidden><svg><use href="#i-gun"/></svg><span>End It All</span></a>
-      <a href="#lobby" data-v="lobby"><svg><use href="#i-home"/></svg><span>Lobby</span></a>
-      <a href="#slots" data-v="slots"><svg><use href="#i-slots"/></svg><span>Slots</span></a>
-      <a href="#roulette" data-v="roulette"><svg><use href="#i-wheel"/></svg><span>Roulette</span></a>
-      <a href="#blackjack" data-v="blackjack"><svg><use href="#i-cards"/></svg><span>Blackjack</span></a>
-      <a href="#durak" data-v="durak"><svg><use href="#i-fan"/></svg><span>Durak</span></a>
-      <a href="#rr" data-v="rr"><svg><use href="#i-gun"/></svg><span>Russian Roulette</span></a>
-      <a href="#mp" data-v="mp"><svg><use href="#i-mp"/></svg><span>Multiplayer</span></a>
-      <a href="#crash" data-v="crash"><svg><use href="#i-rocket"/></svg><span>Crash</span></a>
-      <a href="#cashier" data-v="cashier" class="nav-cash"><svg><use href="#i-bank"/></svg><span>Cashier</span><i id="nav-debt"></i></a>
+      <a href="#end" data-v="end" class="nav-end" hidden><i data-i="gun"></i><span>End It All</span></a>
+      <a href="#lobby" data-v="lobby"><i data-i="home"></i><span>Lobby</span></a>
+      <a href="#blackjack" data-v="blackjack"><i data-i="cards"></i><span>Blackjack</span></a>
+      <a href="#durak" data-v="durak"><i data-i="fan"></i><span>Durak</span></a>
+      <a href="#rr" data-v="rr"><i data-i="gun"></i><span>Russian Roulette</span></a>
+      <a href="#slots" data-v="slots"><i data-i="slots"></i><span>Slots</span></a>
+      <a href="#roulette" data-v="roulette"><i data-i="wheel"></i><span>Roulette</span></a>
+      <a href="#crash" data-v="crash"><i data-i="crash"></i><span>Crash</span></a>
+      <a href="#mp" data-v="mp"><i data-i="mp"></i><span>Multiplayer</span></a>
+      <a href="#cashier" data-v="cashier" class="nav-cash"><i data-i="bank"></i><span>Cashier</span></a>
+      <a href="#stats" data-v="stats" class="nav-low"><i data-i="stats"></i><span>Record</span></a>
+      <button type="button" id="t-set"><i data-i="gear"></i><span>Settings</span></button>
     </nav>
-    <div class="wallet">
-      <span class="wl">Balance</span>
-      <b class="wv" id="w-bal">$1,000</b>
-      <div class="wrow"><span>Owed to Gene</span><b id="w-debt">$0</b></div>
-      <div class="wrow"><span>Net worth</span><b id="w-net">$1,000</b></div>
-    </div>
-    <div class="side-btns"><button class="snd" id="fs" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button><button class="snd" id="snd" type="button"><svg><use href="#i-snd"/></svg><span>Sound on</span></button></div>
   </aside>
-
-  <main class="stage" id="stage">
-    <section class="view" id="v-lobby"></section>
-    <section class="view" id="v-slots" hidden></section>
-    <section class="view" id="v-roulette" hidden></section>
-    <section class="view" id="v-blackjack" hidden></section>
-    <section class="view" id="v-durak" hidden></section>
-    <section class="view" id="v-crash" hidden></section>
-    <section class="view" id="v-rr" hidden></section>
-    <section class="view" id="v-mp" hidden></section>
-    <section class="view" id="v-cashier" hidden></section>
-    <section class="view" id="v-end" hidden></section>
-  </main>
+  <div class="col">
+    <header class="top">
+      <h1 id="t-title">Lobby</h1>
+      <button class="sq" id="t-help" type="button" title="How to play" aria-label="How to play" hidden><i data-i="help"></i></button>
+      <div class="top-r">
+        <a class="owe" id="t-owe" href="#cashier" title="Go to the cashier" hidden><span>You owe Gene</span><b id="w-debt">$0</b><i class="owe-bar"><i id="w-debtbar"></i></i></a>
+        <div class="cash"><span>Your money</span><b id="w-bal">$1,000</b><em id="w-delta"></em></div>
+        <button class="sq" id="snd" type="button" title="Sound (M)" aria-label="Sound"></button>
+        <button class="sq" id="fs" type="button" title="Full screen (F)" aria-label="Full screen"><i data-i="full"></i></button>
+      </div>
+    </header>
+    <main class="stage" id="stage">
+      <section class="view" id="v-lobby"></section>
+      <section class="view" id="v-slots" hidden></section>
+      <section class="view" id="v-roulette" hidden></section>
+      <section class="view" id="v-blackjack" hidden></section>
+      <section class="view" id="v-durak" hidden></section>
+      <section class="view" id="v-crash" hidden></section>
+      <section class="view" id="v-rr" hidden></section>
+      <section class="view" id="v-mp" hidden></section>
+      <section class="view" id="v-cashier" hidden></section>
+      <section class="view" id="v-end" hidden></section>
+      <section class="view" id="v-stats" hidden></section>
+    </main>
+  </div>
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -735,6 +890,275 @@ img.rattle{animation:rattle .11s steps(2) infinite}
 <div id="fade"></div>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><div id="mcontent"></div></div></div>
 
+<script>
+'use strict';
+/* The interface icons, drawn on a 16x16 grid: # solid, + half tone. */
+const Icons = (() => {
+  const A = {
+    home: `
+................
+..############..
+..#++++++++++#..
+..#+########+#..
+..#+#......#+#..
+..#+#......#+#..
+..#+#......#+#..
+..#+#......#+#..
+..#+#...##.#+#..
+..#+#...##.#+#..
+..#+#......#+#..
+..#+#......#+#..
+..#+#......#+#..
+..#+#......#+#..
+################
+................`,
+    cards: `
+................
+......#########.
+......#+++++++#.
+.##########+++#.
+.#........#+++#.
+.#.##.....#+++#.
+.#.##.....#+++#.
+.#....#...#+++#.
+.#...###..#+++#.
+.#..#####.#+++#.
+.#..#####.#+++#.
+.#....#...#+++#.
+.#...###..#####.
+.#........#.....
+.##########.....
+................`,
+    fan: `
+................
+.......##.......
+.......##.......
+......####......
+.##...####...##.
+.##...#++#...##.
+..##..#++#..##..
+..###.#++#.###..
+..####++++####..
+..####++++####..
+...###++++###...
+...###++++###...
+................
+..############..
+..############..
+................`,
+    gun: `
+................
+................
+................
+...........##...
+...#############
+..##############
+.######++++##...
+#######++++.....
+####.##.........
+###..###........
+##....##........
+#...............
+................
+................
+................
+................`,
+    mp: `
+................
+...####..####...
+..######+#####..
+..#.##.#+.##.#..
+..######+#####..
+..##..##+#..##..
+...####..####...
+....##....##....
+..######+#####..
+.########+#####.
+.########+#####.
+.########+#####.
+.########+#####.
+.########+#####.
+................
+................`,
+    slots: `
+................
+.############...
+.#..........#.##
+.#.########.#.##
+.#.#......#.#.#.
+.#.#.####.#.#.#.
+.#.#....#.#.###.
+.#.#...#..#.###.
+.#.#..#...#.#...
+.#.#..#...#.#...
+.#.#......#.#...
+.#.########.#...
+.#..........#...
+.#.++.++.++.#...
+.############...
+................`,
+    wheel: `
+.....######.....
+...##+#++#+##...
+..#++#+++++#+#..
+.#+++#+##+#+++#.
+.##+#.####.#+##.
+#+##.######.##+#
+#++.###..###.++#
+#++#.#.##.#.#++#
+#++#.#.##.#.#++#
+#++.###..###.++#
+#+##.######.##+#
+.##+#.####.#+##.
+.#+++#+##+#+++#.
+..#+#++++++#+#..
+...##+#++#+##...
+.....######.....`,
+    crash: `
+................
+.##.........###.
+.#...........##.
+.#..........#.#.
+.#..........#...
+.#.........#....
+.#.........#....
+.#........#.....
+.#.......#......
+.#......##......
+.#.....#........
+.#...##.........
+.#.##...........
+.##.............
+.##############.
+................`,
+    bank: `
+................
+################
+#..............#
+################
+.#..#..#..#..#..
+.#..#..#..#..#..
+.#..#.+++.#..#..
+.#..#+++++#..#..
+.#..#+#+#+#..#..
+.#..#+++++#..#..
+.#..#.+++.#..#..
+.#.+#+++++#+.#..
+.#++#+++++#++#..
+################
+.##############.
+................`,
+    stats: `
+................
+.############...
+.#+#........##..
+.#+#.#####..##..
+.#+#........##..
+.#+#.######.##..
+.#+#........##..
+.#+#.####...##..
+.#+#........##..
+.#+#.######.##..
+.#+#........##..
+.#+#.###....##..
+.#+#........##..
+.#############..
+.############...
+................`,
+    gear: `
+................
+.##..##..##..##.
+.##..##..##..##.
+.++..##..++..++.
+.++.####.++..++.
+.++.####.++..++.
+.++..++.####.++.
+####.++.####.++.
+####.++..++..++.
+.++..++..++.####
+.++..++..++.####
+.++..++..++..++.
+.++..++..++..++.
+.++..++..++..++.
+................
+................`,
+    snd: `
+................
+.......##.......
+......###...#...
+.....####....#..
+.########..#..#.
+.########...#.#.
+.########...#.#.
+.########...#.#.
+.########...#.#.
+.########..#..#.
+.....####....#..
+......###...#...
+.......##.......
+................
+................
+................`,
+    mute: `
+................
+.......##.......
+......###.......
+.....####.......
+.########.#...#.
+.########..#.#..
+.########...#...
+.########..#.#..
+.########.#...#.
+.########.......
+.....####.......
+......###.......
+.......##.......
+................
+................
+................`,
+    full: `
+................
+.#####....#####.
+.#####....#####.
+.##..........##.
+.##..........##.
+.##..........##.
+................
+................
+................
+................
+.##..........##.
+.##..........##.
+.##..........##.
+.#####....#####.
+.#####....#####.
+................`,
+    help: `
+................
+.....######.....
+....########....
+...###....###...
+...###....###...
+..........###...
+.........###....
+.......####.....
+......####......
+......###.......
+......###.......
+................
+......###.......
+......###.......
+................
+................`
+  };
+  // rows of equal cells become one rectangle each, so an icon is a single short path per tone
+  function path(rows, ch) { let d = ''; rows.forEach((r, y) => { for (let x = 0; x < r.length;) { if (r[x] !== ch) { x++; continue; } let n = 1; while (r[x + n] === ch) n++; d += `M${x} ${y}h${n}v1h-${n}z`; x += n; } }); return d; }
+  function svg(name) { const rows = (A[name] || A.help).trim().split('\n'); return `<svg class="pi" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${path(rows, '#')}"/><path fill="currentColor" opacity=".45" d="${path(rows, '+')}"/></svg>`; }
+  const fill = (root = document) => root.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = svg(e.dataset.i); });
+  return { svg, fill, names: Object.keys(A) };
+})();
+
+</script>
 <script>
 'use strict';
 /* Core: state, money, routing, sound, effects, chips, bet panel, modal, toasts */
@@ -746,31 +1170,29 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const App = (() => {
   const MIN_BET = 10, MAX_LOANS = 5, KEY = 'tilt-save';
-  const fresh = () => ({ bal: 1000, best: 1000, rounds: 0, bigWin: 0, debt: 0, loans: 0, life: 0, repaid: 0, ledger: [], tick: 0, sound: false, mood: null, nick: '' });
+  const fresh = () => ({ bal: 1000, best: 1000, rounds: 0, bigWin: 0, debt: 0, loans: 0, life: 0, repaid: 0, ledger: [], tick: 0, sound: false, vol: .8, amb: .6, asked: false, mood: null, nick: '', cutTold: false, visitIn: 0, visitAt: 0, dared: false });
   let S = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.bal === 'number') S = Object.assign(fresh(), s); } catch (e) {}
 
   const money = n => (n < 0 ? '−' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const subs = [];
-  let lastBal = S.bal;
+  let lastBal = S.bal, delta = 0, deltaAt = 0;
   function emit() {
     if (S.bal > S.best) S.best = S.bal;
     save();
     $('#w-bal').textContent = money(S.bal);
     $('#w-debt').textContent = money(S.debt);
-    $('#w-debt').classList.toggle('neg', S.debt > 0);
-    const net = S.bal - S.debt;
-    $('#w-net').textContent = money(net);
-    $('#w-net').classList.toggle('neg', net < 0);
-    $('#nav-debt').textContent = S.debt ? money(S.debt) : '';
-    $$('.mh-bal').forEach(e => e.textContent = money(S.bal));
-    $$('.mh-debt').forEach(e => { e.textContent = money(S.debt); e.closest('.mhud').classList.toggle('on', S.debt > 0); });
+    $('#t-owe').hidden = !(S.debt > 0);
+    const db = $('#w-debtbar'), dr = Math.min(1, S.debt / 6000); db.style.width = dr * 100 + '%'; db.className = dr >= .5 ? 'hot' : '';
     const wv = $('#w-bal');
     if (S.bal !== lastBal) {
       wv.classList.remove('up', 'down'); void wv.offsetWidth;
       wv.classList.add(S.bal > lastBal ? 'up' : 'down');
       setTimeout(() => wv.classList.remove('up', 'down'), 600);
+      // the change shows under the money for a moment; quick changes add up
+      const d = $('#w-delta'), now = Date.now(); delta = (now - deltaAt < 700 ? delta : 0) + S.bal - lastBal; deltaAt = now;
+      d.classList.remove('go'); if (Math.round(delta)) { d.textContent = (delta > 0 ? '+' : '') + money(delta); d.classList.toggle('neg', delta < 0); void d.offsetWidth; d.classList.add('go'); }
       lastBal = S.bal;
     }
     subs.forEach(f => f(S));
@@ -789,10 +1211,12 @@ const App = (() => {
     S.bal -= a; emit(); return true;
   }
   function pay(a) { a = Math.round(a); if (a <= 0) return; S.bal += a; emit(); }
-  function roundDone(net) {
-    S.rounds++;
+  let lastRound = 0;
+  function roundDone(net, game = cur) {
+    S.rounds++; lastRound = Date.now();
     if (net > S.bigWin) S.bigWin = net;
-    if (App.onRound) App.onRound();
+    Record.round(game, net);
+    if (App.onRound) App.onRound(net);
     emit();
     setTimeout(checkBroke, 1400);
   }
@@ -837,8 +1261,8 @@ const App = (() => {
 
   /* ---------- modal ---------- */
   let modalLock = false;
-  function modal({ title, body = '', art = '', actions = [{ label: 'Close' }], bad = false, lock = false }) {
-    modalLock = lock;
+  function modal({ title, body = '', art = '', actions = [{ label: 'Close' }], bad = false, lock = false, wide = false }) {
+    modalLock = lock; $('.mbox').classList.toggle('wide', wide);
     $('#mcontent').innerHTML = (art ? `<div class="art">${art}</div>` : '') + `<h2 class="${bad ? 'bad' : ''}">${title}</h2>${body}<div class="macts">${actions.map((a, i) => `<button class="btn ${a.cls || ''}" data-i="${i}" type="button">${a.label}</button>`).join('')}</div>`;
     $('#modal').hidden = false;
     $$('#mcontent .macts .btn').forEach(b => b.onclick = () => { const a = actions[+b.dataset.i]; closeModal(true); if (a.fn) a.fn(); });
@@ -849,7 +1273,7 @@ const App = (() => {
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 
   /* ---------- routing ---------- */
-  const VIEWS = ['lobby', 'slots', 'roulette', 'blackjack', 'durak', 'rr', 'mp', 'crash', 'cashier', 'end'];
+  const VIEWS = ['lobby', 'slots', 'roulette', 'blackjack', 'durak', 'rr', 'mp', 'crash', 'cashier', 'end', 'stats'];
   let cur = null;
   function route() {
     let h = location.hash.slice(1); if (!VIEWS.includes(h)) h = 'lobby';
@@ -857,12 +1281,14 @@ const App = (() => {
     if (cur && games[cur] && games[cur].leave) games[cur].leave();
     VIEWS.forEach(v => { $('#v-' + v).hidden = v !== h; });
     $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === h));
+    const vh = $('#v-' + h + ' .vh'); $('#t-title').textContent = h === 'lobby' ? 'Lobby' : vh ? vh.dataset.title : ''; $('#t-help').hidden = !(vh && $('[data-help]', vh));
     cur = h; $('#stage').scrollTop = 0;
     if (games[h] && games[h].enter) games[h].enter();
     fit(); requestAnimationFrame(fit);
-    Snd.whoosh();
+    Snd.whoosh(); Snd.hall(h);
   }
   addEventListener('hashchange', route);
+  $('#t-help').onclick = () => { const b = $('#v-' + cur + ' [data-help]'); if (b) { Snd.click(); b.click(); } };
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (!$('#modal').hidden) return;
@@ -874,47 +1300,71 @@ const App = (() => {
   async function fadeIn(ms = 900, steps = 4) { const f = $('#fade'); f.style.transition = `opacity ${ms}ms steps(${steps},end)`; void f.offsetWidth; f.style.opacity = 0; await wait(ms + 40); f.classList.remove('on'); }
   async function endToLobby() { await fadeOut(); closeModal(true); location.hash = 'lobby'; await wait(150); await fadeIn(); }
   /* game views are laid out at a fixed design width and scaled to fill the screen, never stretched */
-  const DESIGN_W = 1150; let scale = 1;
+  const DW = v => v === 'lobby' ? 1320 : 1150; let scale = 1;
   function fit() {
-    const v = cur && $('#v-' + cur); if (!v || cur === 'lobby') { scale = 1; return; }
+    const v = cur && $('#v-' + cur); if (!v) { scale = 1; return; }
     let f = v.querySelector(':scope > .fit');
     if (!f) { f = document.createElement('div'); f.className = 'fit'; while (v.firstChild) f.appendChild(v.firstChild); v.appendChild(f); new ResizeObserver(() => fit()).observe(f); }
     const st = $('#stage'), aw = st.clientWidth - 40, ah = st.clientHeight - 24;
     // let the main room grow so the game fills the screen top to bottom instead of leaving a dark strip
-    const g = f.querySelector('.grow:not([hidden])');
+    const g = [...f.querySelectorAll('.grow')].find(e => e.offsetParent !== null);
     if (g) { if (!g.dataset.base) g.dataset.base = g.offsetHeight; g.style.minHeight = g.dataset.base + 'px'; }
     let nh = f.offsetHeight || 1;
-    const sw = aw / DESIGN_W;
+    const sw = aw / DW(cur);
     if (g && sw < ah / nh) { const extra = Math.floor(ah / Math.min(sw, 1.6) - nh); if (extra > 0) { g.style.minHeight = (+g.dataset.base + extra) + 'px'; nh = f.offsetHeight; } }
     scale = Math.max(.6, Math.min(sw, ah / nh, 1.6));
     f.style.transform = `scale(${scale})`;
     v.style.padding = '12px 0';
     v.style.height = Math.ceil(nh * scale + 24) + 'px';
-    v.style.width = Math.ceil(DESIGN_W * scale) + 'px';
+    v.style.width = Math.ceil(DW(cur) * scale) + 'px';
     v.style.maxWidth = 'none';
   }
   addEventListener('resize', () => fit());
   function help(title, html) { modal({ title, body: html, actions: [{ label: 'Got it', cls: 'gold' }] }); }
   function header(title, sub, helpFn) {
-    return `<header class="vh"><h1>${title}</h1><div class="vh-r"><div class="mhud"><span>Your money</span><b class="mh-bal">${money(S.bal)}</b></div><div class="mhud debt"><span>You owe Gene</span><b class="mh-debt">${money(S.debt)}</b></div><button class="btn ghost" type="button" data-help>How to play</button></div></header>`;
+    return `<header class="vh" data-title="${title}"><button type="button" data-help></button></header>`;   // the title and the rules button live in the top bar
   }
 
-  /* ---------- sound toggle ---------- */
-  function sndUI() { $('#snd use').setAttribute('href', S.sound ? '#i-snd' : '#i-mute'); $('#snd span').textContent = S.sound ? 'Sound on' : 'Sound off'; }
-  $('#snd').onclick = () => { S.sound = !S.sound; save(); sndUI(); };
-  sndUI();
+  /* ---------- sound, settings ---------- */
+  function sndUI() { $('#snd').innerHTML = Icons.svg(S.sound ? 'snd' : 'mute'); $('#snd').title = (S.sound ? 'Sound is on' : 'Sound is off') + ' (M)'; }
+  function setSound(on) { S.sound = on; S.asked = true; save(); sndUI(); Snd.apply(); if (on) Snd.click(); }
+  $('#snd').onclick = () => setSound(!S.sound);
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !(e.target.closest && e.target.closest('input'))) setSound(!S.sound); });
+  function settings() {
+    const row = (id, label, v) => `<label for="${id}">${label}</label><input type="range" id="${id}" min="0" max="100" value="${Math.round(v * 100)}"><output id="${id}-o"></output>`;
+    modal({ title: 'Settings', body: `<div class="set${S.sound ? '' : ' off'}" id="set"><span>Sound</span><div class="two"><div class="seg" id="set-snd"><button type="button" data-v="1" class="${S.sound ? 'on' : ''}">On</button><button type="button" data-v="0" class="${S.sound ? '' : 'on'}">Off</button></div></div>
+      ${row('set-vol', 'Volume', S.vol)}${row('set-amb', 'Room noise', S.amb)}
+      <span>Screen</span><div class="two"><button class="btn" id="set-fs" type="button">${isFS() ? 'Exit full screen' : 'Full screen'}</button></div></div>`, actions: [{ label: 'Done', cls: 'gold' }] });
+    const slide = (id, k) => { const e = $('#' + id), show = () => { e.style.setProperty('--p', e.value + '%'); $('#' + id + '-o').textContent = e.value; }; show(); e.oninput = () => { S[k] = e.value / 100; show(); Snd.apply(); }; e.onchange = () => { save(); if (k === 'vol') Snd.chips(); }; };
+    slide('set-vol', 'vol'); slide('set-amb', 'amb');
+    $$('#set-snd button').forEach(b => b.onclick = () => { setSound(b.dataset.v === '1'); $$('#set-snd button').forEach(x => x.classList.toggle('on', x === b)); $('#set').classList.toggle('off', !S.sound); });
+    $('#set-fs').onclick = () => { isFS() ? exitFS() : enterFS(); closeModal(true); };
+  }
+  $('#t-set').onclick = () => { Snd.click(); settings(); };
+  Icons.fill(); sndUI();
+  /* the first visit: your name, and whether you want to hear the place */
+  function gate() {
+    if (S.asked) return;
+    const g = document.createElement('div'); g.className = 'gate';
+    g.innerHTML = `<div><h1>TILT</h1><p>A casino with no windows and no clocks.</p><label class="nick"><span>Your name</span><input id="gt-nick" maxlength="14" spellcheck="false" autocomplete="off"></label><div class="macts"><button class="btn gold big" type="button" data-s="1">Enter with sound</button><button class="btn big" type="button" data-s="0">Enter without sound</button></div></div>`;
+    document.body.appendChild(g);
+    const n = $('#gt-nick'); n.value = S.nick; n.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(true); };
+    async function go(on) { if (S.asked) return; setNick(n.value); Snd.init(); setSound(on); g.classList.add('out'); await wait(950); g.remove(); }
+    $$('[data-s]', g).forEach(b => b.onclick = () => go(b.dataset.s === '1'));
+  }
+  function setNick(v) { v = String(v).replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 14); if (v) S.nick = v; if (!S.nick) S.nick = 'Player' + (100 + Math.random() * 900 | 0); save(); const e = $('#lb-nick'); if (e) e.value = S.nick; return S.nick; }
 
   /* full screen: only when asked, with the button or F */
   const fsEl = document.documentElement;
   const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   function enterFS() { try { const r = fsEl.requestFullscreen ? fsEl.requestFullscreen() : fsEl.webkitRequestFullscreen && fsEl.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   function exitFS() { try { const r = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
-  function fsUI() { $('#fs span').textContent = isFS() ? 'Exit full screen' : 'Full screen'; setTimeout(() => fit(), 120); }
+  function fsUI() { $('#fs').title = (isFS() ? 'Exit full screen' : 'Full screen') + ' (F)'; setTimeout(() => fit(), 120); }
   $('#fs').onclick = e => { e.stopPropagation(); isFS() ? exitFS() : enterFS(); };
   document.addEventListener('fullscreenchange', fsUI); document.addEventListener('webkitfullscreenchange', fsUI);
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f' && !(e.target.closest && e.target.closest('input')) && $('#modal').hidden) { isFS() ? exitFS() : enterFS(); } });
-  function start() { emit(); route(); }
-  return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, start, save, reset() { Object.assign(S, fresh(), { sound: S.sound, nick: S.nick }); emit(); } };
+  function start() { emit(); route(); gate(); }
+  return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, settings, setNick, start, save, get view() { return cur; }, get lastRound() { return lastRound; }, reset() { Object.assign(S, fresh(), { sound: S.sound, vol: S.vol, amb: S.amb, asked: S.asked, nick: S.nick }); emit(); } };
 })();
 
 /* ---------- Sound ----------
@@ -923,7 +1373,7 @@ const App = (() => {
    chips, ceramic ball on brass frets, coins, a shotgun's steel), each in a few variations so nothing repeats exactly.
    Everything goes through a small dark room (a generated reverb) and a gentle compressor. */
 const Snd = (() => {
-  let ctx = null, master = null, verbIn = null, SR = 48000;
+  let ctx = null, master = null, verbIn = null, volG = null, ambG = null, SR = 48000;
   const R = Math.random, TAU = Math.PI * 2;
   const bank = {};
   const NOTES = { 523: 523.25, 659: 659.25, 784: 783.99, 988: 987.77, 1047: 1046.5, 1319: 1318.51, 1568: 1567.98, 262: 261.63 };
@@ -1081,13 +1531,19 @@ const Snd = (() => {
     },
     step() { const x = mk(.16), s = .9 + R() * .2; mode(x, 0, 92 * s, .035, .8); mode(x, 0, 230 * s, .015, .25); burst(x, 0, .05, .5, { tau: .01, lp: 700 }); burst(x, .006, .02, .12, { tau: .004, bp: 2400 }); return finish(x, .75); },
     fall() { const x = mk(.8); glide(x, 0, 72, 44, .4, 1, .1, .004); burst(x, 0, .3, .7, { tau: .06, lp: 480 }); mode(x, .05, 170, .05, .3); burst(x, .14, .12, .3, { tau: .03, lp: 900 }); mode(x, .2, 120, .04, .25); return finish(x, .85, 1.4); },
+    // far away, behind the walls of the room
+    drip() { const x = mk(.35), f = 900 + R() * 500; glide(x, 0, f, f * 1.7, .05, .7, .014, .001); glide(x, .045, f * .8, f * 1.2, .04, .25, .012, .001); mode(x, 0, 330, .03, .12); return finish(x, .7); },
+    glass() { const x = mk(.5), s = .9 + R() * .25; [[2300, .12, .5], [3870, .09, .35], [6100, .05, .2]].forEach(([f, t, a]) => { mode(x, 0, f * s, t, a); mode(x, .07 + R() * .03, f * s * 1.06, t * .7, a * .5); }); burst(x, 0, .003, .3, { hp: 3000 }); return finish(x, .6); },
+    pipe() { const x = mk(1.6); let t = 0; for (let i = 0; i < 2 + (R() * 3 | 0); i++) { const a = 1 - i * .22; mode(x, t, 176, .22, .6 * a); mode(x, t, 432, .16, .4 * a); mode(x, t, 791, .09, .22 * a); burst(x, t, .01, .3 * a, { tau: .003, lp: 1500 }); t += .22 + R() * .25; } return finish(x, .7); },
+    door() { const x = mk(1.5), n = mk(.7); for (let i = 0; i < n.length; i++) { const t = i / SR, f = 210 + 90 * Math.sin(t * 5); n[i] = ((f * t) % 1 - .5) * Math.sin(Math.PI * t / .7) * (R() < .7 ? 1 : .3); } biquad(n, 'bp', 700, 1.5); for (let i = 0; i < n.length; i++) x[i] += n[i] * .5; mode(x, .8, 84, .11, 1); mode(x, .8, 190, .06, .4); burst(x, .8, .06, .5, { tau: .015, lp: 900 }); return finish(x, .8); },
+    drawer() { const x = mk(.9); burst(x, 0, .3, .3, { att: .1, tau: .09, bp: 900, q: .8 }); mode(x, .32, 240, .05, .6); [0, .03, .07].forEach(d => { mode(x, .32 + d, 3100 + R() * 1800, .05, .18); mode(x, .32 + d, 5200 + R() * 1500, .03, .1); }); return finish(x, .7); },
     // roulette: the ceramic ball on brass
     ball() { const x = mk(.07), s = .88 + R() * .24; burst(x, 0, .002, .5, { hp: 4500 }); [[2650, .014, .5], [4400, .01, .45], [6900, .007, .32], [9800, .004, .18]].forEach(([f, t, a]) => mode(x, 0, f * s, t, a)); mode(x, 0, 820 * s, .01, .12); return finish(x, .85); },
     // win tunes: plucked strings with a soft bell on top
     note(f) { const x = pluck(f, 1.6, .55); const b = mk(1.6); mode(b, 0, f * 2, .5, .2); mode(b, 0, f * 4.01, .25, .08); for (let i = 0; i < x.length; i++) x[i] += b[i]; return finish(x, .8); },
     shimmer() { const x = mk(1.2); burst(x, 0, 1.2, .5, { att: .02, tau: .35, hp: 6500 }); return finish(x, .4); }
   };
-  const VARIANTS = { step: 4, chip: 6, card: 5, flip: 4, tick: 4, thunk: 3, clack: 5, coin: 6, typing: 4, shell: 3, ball: 6, rustle: 2 };
+  const VARIANTS = { drip: 4, glass: 3, pipe: 3, door: 2, drawer: 2, step: 4, chip: 6, card: 5, flip: 4, tick: 4, thunk: 3, clack: 5, coin: 6, typing: 4, shell: 3, ball: 6, rustle: 2 };
 
   /* ---------- the room and the output ---------- */
   function makeVerb() {
@@ -1105,13 +1561,17 @@ const Snd = (() => {
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)(); SR = ctx.sampleRate;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = .003; comp.release.value = .18;
-      master = ctx.createGain(); master.gain.value = .8; master.connect(comp); comp.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = .8; master.connect(comp);
+      // comp -> the volume slider -> a limiter, so turning it all the way up never crackles; the room noise has its own slider
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08;
+      volG = ctx.createGain(); volG.gain.value = 0; comp.connect(volG); volG.connect(lim); lim.connect(ctx.destination);
+      ambG = ctx.createGain(); ambG.gain.value = 0; ambG.connect(volG); apply();
       const cv = makeVerb(), vr = ctx.createGain(); vr.gain.value = .32;
       verbIn = ctx.createGain(); const pre = ctx.createBiquadFilter(); pre.type = 'highpass'; pre.frequency.value = 180;
       verbIn.connect(pre); pre.connect(cv); cv.connect(vr); vr.connect(master);
       // build the sounds in the background, a few at a time, so the first time each plays it is already there
       const todo = Object.keys(S).filter(k => k !== 'note').map(k => [k]).concat(Object.values(NOTES).map(f => ['note', f]));
-      const step = () => { const k = todo.shift(); if (!k) return; get(k[0], k[1]); setTimeout(step, 12); };
+      const step = () => { const k = todo.shift(); if (!k) return hall(hallNow || 'lobby'); get(k[0], k[1]); setTimeout(step, 12); };
       setTimeout(step, 50);
     } catch (e) { ctx = null; }
   }
@@ -1124,17 +1584,101 @@ const Snd = (() => {
     return bank[key];
   }
   // play a prepared sound. vol, at (s from now), rate, pan (-1..1), wet (reverb send)
-  function play(name, { vol = 1, at = 0, rate = 1, pan = 0, wet = .25, arg = null, jitter = .03 } = {}) {
+  function play(name, { vol = 1, at = 0, rate = 1, pan = 0, wet = .25, arg = null, jitter = .03, far = false } = {}) {
     if (!ok()) return;
     const v = get(name, arg), s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + at;
     s.buffer = v[(R() * v.length) | 0]; s.playbackRate.value = rate * (1 + (R() - .5) * jitter);
     g.gain.value = vol; s.connect(g);
     let node = g;
-    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+    if (far) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 850; g.connect(lp); node = lp; }   // through a wall
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); node = p; }
     node.connect(master);
     if (wet) { const w = ctx.createGain(); w.gain.value = wet; node.connect(w); w.connect(verbIn); }
     s.start(t);
   }
+
+  /* ---------- the room itself ----------
+     Under everything: the air, the hum of the lamp, people talking in the next room. Now and then something far off:
+     a drip, a pipe, a door. Every hall has its own mixture and they melt into each other as you walk. */
+  const SETS = {
+    lobby: { air: .5, hum: .3, talk: .55, far: [['glass', .5], ['chips', .7], ['door', .5], ['drip', .3], ['steps', .5]], every: [5, 13] },
+    blackjack: { air: .5, hum: .55, talk: .22, far: [['glass', .4], ['chips', .5], ['steps', .5], ['door', .3]], every: [8, 19] },
+    roulette: { air: .5, hum: .35, talk: .5, far: [['glass', .5], ['chips', .7], ['steps', .4]], every: [6, 15] },
+    slots: { air: .4, hum: .7, talk: .3, far: [['coin', .4], ['bell', .22], ['steps', .4], ['glass', .3]], every: [5, 14] },
+    rr: { air: 1, hum: .5, talk: 0, far: [['drip', .7], ['drip', .7], ['pipe', .6], ['steps', .6], ['door', .4]], every: [5, 14] },
+    mp: { air: .7, hum: .45, talk: .2, far: [['drip', .5], ['glass', .3], ['steps', .5], ['pipe', .4]], every: [7, 17] },
+    crash: { air: .5, hum: .9, talk: .1, far: [['pipe', .5], ['steps', .5], ['drip', .3]], every: [8, 20] },
+    cashier: { air: .4, hum: .8, talk: .14, far: [['drawer', .5], ['typing', .6], ['steps', .5], ['door', .4]], every: [5, 13] },
+    end: { air: 1.2, hum: 0, talk: 0, far: [['drip', .8]], every: [6, 12] }
+  };
+  SETS.durak = SETS.blackjack; SETS.stats = SETS.cashier;
+  const layers = {}; let hallNow = null, farT = 0;
+  // a loop with no seam: the tail is folded back over the head
+  function seamless(x, n) { const f = x.length - n, y = x.subarray(0, n); for (let i = 0; i < f; i++) { const u = i / f; y[i] = x[i] * Math.sqrt(u) + x[n + i] * Math.sqrt(1 - u); } return y; }
+  const rms = x => { let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; return Math.sqrt(e / x.length) || 1; };
+  const level = (x, r) => { const g = r / rms(x); for (let i = 0; i < x.length; i++) x[i] *= g; return x; };
+  const MAKE = {
+    air() { const mk1 = () => { const n = 9 * SR, x = new Float32Array(n + SR); let b = 0; for (let i = 0; i < x.length; i++) { b = b * .995 + (R() * 2 - 1) * .1; x[i] = b * (1 + .35 * Math.sin(TAU * i / SR * .13)); } biquad(x, 'lp', 260); biquad(x, 'hp', 35); return level(seamless(x, n), .02); }; return [mk1(), mk1()]; },
+    hum() {
+      const n = 5 * SR, x = new Float32Array(n), h = [[100, 1], [200, .55], [300, .4], [400, .12], [500, .16], [700, .07]];
+      for (let i = 0; i < n; i++) { const t = i / SR; let v = 0; for (const [f, a] of h) v += a * Math.sin(TAU * f * t); x[i] = v * (1 + .1 * Math.sin(TAU * .4 * t) + .06 * Math.sin(TAU * 1.4 * t)); }
+      const z = new Float32Array(n + SR); for (let i = 0; i < z.length; i++) z[i] = (R() * 2 - 1) * Math.max(0, Math.sin(TAU * 100 * i / SR)) ** 6; biquad(z, 'bp', 2600, 1.2); const s = seamless(z, n); level(s, .16); level(x, 1);
+      for (let i = 0; i < n; i++) x[i] += s[i]; return [level(x, .006)];
+    },
+    // five people talking behind a wall: a voice is a buzz shaped by two moving resonances, in syllables and phrases
+    async talk() {
+      const n = 17 * SR, L = new Float32Array(n), Rr = new Float32Array(n);
+      for (let k = 0; k < 5; k++) {
+        const f0 = [98, 118, 137, 172, 205][k] * (.95 + R() * .1), pan = .15 + .7 * k / 4, amp = .6 + R() * .5, v = new Float32Array(n);
+        let t = R() * 3, end = t + 17 - .4, ph = 0;
+        while (t < end) {
+          const words = 4 + R() * 11 | 0; let decl = 1.12;
+          for (let w = 0; w < words && t < end; w++) {
+            const d = .11 + R() * .14, m = Math.round(d * SR), i0 = Math.round(t * SR), F1 = 290 + R() * 430, F2 = 850 + R() * 1100, a = .5 + R() * .5, p0 = f0 * decl * (.94 + R() * .14), p1 = f0 * decl * (.9 + R() * .14);
+            let a1 = 0, a2 = 0, b1 = 0, b2 = 0; const r1 = Math.exp(-Math.PI * 90 / SR), r2 = Math.exp(-Math.PI * 130 / SR), c1 = 2 * r1 * Math.cos(TAU * F1 / SR), c2 = 2 * r2 * Math.cos(TAU * F2 / SR);
+            for (let i = 0; i < m; i++) { const u = i / m; ph += (p0 + (p1 - p0) * u) / SR; const src = (1 - 2 * (ph % 1)) * .8 + (R() * 2 - 1) * .12, o1 = src + c1 * a1 - r1 * r1 * a2; a2 = a1; a1 = o1; const o2 = src + c2 * b1 - r2 * r2 * b2; b2 = b1; b1 = o2; v[(i0 + i) % n] += (o1 * .02 + o2 * .008) * a * Math.sin(Math.PI * u) ** .7; }
+            t += d * (.85 + R() * .3) + (R() < .2 ? .06 + R() * .1 : 0); decl -= .22 / words;
+          }
+          t += .5 + R() * R() * 5;
+        }
+        // the filters start already warm, on the end of the loop, so the seam does not click
+        const pre = SR >> 1, y = new Float32Array(n + pre); y.set(v.subarray(n - pre)); y.set(v, pre); biquad(y, 'lp', 620); biquad(y, 'lp', 900); biquad(y, 'hp', 110); v.set(y.subarray(pre));
+        for (let i = 0; i < n; i++) { L[i] += v[i] * amp * Math.cos(pan * Math.PI / 2); Rr[i] += v[i] * amp * Math.sin(pan * Math.PI / 2); }
+        await wait(20);
+      }
+      return [level(L, .012), level(Rr, .012)];
+    }
+  };
+  async function layer(k) {
+    if (layers[k]) return layers[k];
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(ambG); layers[k] = { g };
+    const ch = await MAKE[k](), b = ctx.createBuffer(ch.length, ch[0].length, SR); ch.forEach((x, i) => b.copyToChannel(x, i));
+    const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(g); s.start(0, R() * 5);
+    return layers[k];
+  }
+  async function hall(v) {
+    hallNow = v; if (!ctx || !App.S.sound || !bank.shimmer) return;   // the rooms start once the sounds are ready
+    const set = SETS[v] || SETS.lobby;
+    for (const k of ['air', 'hum', 'talk']) { if (!set[k] && !layers[k]) continue; const l = await layer(k); l.g.gain.setTargetAtTime((SETS[hallNow] || SETS.lobby)[k], ctx.currentTime, .9); }
+    if (!farT) farT = setTimeout(farOne, 4000);
+  }
+  function farOne() {
+    const set = SETS[hallNow] || SETS.lobby; farT = setTimeout(farOne, 1000 * rand(set.every[0], set.every[1]));
+    if (!ok() || document.hidden || !App.S.amb) return;
+    const [k, a] = set.far[R() * set.far.length | 0], pan = (R() - .5) * 1.6, v = a * .3 * amb(), F = { far: true, pan, wet: .9 };
+    if (k === 'chips') for (let i = 0; i < 4 + R() * 4; i++) play('chip', { ...F, vol: v * .8, at: i * .06 + R() * .02 });
+    else if (k === 'steps') { const n = 4 + R() * 4 | 0, gap = .48 + R() * .12; for (let i = 0; i < n; i++) play('step', { ...F, vol: v * (.5 + i / n * .7), at: i * gap, pan: pan * (1 - i / n) }); }
+    else if (k === 'typing') for (let i = 0, t = 0; i < 8 + R() * 10; i++) { t += .07 + R() * .13; play('typing', { ...F, vol: v, at: t }); }
+    else play(k, { ...F, vol: v });
+  }
+  const amb = () => Math.pow(App.S.amb / .6, 1.6);
+  function apply() {
+    if (!ctx) return; const t = ctx.currentTime, on = App.S.sound;
+    volG.gain.setTargetAtTime(on ? Math.pow(App.S.vol / .8, 1.3) : 0, t, .03); ambG.gain.setTargetAtTime(document.hidden ? 0 : amb(), t, .15);
+    if (on && ctx.state === 'suspended') ctx.resume();
+    if (on && !farT) hall(hallNow || 'lobby');
+  }
+  document.addEventListener('visibilitychange', apply);
 
   /* ---------- the old building blocks, still used here and there ---------- */
   function out(node, wet = true) { node.connect(master); if (wet && verbIn) { const w = ctx.createGain(); w.gain.value = .25; node.connect(w); w.connect(verbIn); } }
@@ -1228,7 +1772,7 @@ const Snd = (() => {
   }
 
   return {
-    tone, noise, loop, osc, play, wheelRun, ballSettle, whir,
+    init, apply, hall, tone, noise, loop, osc, play, wheelRun, ballSettle, whir,
     chip() { play('chip', { vol: .55, pan: (R() - .5) * .3 }); },
     chips() { const n = 4 + (R() * 3 | 0); for (let i = 0; i < n; i++) play('chip', { vol: .45 - i * .04, at: i * .045 + R() * .015, pan: (R() - .5) * .3 }); play('rustle', { vol: .25, at: .02 }); },
     card() { play('card', { vol: .5, pan: (R() - .5) * .4 }); },
@@ -1363,6 +1907,43 @@ function BetPanel(el, { start = 50, label = 'Your bet', onChange } = {}) {
   show();
   return { get: () => v, set, lock(b) { el.classList.toggle('locked', !!b); inp.disabled = !!b; } };
 }
+
+</script>
+<script>
+'use strict';
+/* The record: what you have done here over all your lives. It outlives End It All; the money does not. */
+const Record = (() => {
+  const KEY = 'tilt-record', S = App.S;
+  const fresh = () => ({ lives: 1, ends: [], best: S.best, bigWin: S.bigWin, bigLoss: 0, won: 0, lost: 0, streak: 0, topW: 0, topL: 0, games: {}, alive: 0, dead: 0, loans: S.life || 0, repaid: S.repaid || 0, cut: 0, visits: 0, freed: 0 });
+  let D = fresh();
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.games) D = Object.assign(fresh(), d); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+  const G = [['blackjack', 'Blackjack'], ['durak', 'Durak'], ['rr', 'Russian Roulette'], ['slots', 'Lucky 7'], ['roulette', 'Roulette'], ['crash', 'Crash'], ['mp', 'Multiplayer']];
+  function round(game, net) {
+    const g = D.games[game] = D.games[game] || { n: 0, w: 0, net: 0 };
+    g.n++; g.net += net;
+    if (net > 0) { g.w++; D.won += net; D.bigWin = Math.max(D.bigWin, net); D.streak = Math.max(0, D.streak) + 1; D.topW = Math.max(D.topW, D.streak); }
+    else if (net < 0) { D.lost -= net; D.bigLoss = Math.max(D.bigLoss, -net); D.streak = Math.min(0, D.streak) - 1; D.topL = Math.max(D.topL, -D.streak); }
+    save();
+  }
+  function inc(k, n = 1) { D[k] = (D[k] || 0) + n; save(); }
+  function end() { D.ends.unshift({ rounds: S.rounds, best: S.best, debt: S.debt }); D.ends = D.ends.slice(0, 50); D.lives++; D.streak = 0; save(); }
+  App.on(() => { if (S.bal > D.best) { D.best = S.bal; save(); } });
+
+  const V = $('#v-stats'), M = App.money, sg = n => n === 0 ? M(0) : (n > 0 ? '+' : '') + M(n);
+  V.innerHTML = '<header class="vh" data-title="Record"></header><div class="file" id="rec"></div>';
+  function render() {
+    const row = (k, v, c = '') => `<dt>${k}</dt><dd class="${c}">${v}</dd>`, rounds = Object.values(D.games).reduce((a, g) => a + g.n, 0);
+    $('#rec').innerHTML = `<div class="f-top"><h2>${esc(S.nick)}</h2><span>Life no. ${D.lives}</span></div>
+      <div><h3>Money</h3><dl>${row('Best balance', M(D.best))}${row('Biggest win', M(D.bigWin), 'g')}${row('Biggest loss', M(D.bigLoss), 'r')}${row('Won in all', M(D.won))}${row('Lost in all', M(D.lost))}${row('Wins in a row', D.topW)}${row('Losses in a row', D.topL)}</dl>
+        <h3>Gene</h3><dl>${row('Loans taken', D.loans)}${row('Paid back', M(D.repaid))}${row('Taken from your wins', M(D.cut))}${row('Times he came to you', D.visits)}${row('Debts won back at gunpoint', D.freed)}</dl></div>
+      <div><h3>Games</h3><table><tr><th></th><th>Rounds</th><th>Won</th><th>Net</th></tr>${G.map(([k, n]) => { const g = D.games[k] || { n: 0, w: 0, net: 0 }; return `<tr><td>${n}</td><td>${g.n}</td><td>${g.n ? Math.round(g.w / g.n * 100) + '%' : '-'}</td><td class="${g.net > 0 ? 'g' : g.net < 0 ? 'r' : ''}">${g.n ? sg(g.net) : '-'}</td></tr>`; }).join('')}<tr><td>All</td><td>${rounds}</td><td></td><td class="${D.won - D.lost < 0 ? 'r' : 'g'}">${rounds ? sg(D.won - D.lost) : '-'}</td></tr></table>
+        <h3>Russian Roulette</h3><dl>${row('Walked out alive', D.alive)}${row('Did not', D.dead, 'r')}</dl>
+        <h3>End It All: ${D.ends.length}</h3>${D.ends.length ? `<ol>${D.ends.slice(0, 4).map((e, i) => `<li><span>Life no. ${D.lives - 1 - i}: ${e.rounds} rounds, best ${M(e.best)}</span><b>owed ${M(e.debt)}</b></li>`).join('')}</ol>` : '<p>Not yet.</p>'}</div>`;
+  }
+  App.games.stats = { enter: render };
+  return { round, inc, end, get data() { return D; } };
+})();
 
 </script>
 <script>
@@ -2198,14 +2779,14 @@ const Dealers = (() => {
   function handIcon(kind, pose = 'rest', flip = false) { const c = document.createElement('canvas'); c.width = 64; c.height = 70; const x = c.getContext('2d'); hand(x, 32, 30, pose, PAL[kind], { flip, s: 1.45 }); post(x, 64, 70, NOISE_H); return c; }
   /* dealer picker: three booths under lamps */
   function picker(el, { rules, onPick, note = '' }) {
-    el.innerHTML = `<div class="pk-head"><h2>Pick your dealer</h2></div><div class="booths">` + ['sack', 'pale', 'tv'].map(k => `
+    el.innerHTML = `<div class="pk-head"><h2>Pick your dealer</h2></div><div class="booths grow">` + ['sack', 'pale', 'tv'].map(k => `
       <button class="booth b-${k}" type="button" data-k="${k}">
         <div class="pk-art"></div>
-        <div class="pk-tx"><span class="diff d-${k}">${INFO[k].diff}</span><h3>${INFO[k].name}</h3><p>${INFO[k].blurb}</p><small>${rules[k]}</small></div>
+        <div class="pk-tx"><div class="pk-n"><h3>${INFO[k].name}</h3><span class="diff d-${k}">${INFO[k].diff}</span></div><p>${INFO[k].blurb}</p><small>${rules[k]}</small></div>
         <span class="btn ${k === 'tv' ? 'red' : 'gold'}">Sit down</span>
       </button>`).join('') + '</div>';
     $$('.booth', el).forEach(b => {
-      const k = b.dataset.k; $('.pk-art', b).appendChild(portrait(k, 2));
+      const k = b.dataset.k; $('.pk-art', b).appendChild(portrait(k, 3));
       b.onclick = () => { Snd.click(); onPick(k); };
     });
   }
@@ -2218,7 +2799,7 @@ const Dealers = (() => {
 /* Gene at the cashier's window. Lends when you are nearly broke, up to a $6,000 debt ceiling. */
 const Cashier = (() => {
   const LOANS = [{ get: 500, owe: 600 }, { get: 1000, owe: 1300 }, { get: 2500, owe: 3500 }];
-  const LIMIT = 6000, UNDER = 100, EVERY = 15, RATE = .03;
+  const LIMIT = 6000, UNDER = 100, EVERY = 15, RATE = .03, AT = 3000, SHARE = .2;
   const S = () => App.S;
   const G = SPRITES.gene;
   const broke = () => S().bal + App.pending() < UNDER;
@@ -2258,16 +2839,13 @@ const Cashier = (() => {
         <div class="cs-cash" id="cs-cash" hidden></div>
       </div>
       <div class="cs-panel">
-        <div class="cs-nums">
-          <div><span>Your money</span><b id="cs-bal">$0</b></div>
-          <div><span>You owe Gene</span><b id="cs-debt">$0</b></div>
-        </div>
-        <div class="cs-limit"><div class="cs-bar"><i id="cs-fill"></i></div><span id="cs-room"></span></div>
+        <div class="cs-owes"><div><span>You owe Gene</span><b id="cs-debt">$0</b></div><span id="cs-int"></span></div>
+        <div class="cs-limit"><div class="cs-bar"><i id="cs-fill"></i><em></em></div><span id="cs-room"></span></div>
+        <p class="cs-terms" id="cs-terms"></p>
         <div class="cs-h">Borrow <em id="cs-why"></em></div>
         <div class="cs-loans" id="cs-loans">${LOANS.map((L, i) => `<button class="lnb" data-i="${i}" type="button"><b>Get ${App.money(L.get)}</b><span>owe ${App.money(L.owe)}</span></button>`).join('')}</div>
         <div class="cs-h">Pay back</div>
         <div class="cs-pay" id="cs-payrow"><button class="btn" data-p=".25" type="button">25%<small></small></button><button class="btn" data-p=".5" type="button">50%<small></small></button><button class="btn green" data-p="1" type="button">All I can<small></small></button></div>
-        <p class="cs-int" id="cs-int"></p>
         <div class="receipt"><h3>Gene's book</h3><ol id="cs-book"></ol></div>
       </div>
     </div>`;
@@ -2291,7 +2869,6 @@ const Cashier = (() => {
   const payAmt = p => Math.floor(Math.min(S().bal, S().debt * p));
   function render() {
     const s = S();
-    $('#cs-bal').textContent = App.money(s.bal);
     $('#cs-debt').textContent = App.money(s.debt); $('#cs-debt').className = s.debt ? 'neg' : '';
     $('#cs-fill').style.width = Math.min(100, s.debt / LIMIT * 100) + '%';
     $('#cs-fill').className = level() >= 5 ? 'hot' : level() >= 3 ? 'warm' : '';
@@ -2300,8 +2877,9 @@ const Cashier = (() => {
     $('#cs-why').textContent = !canBorrowAny() ? '· window closed, pay him first' : b ? '' : `· only when you have under ${App.money(UNDER)}`;
     $$('#cs-loans .lnb').forEach(btn => { const L = LOANS[+btn.dataset.i]; btn.disabled = !b || !canTake(L); });
     $$('#cs-payrow .btn').forEach(btn => { const a = payAmt(+btn.dataset.p); btn.disabled = !s.debt || a < 1; $('small', btn).textContent = s.debt && a >= 1 ? App.money(a) : ''; });
-    $('#cs-int').textContent = s.debt ? `Interest +${RATE * 100}% in ${EVERY - (s.tick % EVERY)} rounds` : '';
-    $('#cs-book').innerHTML = s.ledger.length ? s.ledger.slice(0, 8).map(e => `<li><time>${new Date(e.t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</time><span>${esc(e.note)}</span><b class="${e.type}">${e.type === 'pay' ? '−' : '+'}${App.money(e.amt)}</b></li>`).join('') : '<li class="empty">Nothing yet.</li>';
+    $('#cs-int').innerHTML = s.debt ? `+${RATE * 100}% interest<br>in ${EVERY - (s.tick % EVERY)} rounds` : '';
+    $('#cs-terms').innerHTML = s.debt >= AT ? `Over ${App.money(AT)}: Gene keeps <b>${SHARE * 100}% of every win</b> and comes to your table.` : `Owe him ${App.money(AT)} and he keeps ${SHARE * 100}% of every win and comes to your table.`;
+    $('#cs-book').innerHTML = s.ledger.length ? s.ledger.slice(0, 6).map(e => `<li><time>${new Date(e.t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</time><span>${esc(e.note)}</span><b class="${e.type}">${e.type === 'pay' ? '−' : '+'}${App.money(e.amt)}</b></li>`).join('') : '<li class="empty">Nothing yet.</li>';
     draw();
   }
   async function slide(amount, toPlayer) { const c = $('#cs-cash'); c.hidden = false; c.className = 'cs-cash ' + (toPlayer ? 'out' : 'in'); c.textContent = App.money(amount); await wait(900); c.hidden = true; }
@@ -2309,7 +2887,7 @@ const Cashier = (() => {
     const s = S(), L = LOANS[i];
     if (!broke()) { override = 'refuse'; draw(); say(`You have ${App.money(s.bal)}. Come back with less than ${App.money(UNDER)}.`); Snd.deny(); setTimeout(() => { override = null; draw(); }, 2200); return; }
     if (!canTake(L)) { override = 'refuse'; draw(); say(canBorrowAny() ? 'That much would put you over my limit. Smaller.' : 'No. You are at my limit. Pay first.'); Snd.deny(); setTimeout(() => { override = null; draw(); }, 2200); return; }
-    s.loans++; s.life++; s.debt += L.owe; s.bal += L.get; log('loan', L.owe, `Got ${App.money(L.get)}`);
+    s.loans++; s.life++; Record.inc('loans'); s.debt += L.owe; s.bal += L.get; log('loan', L.owe, `Got ${App.money(L.get)}`);
     App.emit(); override = null; frame = moodFrame(); FX.shake(); Snd.thunk(); Snd.chips();
     say(pick(LINES[level()] || LINES[5])); slide(L.get, true);
     App.toast(`+${App.money(L.get)} from Gene`, 'win');
@@ -2318,7 +2896,7 @@ const Cashier = (() => {
   function repay(p) {
     const s = S(), a = payAmt(p);
     if (!s.debt || a < 1) return;
-    s.bal -= a; s.debt -= a; s.repaid += a; log('pay', a, s.debt ? 'Paid back' : 'Paid in full');
+    s.bal -= a; s.debt -= a; s.repaid += a; Record.inc('repaid', a); log('pay', a, s.debt ? 'Paid back' : 'Paid in full');
     slide(a, false); Snd.chips();
     if (!s.debt) { s.loans = 0; s.tick = 0; say('Paid in full?! ...Your credit is good again.'); }
     else say(a < s.debt * .1 ? `${App.money(a)}? That's it? ${App.money(s.debt)} to go.` : `Good. ${App.money(s.debt)} to go.`);
@@ -2331,13 +2909,19 @@ const Cashier = (() => {
     <li>Three loans: ${LOANS.map(L => `get ${App.money(L.get)}, owe ${App.money(L.owe)}`).join(' · ')}.</li>
     <li>He lends until your debt reaches <b>${App.money(LIMIT)}</b>. The closer you get, the angrier he is.</li>
     <li>While you owe him, he adds ${RATE * 100}% every ${EVERY} rounds.</li>
+    <li>Owe <b>${App.money(AT)}</b> or more and he keeps ${SHARE * 100}% of every win (it comes off the debt). He will also come to your table: pay him, let him add 10%, or play Russian Roulette for the whole debt.</li>
     <li>Pay back 25%, 50% or all you can at any time. Pay everything and your credit is clean again.</li>
     <li>Broke with no credit left: nobody will give you money again.</li></ul>`);
-  App.onRound = () => {
+  // after every round: his share of a win, then the interest
+  function round(net) {
     const s = S(); if (!s.debt) return;
+    if (net > 0 && s.debt >= AT) {
+      const c = Math.min(s.debt, Math.floor(net * SHARE), Math.floor(s.bal));
+      if (c > 0) { s.bal -= c; s.debt -= c; s.repaid += c; Record.inc('cut', c); log('pay', c, 'Share of a win'); App.toast(s.cutTold ? `Gene took his share: ${App.money(c)}` : `You owe too much. Gene now keeps ${SHARE * 100}% of every win: ${App.money(c)}`, 'bad'); s.cutTold = true; }
+    }
     s.tick++;
     if (s.tick % EVERY === 0) { const add = Math.max(1, Math.round(s.debt * RATE)); s.debt += add; log('int', add, 'Interest'); App.toast(`Gene added interest: +${App.money(add)}`, 'bad'); }
-  };
+  }
   App.on(() => { if (active) render(); });
   function gameOver() {
     const s = S();
@@ -2349,7 +2933,7 @@ const Cashier = (() => {
   }
   App.games.cashier = { enter() { active = true; frame = moodFrame(); override = null; render(); say(idleLine()); }, leave() { active = false; } };
   SpriteKit.ready(imgs.bust).then(draw);
-  return { portrait, gameOver, sceneURL, canBorrowAny, room, level, nextOwe: () => LOANS[0].owe };
+  return { AT, SHARE, log, round, portrait, gameOver, sceneURL, canBorrowAny, room, level, nextOwe: () => LOANS[0].owe };
 })();
 
 </script>
@@ -3265,7 +3849,8 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     onIdle(state);
   }
   function sync(st) {
-    state = st;
+    state = st; if (st.round) $('.rr-rnd', room).textContent = 'Round ' + st.round;
+    st.seats.forEach((s, i) => { const a = actors[i]; if (s.out && a && a.kind === 'mask' && !a.g.wrap.classList.contains('dead')) { a.g.wrap.classList.add('dead'); a.rest.hidden = true; (itemEls[i] || []).forEach(e => e.classList.add('gone')); } });
     st.seats.forEach((s, i) => { seats[i].lives = s.lives; seats[i].out = s.out; if (actors[i] && !(actors[i].kind === 'dealer' && s.out)) actors[i].pips(s.lives, s.max); if (items[i].join() !== s.items.join()) { const keep = items[i].length <= s.items.length && s.items.slice(0, items[i].length).join() === items[i].join(); if (!keep) slots[i] = []; } items[i] = s.items.slice(); });
     nerves();
     layoutItems(200); slugGlow(st.slug); leftN = st.left; updLeft(0);
@@ -3328,26 +3913,26 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   };
   V.innerHTML = App.header('Russian Roulette', '') + `
     <div class="picker rr-pick" id="rr-pick">
-      <div class="booths">${['sack', 'pale', 'tv'].map(k => `
+      <div class="booths grow">${['sack', 'pale', 'tv'].map(k => `
         <button class="booth b-${k}" type="button" data-k="${k}"><div class="pk-art"></div>
-          <div class="pk-tx"><span class="diff d-${k}">${MODES[k].diff}</span><h3>${Dealers.INFO[k].name}</h3><p>${MODES[k].blurb}</p><small>${MODES[k].lives} lives each · win pays ${MODES[k].pay}×</small></div>
+          <div class="pk-tx"><div class="pk-n"><h3>${Dealers.INFO[k].name}</h3><span class="diff d-${k}">${MODES[k].diff}</span></div><p>${MODES[k].blurb}</p><small>${MODES[k].lives} lives each · win pays ${MODES[k].pay}×</small></div>
           <span class="btn ${k === 'tv' ? 'red' : 'gold'}">Sit down</span></button>`).join('')}</div>
       <div class="rr-stake"><div id="rr-bet"></div></div>
     </div>
     <div class="rr" id="rr-game" hidden>
       <div class="room rr-room grow" id="rr-room"><div class="lampcone"></div><div class="rr-table"></div></div>
-      <div class="rail rr-rail"><div class="rr-pot"><span>Stake</span><b id="rr-stakev">$0</b><span>Win</span><b id="rr-winv">$0</b></div><div class="acts" id="rr-acts"></div><button class="btn ghost" id="rr-leave" type="button">Leave</button></div>
+      <div class="rail rr-rail"><div class="rr-pot"><span>Stake</span><b id="rr-stakev">$0</b><span id="rr-winl">Win</span><b id="rr-winv">$0</b></div><div class="acts" id="rr-acts"></div><button class="btn ghost" id="rr-leave" type="button">Leave</button></div>
     </div>`;
-  $$('#rr-pick .booth').forEach(b => { $('.pk-art', b).appendChild(Dealers.portrait(b.dataset.k, 2)); b.onclick = () => sit(b.dataset.k); });
+  $$('#rr-pick .booth').forEach(b => { $('.pk-art', b).appendChild(Dealers.portrait(b.dataset.k, 3)); b.onclick = () => sit(b.dataset.k); });
   const bp = BetPanel($('#rr-bet'), { start: MIN, label: 'Stake (min $1,000)' });
   const room = $('#rr-room');
-  let T = null, eng = null, stake = 0, kind = null, playing = false;
-  function sit(k) {
-    const v = bp.get();
-    if (v < MIN) { App.toast(`Minimum stake is ${App.money(MIN)}`, 'bad'); Snd.deny(); return; }
+  let T = null, eng = null, stake = 0, kind = null, playing = false, owed = 0;   // owed: the debt you are playing for, if Gene sent you
+  function sit(k, debt = false) {
+    const v = debt ? Math.floor(App.S.bal) : bp.get(); owed = debt ? App.S.debt : 0;
+    if (!debt && v < MIN) { App.toast(`Minimum stake is ${App.money(MIN)}`, 'bad'); Snd.deny(); return; }
     if (!App.take(v, { min: false })) return;
     Snd.click(); kind = k; stake = v; playing = true;
-    $('#rr-stakev').textContent = App.money(stake); $('#rr-winv').textContent = App.money(Math.round(stake * MODES[k].pay));
+    $('#rr-stakev').textContent = App.money(stake); $('#rr-winl').textContent = owed ? 'Win: debt gone' : 'Win'; $('#rr-winv').textContent = App.money(owed || Math.round(stake * MODES[k].pay));
     $('#rr-pick').hidden = true; $('#rr-game').hidden = false; App.fit();
     const M = MODES[k], nick = App.S.nick || 'You';
     eng = RREngine.create({ players: [{ nick }, { nick: Dealers.INFO[k].name }], lives: M.lives });
@@ -3377,12 +3962,17 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   async function finish(won) {
     playing = false;
     const M = MODES[kind];
-    if (won) {
-      const pay = Math.round(stake * M.pay); App.pay(pay); App.roundDone(pay - stake);
+    Record.inc(won ? 'alive' : 'dead');
+    if (won && owed) {
+      const s = App.S; App.pay(stake); Cashier.log('pay', s.debt, 'Won at gunpoint'); s.debt = 0; s.loans = 0; s.tick = 0; Record.inc('freed'); App.roundDone(0, 'rr');
+      Snd.win(3);
+      App.modal({ title: 'You walked out', body: `<p class="big-res up">−${App.money(owed)}</p><p>You owe Gene nothing.</p>`, actions: [{ label: 'Leave', cls: 'gold', fn: leave }] });
+    } else if (won) {
+      const pay = Math.round(stake * M.pay); App.pay(pay); App.roundDone(pay - stake, 'rr');
       FX.coins(innerWidth / 2, innerHeight / 2, 40); Snd.win(3);
       App.modal({ title: 'You walked out', body: `<p class="big-res up">+${App.money(pay - stake)}</p>`, actions: [{ label: 'Leave', cls: 'gold', fn: leave }] });
     } else {
-      App.roundDone(-stake); Snd.lose();
+      App.roundDone(-stake, 'rr'); Snd.lose();
       App.modal({ title: 'Lights out', bad: true, body: `<p class="big-res down">−${App.money(stake)}</p>`, actions: [{ label: 'Leave', cls: 'red', fn: leave }] });
     }
   }
@@ -3390,7 +3980,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   function teardown() { playing = false; if (T) T.destroy(); T = null; eng = null; drinks = 0; $('#rr-game').hidden = true; $('#rr-pick').hidden = false; App.fit(); }
   $('#rr-leave').onclick = () => {
     if (!playing) return leave();
-    App.modal({ title: 'Walk away?', bad: true, body: `<p>Your stake of <b>${App.money(stake)}</b> stays on the table.</p>`, actions: [{ label: 'Stay' }, { label: 'Walk away', cls: 'red', fn: () => { App.roundDone(-stake); leave(); } }] });
+    App.modal({ title: 'Walk away?', bad: true, body: `<p>Your stake of <b>${App.money(stake)}</b> stays on the table.</p>`, actions: [{ label: 'Stay' }, { label: 'Walk away', cls: 'red', fn: () => { App.roundDone(-stake, 'rr'); leave(); } }] });
   };
   $('[data-help]', V).onclick = () => App.help('Russian Roulette', `<ul>
     <li>A shotgun is loaded with red <b>live</b> shells and grey <b>blank</b> ones. You see how many of each, then they go in, in an unknown order.</li>
@@ -3402,6 +3992,8 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     <li>Keys: 1 shoot him, S shoot yourself.</li></ul>`);
   addEventListener('resize', () => { if (T) T.place(); });
   App.games.rr = {
+    forDebt(k) { if (playing) return; sit(k, true); },
+    calm: () => !playing && !$('#rr-pick').hidden,
     enter() { if (T) T.place(); },
     leave() {},
     pending: () => playing ? stake : 0,
@@ -3431,7 +4023,7 @@ const Net = (() => {
     'wss://test.mosquitto.org:8081/mqtt'
   ];
   const rid = n => { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
-  const ME = 'p' + rid(10);   // this tab
+  let ME = 'p' + rid(10);   // this tab (a reloaded tab takes its old name back, see host and join)
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---------- tiny event emitter ---------- */
@@ -3615,8 +4207,9 @@ const Net = (() => {
   })();
 
   /* ---------- hosting a room ---------- */
-  async function host(cfg) {
+  async function host(cfg, keep = null) {   // keep: what a reloaded host remembers of his room
     const id = roomId(cfg.name);
+    if (keep) ME = keep.pid;
     Dir.start();
     try { await openAll(); } catch (e) { throw new Error('lib'); }
     const line = new Line(id);
@@ -3624,14 +4217,20 @@ const Net = (() => {
     let taken = false;
     const probe = (pid, d) => { if (d && d.t === 'here') taken = true; };
     line.on('data', probe);
-    for (let i = 0; i < 3 && !taken; i++) { line.shout('*', { t: 'probe' }); await wait(450); }
+    if (!keep) for (let i = 0; i < 3 && !taken; i++) { line.shout('*', { t: 'probe' }); await wait(450); }
     line.off('data', probe);
     const other = Dir.find(id);
     if (taken || (other && other.info.host !== ME)) { line.close(); throw new Error('taken'); }
 
     const R = new Em();
     R.id = id; R.cfg = cfg; R.started = false; R.closed = false;
-    R.players = [{ seat: 0, nick: cfg.nick, jacket: JACKETS[0], local: true, pid: null, live: true }];
+    R.players = keep ? keep.players : [{ seat: 0, nick: cfg.nick, jacket: JACKETS[0], local: true, pid: null, live: true }];
+    if (keep) {
+      R.started = keep.started; const now = Date.now();
+      R.players.forEach(x => x.pid && line.heard.set(x.pid, now));                             // everyone gets the full 45 s to answer
+      keep.inb.forEach(([k, next]) => line.inb.set(k, { next, held: new Map() }));             // go on counting their moves where we stopped
+    }
+    R.snapshot = () => ({ pid: ME, cfg, started: R.started, players: R.players, inb: [...line.inb].map(([k, q]) => [k, q.next]) });
     const info = () => ({ id, name: cfg.name, game: cfg.game, max: cfg.max, stake: cfg.stake, free: cfg.free, n: R.players.length, started: R.started, ver: VER, host: ME, ts: Date.now() });
     const announce = () => { if (!R.closed && !R.started && !cfg.private) up().forEach(u => pub(u, T.dir(id), info(), true)); };
     const unlist = () => up().forEach(u => pub(u, T.dir(id), null, true));
@@ -3647,7 +4246,11 @@ const Net = (() => {
       if (m.t === 'probe') return line.shout(pid, { t: 'here' });
       let x = R.players.find(q => q.pid === pid);
       if (m.t === 'hello') {
-        if (x && x.live) { if (x.ses !== ses) { x.ses = ses; line.send(pid, { t: 'welcome', seat: x.seat, nick: x.nick }); line.send(pid, lobby()); } return; }
+        if (x && x.live) { if (x.ses !== ses) {   // the same player from a reloaded page: start counting messages to him from one again
+            x.ses = ses; line.forget(pid); line.seq.delete(pid);
+            line.send(pid, { t: 'welcome', seat: x.seat, nick: x.nick }); line.send(pid, lobby()); R.emit('again', x.seat);
+          } return; }
+        if (x && R.started) return line.shout(pid, { t: 'deny', away: true, why: 'You were gone too long. The house played your seat.' });
         if (m.ver !== VER) return line.shout(pid, { t: 'deny', why: 'Different game version. Reload the page.' });
         if (R.started) return line.shout(pid, { t: 'deny', why: 'The game has already started.' });
         if (R.players.length >= cfg.max) return line.shout(pid, { t: 'deny', why: 'The room is full.' });
@@ -3702,11 +4305,12 @@ const Net = (() => {
   }
 
   /* ---------- joining a room ---------- */
-  async function join(id, nick) {
+  async function join(id, nick, keep = null) {
+    if (keep) ME = keep.pid;
     Dir.start();
     try { await openAll(); } catch (e) { throw new Error('lib'); }
     const line = new Line(id);
-    const C = new Em(); C.id = id; C.closed = false;
+    const C = new Em(); C.id = id; C.closed = false; C.pid = ME;
     // messages that arrive before the page listens are kept and handed over when it does
     const early = [], on0 = C.on.bind(C), emit0 = C.emit.bind(C);
     C.emit = (e, ...a) => { if (e === 'msg' && !(C._h.msg || []).length) early.push(a[0]); else emit0(e, ...a); };
@@ -3729,12 +4333,12 @@ const Net = (() => {
     await new Promise((res, rej) => {
       let tries = 0;
       const hello = () => line.shout('*', { t: 'hello', nick, ver: VER });
-      const again = setInterval(() => { if (++tries > 12) { clearInterval(again); finish(); rej(new Error(Dir.find(id) ? 'timeout' : 'noroom')); } else hello(); }, 1000);
+      const again = setInterval(() => { if (++tries > (keep ? 40 : 12)) { clearInterval(again); finish(); rej(new Error(Dir.find(id) ? 'timeout' : 'noroom')); } else hello(); }, 1000);
       onWelcome = (pid, m) => {
         if (hostPid) return;
         clearInterval(again);
         if (m.t === 'welcome') { hostPid = pid; C.seat = m.seat; C.nick = m.nick; res(); }
-        else { finish(); C.closed = true; rej(new Error(m.why)); }
+        else { finish(); C.closed = true; rej(Object.assign(new Error(m.why), { away: !!m.away })); }
       };
       hello();
     });
@@ -3859,17 +4463,21 @@ MPGames.rr = {
     busy = true; $('#mp-host').disabled = true; $('#mp-host').textContent = 'Opening…';
     try {
       R = await Net.host({ name, game, max, stake, free, private: priv, nick: App.S.nick });
-      mode = 'host'; mySeat = 0; roomInfo = { name, game, max, stake, free, private: priv };
-      R.on('players', ps => { players = ps.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: p.live })); if (!sess) renderWait(); });
-      R.on('msg', (seat, m) => { if (m.t === 'act' && sess && sess.actSeat) sess.actSeat(seat, m.a); });
-      R.on('drop', seat => { if (sess) sess.drop(seat); });
-      R.on('net', v => netNote({ me: v === 'me' }));
-      R.on('quiet', seats => netNote({ quiet: seats }));
-      players = R.players.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: true }));
-      show('wait'); renderWait(); Snd.chips();
+      roomInfo = { name, game, max, stake, free, private: priv }; wireHost();
+      show('wait'); renderWait(); Snd.chips(); keep.save();
     } catch (e) {
       err(e.message === 'taken' ? 'That room name is taken. Pick another.' : e.message === 'lib' ? 'Cannot reach the network.' : 'Could not open the room. Try again.');
     } finally { busy = false; $('#mp-host').disabled = false; $('#mp-host').textContent = 'Open room'; }
+  }
+  function wireHost() {
+    mode = 'host'; mySeat = 0;
+    R.on('players', ps => { players = ps.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: p.live })); if (!sess) renderWait(); keep.save(); });
+    R.on('msg', (seat, m) => { if (m.t === 'act' && sess && sess.actSeat) sess.actSeat(seat, m.a); keep.save(); });
+    R.on('drop', seat => { if (sess) sess.drop(seat); });
+    R.on('again', seat => { if (sess && sess.again) sess.again(seat); });
+    R.on('net', v => netNote({ me: v === 'me' }));
+    R.on('quiet', seats => netNote({ quiet: seats }));
+    players = R.players.map(p => ({ seat: p.seat, nick: p.nick, jacket: p.jacket, live: p.live }));
   }
   /* ---------- join ---------- */
   async function joinRoom(id) {
@@ -3877,16 +4485,72 @@ MPGames.rr = {
     busy = true; App.toast('Joining…');
     try {
       C = await Net.join(id, App.S.nick);
-      mode = 'client'; mySeat = C.seat;
-      C.on('msg', onHostMsg);
-      C.on('closed', why => { if (mode !== 'client') return; abort(why); });
-      C.on('denied', (why, away) => { if (mode !== 'client') return; if (away && T && !ended && paid) { App.roundDone(-paid); paid = 0; ended = true; } abort(why); });
-      C.on('net', v => netNote({ me: v === 'me', host: v === 'host' }));
-      show('wait'); renderWait(); Snd.chips();
+      wireClient(); show('wait'); renderWait(); Snd.chips(); keep.save();
     } catch (e) {
       err(e.message === 'noroom' ? 'No room with that name.' : e.message === 'timeout' ? 'The host did not answer.' : e.message === 'lib' ? 'Cannot reach the network.' : e.message);
     } finally { busy = false; }
   }
+  function wireClient() {
+    mode = 'client'; mySeat = C.seat;
+    C.on('msg', onHostMsg);
+    C.on('closed', why => { if (mode !== 'client') return; abort(why); });
+    C.on('denied', (why, away) => { if (mode !== 'client') return; if (away && T && !ended && paid) { App.roundDone(-paid, 'mp'); paid = 0; ended = true; } abort(why); });
+    C.on('net', v => netNote({ me: v === 'me', host: v === 'host' }));
+  }
+
+  /* ---------- a reloaded or closed page finds its way back ----------
+     Each tab keeps a note of its room: who it is, what it has paid and, for the host, the seed of the game and every
+     move so far, from which the same game is rebuilt exactly. A note is good for 50 seconds after the page goes. */
+  const keep = (() => {
+    const K = 'tilt-mp:'; let gone = false;
+    const key = () => K + (mode === 'host' ? R.snapshot().pid : C.pid);
+    function save(closed = 0) {
+      if (!mode || gone || !(mode === 'host' ? R : C)) return;
+      const d = { role: mode, ts: Date.now(), closed, room: roomInfo, paid, ended, memo, pid: mode === 'host' ? R.snapshot().pid : C.pid, id: mode === 'host' ? R.id : C.id, host: mode === 'host' ? R.snapshot() : null, game: gameNote };
+      try { localStorage.setItem(K + d.pid, JSON.stringify(d)); } catch (e) {}
+    }
+    function clear() { if (mode) try { localStorage.removeItem(key()); } catch (e) {} }
+    function find() {
+      let best = null; const now = Date.now();
+      for (const k of Object.keys(localStorage)) {
+        if (!k.startsWith(K)) continue;
+        let d = null; try { d = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+        const left = d && (d.closed || (now - d.ts > 6000 ? d.ts : 0));   // a tab that is still open writes every two seconds
+        if (!d || now - (d.closed || d.ts) > 50000) { localStorage.removeItem(k); continue; }
+        if (left && (!best || d.ts > best.ts)) best = d;
+      }
+      if (best) { best.ts = now; best.closed = 0; localStorage.setItem(K + best.pid, JSON.stringify(best)); }
+      return best;
+    }
+    const drop = d => { try { localStorage.removeItem(K + d.pid); } catch (e) {} };
+    setInterval(() => save(), 2000);
+    addEventListener('pagehide', () => { save(Date.now()); gone = true; });
+    addEventListener('pageshow', e => { if (e.persisted) { gone = false; save(); } });
+    return { save, clear, find, drop };
+  })();
+  let memo = {}, gameNote = null, waiting = [];
+  async function comeBack() {
+    const d = keep.find(); if (!d) return;
+    busy = true; location.hash = 'mp'; netEl.textContent = 'Going back to your room…'; netEl.hidden = false;
+    roomInfo = d.room; memo = d.memo || {};
+    const playing = d.game && !d.ended;
+    try {
+      if (d.role === 'host') {
+        R = await Net.host(d.host.cfg, d.host); wireHost();
+        if (playing) startGame(d.game.m, d); else { if (R.started) R.reopen(); show('wait'); renderWait(); R.sendAll({ t: 'back' }); }
+      } else {
+        paid = d.paid; ended = d.ended; back = d;
+        C = await Net.join(d.id, App.S.nick, { pid: d.pid }); wireClient(); if (!T) { show('wait'); renderWait(); }
+      }
+      App.toast('You are back in the room', 'win'); keep.save();
+    } catch (e) {
+      keep.drop(d); mode = null; R = null; C = null; roomInfo = null; show('home');
+      if (playing && d.paid) { if (e.away) App.roundDone(-d.paid, 'mp'); else App.pay(d.paid); }
+      App.modal({ title: 'The room is gone', bad: true, body: `<p>${esc(e.away ? e.message : 'The host is not there any more.')}</p>${playing && d.paid ? `<p>${e.away ? 'Your stake is lost.' : 'Your stake was returned.'}</p>` : ''}`, actions: [{ label: 'OK', cls: 'gold' }] });
+    } finally { busy = false; netNote(); }
+  }
+  let back = null;
+  addEventListener('load', () => setTimeout(comeBack, 60));
   /* a line at the top while someone's connection is down: they keep their seat and come back to the same game */
   const netEl = document.createElement('div'); netEl.className = 'mp-net'; netEl.hidden = true; document.body.appendChild(netEl);
   let net = { me: false, host: false, quiet: [] };
@@ -3905,7 +4569,8 @@ MPGames.rr = {
       if (!sess) renderWait();
     }
     if (m.t === 'start') startGame(m);
-    if (m.t === 'evs' && T) T.play(m.evs, m.st);
+    if (m.t === 'resume' && !ended) { if (!T && !sess) startGame(m.m, back || { paid }); play([], m.st); back = null; }
+    if (m.t === 'evs') play(m.evs, m.st);
     if (m.t === 'back') backToRoom();
     if (m.t === 'nack' && T) T.play([], null);
   }
@@ -3944,21 +4609,27 @@ MPGames.rr = {
 
   /* ---------- the game ---------- */
   let paid = 0, gameSeats = null, ended = false;
-  function startGame(m) {
+  // what arrives before the table is set up waits for it
+  function play(evs, st) { if (T) T.play(evs, st); else if (sess) waiting.push([evs, st]); }
+  function startGame(m, was = null) {   // was: the note of a game we are coming back to
     const G = MPGames[m.game]; if (!G) return;
     roomInfo = m.room; gameSeats = m.seats; ended = false;
     const idx = gameSeats.findIndex(s => s.seat === mySeat);
-    paid = 0;
-    if (!roomInfo.free && G.prepay !== false) { if (App.take(roomInfo.stake, { min: false })) paid = roomInfo.stake; }
+    paid = was ? was.paid : 0; if (!was) memo = {}; waiting = [];
+    gameNote = was && was.game && was.game.log ? was.game : { m, seed: Math.random() * 4294967296 >>> 0, log: [] };
+    sess = { client: true };
+    if (!was && !roomInfo.free && G.prepay !== false) { if (App.take(roomInfo.stake, { min: false })) paid = roomInfo.stake; }
+    keep.save();
     show('play');
     const room = $('#mp-room'); room.className = 'room grow'; room.innerHTML = '';
     const rail = $('#mp-rail'); rail.innerHTML = '';
-    requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (!mode) return;
       App.fit();
-      T = G.mount(room, rail, { seats: gameSeats, mySeat: idx, room: roomInfo, onAct: a => sendAct(idx, a), onIdle: st => idle(st, idx) });
-      if (mode === 'host') { sess = hostSession(G, gameSeats, idx); sess.begin(); }
-      else sess = { client: true };
-    });
+      T = G.mount(room, rail, { seats: gameSeats, mySeat: idx, room: roomInfo, memo, save: keep.save, onAct: a => sendAct(idx, a), onIdle: st => idle(st, idx) });
+      if (mode === 'host') { sess = hostSession(G, gameSeats, idx, gameNote); if (was) sess.resume(); else sess.begin(); }
+      waiting.splice(0).forEach(([e, s]) => T.play(e, s));
+    }, 30);
   }
   function sendAct(idx, a) { if (mode === 'host') sess.actIdx(idx, a); else if (C) C.send({ t: 'act', a }); }
   function idle(st, idx) {
@@ -3966,14 +4637,14 @@ MPGames.rr = {
     const G = MPGames[roomInfo.game];
     if (st.over) {
       ended = true;
-      let back = 0, won, diff;
+      let back = 0, won, diff; setTimeout(keep.save, 0);
       if (G.prepay === false) { diff = st.net ? st.net[idx] : 0; won = G.overTitle(st, idx) === 'Best at the table' || diff > 0; }
       else {
         back = roomInfo.free ? 0 : G.payout(st, idx, roomInfo.stake, gameSeats.length, paid);
         if (back > 0) App.pay(back);
-        if (!roomInfo.free) App.roundDone(back - paid);
+        if (!roomInfo.free) App.roundDone(back - paid, 'mp');
         diff = back - paid; won = G.overTitle ? !/fool|over/i.test(G.overTitle(st, idx)) && diff >= 0 : diff > 0;
-        if (MPGames[roomInfo.game] === MPGames.rr) won = st.winner === idx;
+        if (MPGames[roomInfo.game] === MPGames.rr) { won = st.winner === idx; Record.inc(won ? 'alive' : 'dead'); }
       }
       setTimeout(() => {
         App.modal({ title: G.overTitle ? G.overTitle(st, idx) : (won ? 'You won' : 'Game over'), bad: !won,
@@ -3984,13 +4655,19 @@ MPGames.rr = {
   }
   function backToRoom() {
     App.closeModal(true);
-    if (T) T.destroy(); T = null; sess = null;
+    if (T) T.destroy(); if (sess && sess.stop) sess.stop(); T = null; sess = null; gameNote = null; paid = 0; ended = false; back = null;
     if (mode === 'host') R.reopen();
-    show('wait'); renderWait();
+    show('wait'); renderWait(); keep.save();
   }
   /* host: run the engine, send each player only what they may see, nudge players who fall asleep */
-  function hostSession(G, seats, hostIdx) {
-    const E = G.engine(seats, roomInfo);
+  function hostSession(G, seats, hostIdx, note) {
+    // every deal and shuffle comes from the note's seed and the number of the move, so the note rebuilds the same game
+    const seeded = (n, f) => {
+      const real = Math.random; let a = (note.seed + Math.imul(n, 0x9E3779B1)) >>> 0;
+      Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      try { return f(); } finally { Math.random = real; }
+    };
+    const E = seeded(0, () => G.engine(seats, roomInfo));
     const seatOf = i => seats[i].seat;
     const dead = new Set();
     let timer = null;
@@ -4011,15 +4688,23 @@ MPGames.rr = {
       timer = setTimeout(() => w.forEach(i => { const a = E.auto(i); if (a) act(i, a); }), 60000);
     }
     function act(i, a) {
-      const evs = E.act(i, a);
+      const evs = seeded(2 + note.log.length, () => E.act(i, a));
+      if (evs) { note.log.push([i, a]); keep.save(); }
       if (!evs) { if (i === hostIdx) T && T.play([], null); else R.send(seatOf(i), { t: 'nack' }); return; }
       deliver(evs);
     }
     return {
-      begin() { deliver(E.start()); },
+      begin() { deliver(seeded(1, () => E.start())); },
+      resume() {
+        seeded(1, () => E.start());
+        note.log.forEach(([i, a], k) => seeded(2 + k, () => { if (a) E.act(i, a); else { dead.add(i); if (E.drop) E.drop(i); } }));
+        seats.forEach((s, i) => { if (i !== hostIdx) R.send(s.seat, { t: 'resume', m: note.m, st: E.view(i) }); });
+        T.play([], E.view(hostIdx)); arm();
+      },
+      again(seat) { const i = seats.findIndex(s => s.seat === seat); if (i >= 0) R.send(seat, { t: 'resume', m: note.m, st: E.view(i) }); },
       actIdx(i, a) { act(i, a); },
       actSeat(seat, a) { const i = seats.findIndex(s => s.seat === seat); if (i >= 0 && !dead.has(i)) act(i, a); },
-      drop(seat) { const i = seats.findIndex(s => s.seat === seat); if (i < 0) return; dead.add(i); const evs = E.drop ? E.drop(i) : []; if (evs && evs.length) deliver(evs); else arm(); },
+      drop(seat) { const i = seats.findIndex(s => s.seat === seat); if (i < 0 || dead.has(i)) return; dead.add(i); const evs = E.drop ? seeded(2 + note.log.length, () => E.drop(i)) : []; note.log.push([i, null]); keep.save(); if (evs && evs.length) deliver(evs); else arm(); },
       stop() { clearTimeout(timer); }
     };
   }
@@ -4032,13 +4717,14 @@ MPGames.rr = {
   function teardown() {
     if (sess && sess.stop) sess.stop();
     if (T) T.destroy(); T = null; sess = null;
+    keep.clear();
     if (R) R.close(); if (C) C.leave();
-    R = null; C = null; mode = null; players = []; roomInfo = null; netNote();
+    R = null; C = null; mode = null; players = []; roomInfo = null; gameNote = null; paid = 0; ended = false; back = null; netNote();
     show('home'); refresh();
   }
   function leaveAll() {
     if (T && !ended && !(roomInfo && roomInfo.free) && paid) {
-      return App.modal({ title: 'Leave the game?', bad: true, body: `<p>Your stake of <b>${App.money(paid)}</b> stays in the pot.</p>`, actions: [{ label: 'Stay' }, { label: 'Leave', cls: 'red', fn: () => { App.roundDone(-paid); paid = 0; ended = true; teardown(); } }] });
+      return App.modal({ title: 'Leave the game?', bad: true, body: `<p>Your stake of <b>${App.money(paid)}</b> stays in the pot.</p>`, actions: [{ label: 'Stay' }, { label: 'Leave', cls: 'red', fn: () => { App.roundDone(-paid, 'mp'); paid = 0; ended = true; teardown(); } }] });
     }
     teardown();
   }
@@ -4049,14 +4735,13 @@ MPGames.rr = {
     <li><b>Open</b> rooms show up in everyone's list. <b>Private</b> rooms do not: friends join by typing the room name.</li>
     <li>Works from anywhere, on any network. Two tabs on one computer work too.</li>
     <li>With real money everyone puts in the stake when the game starts. The winner takes the pot.</li>
-    <li>If someone's internet drops, they keep their seat and come back to the same game. After 45 seconds without them, or if they leave, the house plays for them.</li></ul>`);
+    <li>If someone's internet drops, they keep their seat and come back to the same game. The same goes for a page that was reloaded or closed by accident: open TILT again within 45 seconds and you are back in your seat, the host too. After that, or if they leave, the house plays for them.</li></ul>`);
   App.games.mp = {
     enter() { $('#mp-nick').textContent = App.S.nick; if (!$('#mp-name').value) $('#mp-name').value = (App.S.nick + "'s room").slice(0, 20); stakeUI(); if (!mode) { refresh(); clearInterval(poll); poll = setInterval(refresh, 3000); } if (T && T.place) T.place(); netNote(); },
     leave() { clearInterval(poll); netEl.hidden = true; },
     pending: () => (T && !ended ? paid + (T.pending ? T.pending() : 0) : 0),
     key(e) { if (T && T.key) T.key(e); }
   };
-  addEventListener('beforeunload', () => { if (R) R.close(); if (C) C.leave(); });
   addEventListener('resize', () => { if (T && T.place) T.place(); });
 })();
 
@@ -4107,7 +4792,7 @@ function seatBadge(room, seat, x, y, scale = 1.25) {
 const DurakEngine = (() => {
   const RANKS = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], RV = { 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, J: 11, Q: 12, K: 13, A: 14 };
   function create(n) {
-    const deck = Cards.deck(RANKS).map(c => ({ r: c.r, s: c.s, id: 'c' + c.id }));
+    const deck = Cards.deck(RANKS).map(c => ({ r: c.r, s: c.s, id: 'c' + c.r + c.s }));
     const G = { deck, trump: deck[0], hands: Array.from({ length: n }, () => []), table: [], att: 0, def: 1, taking: false, passed: new Set(), out: [], over: false, loser: null, first: true, limit: 5, last: null, disc: 0, left: new Set() };
     const isT = c => c.s === G.trump.s;
     const beats = (d, a) => (d.s === a.s && RV[d.r] > RV[a.r]) || (isT(d) && !isT(a));
@@ -4332,8 +5017,8 @@ const BJEngine = (() => {
   function total(h) { let t = 0, a = 0; for (const c of h) { t += val(c.r); if (c.r === 'A') a++; } while (t > 21 && a) { t -= 10; a--; } return t; }
   const isBJ = h => h.length === 2 && total(h) === 21;
   function create(n, { rounds = 5, min = 10, free = true } = {}) {
-    let shoe = [];
-    const newShoe = () => { shoe = Cards.deck(RANKS, 6).map((c, i) => ({ r: c.r, s: c.s, id: 'b' + Date.now().toString(36) + i })); };
+    let shoe = [], shoes = 0;
+    const newShoe = () => { shoes++; shoe = Cards.deck(RANKS, 6).map((c, i) => ({ r: c.r, s: c.s, id: 'b' + shoes + '-' + i })); };
     newShoe();
     const G = { round: 0, rounds, phase: 'bet', bets: Array(n).fill(0), hands: Array.from({ length: n }, () => []), dealer: [], turn: -1, done: Array(n).fill(false), res: Array(n).fill(null), net: Array(n).fill(0), over: false, hole: true, left: new Set(), min };
     const draw = () => { if (!shoe.length) newShoe(); return shoe.pop(); };   // never reshuffle in the middle of a round
@@ -4419,7 +5104,7 @@ MPGames.bj = {
   /* money moves every hand (see mount), so nothing is settled at the end */
   payout() { return 0; },
   overTitle(st, me) { const best = Math.max(...st.net); return st.net[me] === best && best > 0 ? 'Best at the table' : 'The night is over'; },
-  mount(room, rail, { seats, mySeat, onAct, onIdle, room: info }) {
+  mount(room, rail, { seats, mySeat, onAct, onIdle, room: info, memo = {}, save = () => {} }) {
     room.classList.add('mpc-room', 'mpb'); room.innerHTML = '<div class="lampcone"></div><div class="felt"></div><div class="mpc-status" id="mpc-status"></div><div class="shoe mpb-shoe"><i></i></div><div class="tot mpb-dtot" hidden></div><div class="mpb-round"></div>';
     rail.innerHTML = `<div id="mpb-bet"></div><div class="acts"><button class="btn gold big" id="mpb-deal" type="button">Bet <span class="k">D</span></button><button class="btn big" id="mpb-hit" type="button">Hit <span class="k">H</span></button><button class="btn big" id="mpb-stand" type="button">Stand <span class="k">S</span></button><button class="btn" id="mpb-dbl" type="button">Double <span class="k">X</span></button></div>`;
     const free = info.free, MIN = free ? 100 : info.stake;
@@ -4431,7 +5116,7 @@ MPGames.bj = {
     const badges = {}, tots = {};
     others.forEach((s, j) => { const [x, y] = spots[j]; badges[s] = seatBadge(room, seats[s], x - 50, y - 210, 1.1); const t = document.createElement('div'); t.className = 'tot mpb-ptot'; room.appendChild(t); tots[s] = t; });
     const myTot = document.createElement('div'); myTot.className = 'tot mpb-ptot mine'; room.appendChild(myTot);
-    let st = null, busy = false, paidRound = -1, stakeNow = 0;
+    let st = null, busy = false, paidRound = memo.paidRound ?? -1, resumed = !!memo.in;   // memo: what I have put in and been paid, kept through a reload
     const SHOE = () => ({ x: CX() + 380, y: 170 });
     function render() {
       if (!st) return;
@@ -4462,10 +5147,14 @@ MPGames.bj = {
       $('#mpb-deal').disabled = !betting || busy; bp.lock(!betting);
       $('#mpb-hit').disabled = $('#mpb-stand').disabled = !playing || busy;
       $('#mpb-dbl').disabled = !playing || busy || h.length !== 2 || (!free && App.S.bal < st.bets[mySeat]);
+      // a bet that was taken from me but never reached the host before the page reloaded comes back
+      if (resumed && !(r && paidRound !== st.round)) { const inn = ['bet', 'play', 'dealer'].includes(st.phase) ? st.bets[mySeat] : 0; if (!free && memo.in > inn) App.pay(memo.in - inn); memo.in = inn; save(); }
+      resumed = false;
       // money: settle my own hand once
       if (r && paidRound !== st.round) {
-        paidRound = st.round;
-        if (!free) { if (r.pay) App.pay(r.pay); App.roundDone(r.pay - r.bet); }
+        paidRound = memo.paidRound = st.round; memo.in = 0;
+        if (!free) { if (r.pay) App.pay(r.pay); App.roundDone(r.pay - r.bet, 'mp'); }
+        save();
         if (r.pay > r.bet) { Snd.win(r.r === 'bj' ? 2 : 1); FX.coins(innerWidth / 2, innerHeight * .6, r.r === 'bj' ? 40 : 18); } else if (r.pay < r.bet) Snd.lose();
       }
     }
@@ -4474,12 +5163,13 @@ MPGames.bj = {
       if ($('#mpb-deal').disabled) return Snd.deny();
       let v = Math.max(MIN, bp.get());
       if (!free && !App.take(v, { min: false })) return;
-      stakeNow = v; busy = true; Snd.chips(); onAct({ t: 'bet', v });
+      memo.in = v; save(); busy = true; Snd.chips(); onAct({ t: 'bet', v });
     }
     function move(t) {
       const b = { hit: '#mpb-hit', stand: '#mpb-stand', double: '#mpb-dbl' }[t];
       if ($(b).disabled) return Snd.deny();
       if (t === 'double' && !free && !App.take(st.bets[mySeat], { min: false })) return;
+      if (t === 'double') { memo.in = st.bets[mySeat] * 2; save(); }
       busy = true; onAct({ t });
     }
     $('#mpb-deal').onclick = bet; $('#mpb-hit').onclick = () => move('hit'); $('#mpb-stand').onclick = () => move('stand'); $('#mpb-dbl').onclick = () => move('double');
@@ -4700,7 +5390,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
       if (big) { FX.rain(140); Snd.win(3); App.toast(`BIG WIN · ${App.money(pay)}`, 'win'); }
       else { const r = $('#sl-reels').getBoundingClientRect(); FX.coins(r.left + r.width / 2, r.bottom, Math.min(40, 8 + mult * 2)); Snd.win(mult >= 15 ? 2 : 1); }
     }
-    App.roundDone(pay - cost);
+    App.roundDone(pay - cost, 'slots');
     ui();
   }
   const plIn = $('#sl-pl');
@@ -4723,6 +5413,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   App.on(() => { if (!spinning) $('#sl-led0').textContent = Math.floor(App.S.bal); });
   SpriteKit.ready(symImg).then(() => drawReels(0)); SpriteKit.ready(levImg).then(drawLever);
   App.games.slots = {
+    calm: () => !spinning,
     enter() { active = true; ui(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
     leave() { active = false; cancelAnimationFrame(raf); },
     key(e) {
@@ -4764,8 +5455,8 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     <div class="rail">
       <div class="bp"><label class="bp-amt"><span>Chip <i>type + Enter</i></span><span class="bp-field">$<input class="bp-in" id="rl-chipin" type="text" inputmode="numeric" value="25"></span></label><div class="tray" id="rl-tray">${CHIPS.map(c => `<button class="chipbtn${c === 25 ? ' sel' : ''}" data-v="${c}" type="button">${chipSVG(c)}</button>`).join('')}</div></div>
       <div class="acts">
-        <button class="btn" id="rl-undo" type="button">Undo</button><button class="btn" id="rl-clear" type="button">Clear</button>
-        <button class="btn" id="rl-dbl" type="button">2×</button><button class="btn" id="rl-rebet" type="button">Rebet</button>
+        <div class="rl-ops"><button class="btn" id="rl-undo" type="button">Undo</button><button class="btn" id="rl-clear" type="button">Clear</button>
+        <button class="btn" id="rl-dbl" type="button">Double</button><button class="btn" id="rl-rebet" type="button">Rebet</button></div>
         <button class="btn gold big" id="rl-spin" type="button">Spin <span class="k">Space</span></button>
       </div>
     </div>`;
@@ -4989,7 +5680,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     $('#rl-last').textContent = App.money(back);
     results = [n]; stack = [];
     drawHist();
-    App.roundDone(net);
+    App.roundDone(net, 'roulette');
     spinning = false; ['#rl-undo', '#rl-clear', '#rl-dbl', '#rl-rebet'].forEach(s => $(s).disabled = false); renderChips();
     $('#rl-spin').disabled = false;
     // winning bets are paid with their stake; clear them from the cloth after a moment
@@ -5021,6 +5712,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     return o;
   }
   App.games.roulette = {
+    calm: () => !spinning,
     preview,
     enter() { active = true; if (!bowl) { bowl = makeBowl(); rotor = makeRotor(); } cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(loop); renderChips(); },
     leave() { active = false; },
@@ -5289,7 +5981,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     $('#bj-inscircle').hidden = true; $('#bj-insstack').innerHTML = '';
     night.n++; night.net += net;
     dealer.mood(night.net / Math.max(150, bp.get() * 3), night.net < 0);
-    App.roundDone(net);
+    App.roundDone(net, 'blackjack');
     if (night.n >= NIGHT) { await wait(1800); return endNight(); }
     phase = 'bet'; ui();
     setTimeout(() => { if (phase === 'bet' && !hands.length) stackBet(0); }, 10);
@@ -5340,6 +6032,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   addEventListener('resize', () => { if (dealer && dealer.place) dealer.place(); });
 
   App.games.blackjack = {
+    calm: () => phase === 'bet' || phase === 'pick',
     enter() { if (dealer && dealer.place) dealer.place(); },
     pending: () => (['deal', 'ins', 'play', 'busy', 'dealer'].includes(phase) ? hands.reduce((s, h) => s + h.bet, 0) + insurance : 0),
     key(e) {
@@ -6043,9 +6736,9 @@ const DurakAI = (() => {
     const res = meOut && aiOut ? 'draw' : meOut ? 'win' : 'lose';
     await wait(900);
     const c = $('#dk-circle').getBoundingClientRect(), rr = room.getBoundingClientRect();
-    if (res === 'win') { const won = Math.round(stake * PAY[kind]); banner(`You win ${App.money(won - stake)}`, 'win'); App.pay(won); App.roundDone(won - stake); FX.coins(c.left + c.width / 2, c.top, 40); Snd.win(2); await wait(1200); banner(''); await dealer.dealerLoses(); }
-    else if (res === 'draw') { banner('Draw. Stake returned'); App.pay(stake); App.roundDone(0); await wait(2200); }
-    else { banner(`You are the fool. −${App.money(stake)}`, 'bad'); App.roundDone(-stake); Snd.lose(); await wait(1400); banner(''); await dealer.dealerWins({ x: (c.left - rr.left + c.width / 2) / App.scale, y: (c.top - rr.top) / App.scale + 30, take: () => { $('#dk-stack').innerHTML = ''; Snd.chips(); } }); }
+    if (res === 'win') { const won = Math.round(stake * PAY[kind]); banner(`You win ${App.money(won - stake)}`, 'win'); App.pay(won); App.roundDone(won - stake, 'durak'); FX.coins(c.left + c.width / 2, c.top, 40); Snd.win(2); await wait(1200); banner(''); await dealer.dealerLoses(); }
+    else if (res === 'draw') { banner('Draw. Stake returned'); App.pay(stake); App.roundDone(0, 'durak'); await wait(2200); }
+    else { banner(`You are the fool. −${App.money(stake)}`, 'bad'); App.roundDone(-stake, 'durak'); Snd.lose(); await wait(1400); banner(''); await dealer.dealerWins({ x: (c.left - rr.left + c.width / 2) / App.scale, y: (c.top - rr.top) / App.scale + 30, take: () => { $('#dk-stack').innerHTML = ''; Snd.chips(); } }); }
     await App.endToLobby(); teardown();
     return true;
   }
@@ -6119,7 +6812,7 @@ const DurakAI = (() => {
   }
   Dealers.picker($('#dk-pick'), { rules: RULES, onPick: sit, note: 'Podkidnoy durak, one on one, 36 cards. Each dealer plays at a different level.' });
   $('#dk-deal').onclick = start; $('#dk-take').onclick = take; $('#dk-done').onclick = done;
-  $('#dk-leave').onclick = () => App.modal({ title: 'Leave the table?', body: phase === 'play' ? `<p>Walking out mid-game forfeits your stake of <b>${App.money(stake)}</b>.</p>` : '<p>You can come back any time.</p>', actions: [{ label: 'Stay' }, { label: 'Leave', cls: 'red', fn: async () => { if (phase === 'play') App.roundDone(-stake); await App.endToLobby(); teardown(); } }] });
+  $('#dk-leave').onclick = () => App.modal({ title: 'Leave the table?', body: phase === 'play' ? `<p>Walking out mid-game forfeits your stake of <b>${App.money(stake)}</b>.</p>` : '<p>You can come back any time.</p>', actions: [{ label: 'Stay' }, { label: 'Leave', cls: 'red', fn: async () => { if (phase === 'play') App.roundDone(-stake, 'durak'); await App.endToLobby(); teardown(); } }] });
   $('[data-help]', V).onclick = () => App.help('Durak', `<ul>
     <li>36 cards, six to nine plus face cards and aces. The bottom card of the deck is face up and sets the <b>trump</b> suit.</li>
     <li>The attacker plays a card. The defender beats it with a higher card of the same suit, or with any trump.</li>
@@ -6131,6 +6824,7 @@ const DurakAI = (() => {
     <li>Keys: T take, B done.</li></ul>`);
   addEventListener('resize', () => { if (dealer && dealer.place) dealer.place(); });
   App.games.durak = {
+    calm: () => phase === 'bet' || phase === 'pick',
     enter() { if (dealer && dealer.place) dealer.place(); },
     pending: () => (phase === 'play' || phase === 'deal' ? stake : 0),
     key(e) { const k = e.key.toLowerCase(); if (k === 'd' && phase === 'bet') start(); else if (k === 't') take(); else if (k === 'b' || k === 'enter') done(); }
@@ -6235,13 +6929,13 @@ const DurakAI = (() => {
     $('#cr-big').textContent = crashAt.toFixed(2) + '×'; $('#cr-big').className = 'cr-big dead'; $('#cr-sub').textContent = 'signal lost';
     $('#cr-pot').textContent = '$0';
     $('.monitor').classList.add('dead'); setTimeout(() => $('.monitor').classList.remove('dead'), 700);
-    Snd.boom(); FX.shake(); App.floatAt($('#cr-big'), '−' + App.money(bet), true); App.roundDone(-bet);
+    Snd.boom(); FX.shake(); App.floatAt($('#cr-big'), '−' + App.money(bet), true); App.roundDone(-bet, 'crash');
     over();
   }
   // cashing out ends the round on the spot and shows the rest of the line at once
   function cashOut(at) {
     if (st !== 'run' || cashed) return;
-    cashed = at; fin = 'won'; m = at; const win = bet * at; App.pay(win); App.roundDone(win - bet);
+    cashed = at; fin = 'won'; m = at; const win = bet * at; App.pay(win); App.roundDone(win - bet, 'crash');
     const tc = Math.log(at) / K, te = Math.log(crashAt) / K;
     pts = pts.filter(p => p[0] < tc); pts.push([tc, at]);
     rest = []; const N = 160; for (let i = 0; i <= N; i++) { const tt = tc + (te - tc) * i / N; rest.push([tt, Math.exp(tt * K)]); }
@@ -6272,6 +6966,7 @@ const DurakAI = (() => {
     <li>The line can die at any moment, even at 1.00×. If it dies before you cash out, the bet is lost.</li>
     <li>Set an <b>auto cash-out</b> to take the money automatically at a chosen multiplier.</li></ul>`);
   App.games.crash = {
+    calm: () => st === 'idle',
     enter() { active = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); drawHist(); },
     leave() { active = false; },
     pending: () => (st === 'run' && !cashed) || st === 'count' ? bet : 0,
@@ -6288,7 +6983,7 @@ const DurakAI = (() => {
 const EndItAll = (() => {
   const doomed = () => App.S.bal + App.pending() < App.MIN_BET && !Cashier.canBorrowAny();
   const V = $('#v-end'), A3 = RR3, K = 2.5, TK = 2.25;
-  V.innerHTML = `<header class="vh"><h1>End It All</h1></header>
+  V.innerHTML = `<header class="vh" data-title="End It All"></header>
     <div class="room rr-room end-room grow" id="end-room">
       <div class="end-dark"></div>
       <div class="rr-dim"></div>
@@ -6346,7 +7041,7 @@ const EndItAll = (() => {
     d.classList.add('black');
     Snd.tone(3100, 2.8, { vol: .025, type: 'sine' });
     // everything goes: the money, the debt, Gene's book, the best balance. Your name and the sound switch stay.
-    App.reset(); App.save();
+    Record.end(); App.reset(); App.save();
     try { sessionStorage.setItem('tilt-again', '1'); } catch (e) {}
     await wait(3200);
     location.hash = 'lobby'; location.reload();
@@ -6366,7 +7061,7 @@ const EndItAll = (() => {
   addEventListener('resize', () => { if (!V.hidden) place(); });
   App.games.end = { enter, leave, key };
   // the way in shows up only when there is no other way
-  function show() { const on = doomed(); $$('.nav-end,.tile-end').forEach(e => { e.hidden = !on; }); }
+  function show() { const on = doomed(); $$('.nav-end,.tile-end').forEach(e => { e.hidden = !on; }); const c = $('.tiles a[href="#cashier"]'); if (c) c.hidden = on; }
   App.on(show); setTimeout(show, 0);
   // after the shot the page starts again from black
   try { if (sessionStorage.getItem('tilt-again')) { sessionStorage.removeItem('tilt-again'); const f = $('#fade'); f.classList.add('on'); f.style.transition = 'none'; f.style.opacity = 1; setTimeout(() => App.fadeIn(2400, 8), 700); } } catch (e) {}
@@ -6376,32 +7071,89 @@ const EndItAll = (() => {
 </script>
 <script>
 'use strict';
+/* Gene does not wait at his window. Owe him half his limit and he keeps a share of every win, and every so often he
+   walks over to your table and wants to know when. */
+const Gene = (() => {
+  const S = App.S, { AT, SHARE, log } = Cashier, LATE = .1, ART = SPRITES.gene, img = SpriteKit.img(ART.bust);
+  const heavy = () => S.debt >= AT;
+  const HELLO = ['There you are. We should talk.', 'Do not get up. This will be quick.', 'I was in the neighbourhood. It is a small neighbourhood.', 'You look lucky tonight. I hope so. For you.'];
+  let open = false;
+  App.onRound = net => {
+    Cashier.round(net);
+    if (!S.debt) { S.visitIn = 0; S.dared = false; S.cutTold = false; return; }
+    if (heavy()) { if (!S.visitIn && !S.visitAt) S.visitIn = 4; S.visitIn--; }
+  };
+  const due = () => heavy() && S.visitIn <= 0 && (!S.visitAt || Date.now() - S.visitAt > 240000);
+  setInterval(() => {
+    if (open || !due() || !$('#modal').hidden || $('#fade').classList.contains('on') || $('.gate') || document.hidden) return;
+    const g = App.games[App.view];
+    if (!g || !g.calm || !g.calm() || App.pending() || S.bal < App.MIN_BET || Date.now() - App.lastRound > 60000 || Date.now() - App.lastRound < 2600) return;
+    visit();
+  }, 600);
+  // he stands over the table, lit by the same lamp
+  function draw(c, frame) {
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#050403'; x.fillRect(0, 0, 120, 92);
+    const l = x.createRadialGradient(60, -6, 4, 60, 20, 78); l.addColorStop(0, 'rgba(255,200,120,.34)'); l.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = l; x.fillRect(0, 0, 120, 92);
+    x.save(); x.filter = 'brightness(1.5)'; x.drawImage(img, ART.frames[frame] * ART.fw + 30, 0, 120, 92, 0, 0, 120, 92); x.restore();
+    // your table, between you and him
+    x.fillStyle = '#1d120a'; x.fillRect(0, 76, 120, 1); x.fillStyle = '#4a3018'; x.fillRect(0, 77, 120, 2); x.fillStyle = '#2c1b0e'; x.fillRect(0, 79, 120, 2);
+    const f = x.createLinearGradient(0, 81, 0, 92); f.addColorStop(0, '#24452f'); f.addColorStop(1, '#132618'); x.fillStyle = f; x.fillRect(0, 81, 120, 11);
+  }
+  async function visit() {
+    open = true; S.visitAt = Date.now(); S.visitIn = 10; Record.inc('visits'); App.save();
+    const pay = Math.min(Math.floor(S.bal), Math.ceil(S.debt * .25)), need = Math.ceil(S.debt * .25), late = Math.round(S.debt * LATE), foe = S.debt >= 4500 ? 'tv' : 'pale';
+    const opt = (id, t, note, cls = '', off = false) => `<button class="btn ${cls}" id="${id}" type="button" ${off ? 'disabled' : ''}>${t}<small>${note}</small></button>`;
+    Snd.play('step', { vol: .5, wet: .4 }); Snd.play('step', { vol: .6, at: .45, wet: .35 }); Snd.play('step', { vol: .7, at: .9, wet: .3 });
+    await wait(1250);
+    App.modal({ title: 'Gene wants his money', bad: true, wide: true, lock: true, actions: [], body: `<div class="gv"><canvas width="120" height="92"></canvas><div><div class="say"></div><p>You owe him <b>${App.money(S.debt)}</b>. You have <b>${App.money(S.bal)}</b>.</p></div></div>
+      <div class="gv-acts">${opt('gv-pay', 'Pay him', App.money(pay), 'gold')}${opt('gv-no', 'Not today', `he adds ${App.money(late)}`)}${S.dared ? '' : opt('gv-play', 'Play Russian Roulette for it', S.bal < need ? `needs ${App.money(need)} on you` : 'win: no debt. lose: all your money', 'red', S.bal < need)}</div>` });
+    const c = $('#mcontent canvas'), sayEl = $('#mcontent .say'); let frame = 'lean', my = 0;
+    draw(c, frame);
+    async function say(t) { const id = ++my; sayEl.textContent = ''; for (const ch of t) { if (id !== my) return; sayEl.textContent += ch; if (ch !== ' ') Snd.typing(); await wait(ch === '.' ? 140 : 30); } }
+    say(HELLO[Math.random() * HELLO.length | 0]);
+    const shut = async (line, f, ms = 1500) => { $$('#mcontent .gv-acts .btn').forEach(b => { b.disabled = true; }); draw(c, f); await say(line); await wait(ms); App.closeModal(true); open = false; };
+    $('#gv-pay').onclick = () => {
+      S.bal -= pay; S.debt -= pay; S.repaid += pay; Record.inc('repaid', pay); log('pay', pay, 'Paid at the table'); Snd.chips(); App.emit();
+      shut(S.debt ? `Good. ${App.money(S.debt)} to go. I will find you.` : 'That is all of it. I am almost disappointed.', 'calm').then(() => { if (S.bal < App.MIN_BET) App.checkBroke(); });
+    };
+    $('#gv-no').onclick = () => { S.debt += late; log('int', late, 'Late'); Snd.thunk(); FX.shake(); App.emit(); shut(`Then it is ${App.money(S.debt)}. I do not like coming here twice.`, 'furious'); };
+    const pl = $('#gv-play'); if (pl) pl.onclick = async () => {
+      S.dared = true; App.save(); Snd.pump();
+      await shut(`Sit down. ${Dealers.INFO[foe].name} will hold the other end.`, 'angry', 1100);
+      await App.fadeOut(900); location.hash = 'rr'; await wait(120); App.games.rr.forDebt(foe); await App.fadeIn(700);
+    };
+  }
+  App.dbgGene = visit;
+  return { visit, due };
+})();
+
+</script>
+<script>
+'use strict';
 /* Lobby: the three dealers in the dark, the wallet, and the doors to every table */
 (() => {
   const V = $('#v-lobby');
-  const tile = (href, title, text, tag, art) => `<a class="tile" href="#${href}"><div class="art">${art}</div>${tag ? `<span class="ttag">${tag}</span>` : ''}<div class="tx"><h3>${title}</h3><p>${text}</p></div></a>`;
+  const tile = (href, title, text, tag, art) => `<a class="tile" href="#${href}"><div class="art">${art}</div><div class="tx"><div class="th"><h3>${title}</h3>${tag ? `<span class="ttag">${tag}</span>` : ''}</div><p>${text}</p></div></a>`;
   const crashSVG = `<svg viewBox="0 0 320 196" shape-rendering="crispEdges"><rect width="320" height="196" fill="#0a0908"/><rect x="40" y="18" width="240" height="160" rx="18" fill="#6a6354"/><rect x="58" y="32" width="204" height="128" rx="14" fill="#020803"/><polyline points="70,148 120,140 160,124 200,96 236,52" fill="none" stroke="#6dff9a" stroke-width="4"/><rect x="232" y="48" width="8" height="8" fill="#e9ffe9"/><text x="160" y="104" text-anchor="middle" font-family="VT323" font-size="44" fill="#7dffa6">2.41×</text></svg>`;
   V.innerHTML = `
+    <header class="vh" data-title="Lobby"></header>
     <div class="hero">
       <div class="hero-in">
         <h1><em>TILT</em></h1>
-        <label class="nick"><span>Your name</span><input id="lb-nick" maxlength="14" spellcheck="false" autocomplete="off" placeholder="Type a name"><i>Enter</i></label>
+        <label class="nick"><span>Your name</span><input id="lb-nick" maxlength="14" spellcheck="false" autocomplete="off" placeholder="Type a name"></label>
       </div>
       <div class="hero-dealers" id="lb-dealers"></div>
-      <div class="hero-stats">
-        <div><span>Balance</span><b id="lb-bal"></b></div><div><span>Owed to Gene</span><b id="lb-debt"></b></div><div><span>Best balance</span><b id="lb-best"></b></div><div><span>Rounds played</span><b id="lb-rounds"></b></div>
-      </div>
     </div>
     <div class="tiles">
       ${tile('end', 'End It All', 'No money. Nobody will give you any. There is only one way out.', '', '<div class="art-end" id="lb-end"></div>')}
-      ${tile('blackjack', 'Blackjack', 'Five hands against one of three dealers. Split, double, insure.', '3 dealers', '<div class="art-bj" id="lb-bj"></div>')}
-      ${tile('durak', 'Durak', 'Podkidnoy, one on one, 36 cards. Do not be the fool.', '3 dealers', '<div class="art-dk" id="lb-dk"></div>')}
-      ${tile('rr', 'Russian Roulette', 'A shotgun, red shells, grey shells. Stake $1,000 or more.', 'up to 3.5×', `<div class="art-rr" id="lb-rr"></div>`)}
-      ${tile('mp', 'Multiplayer', 'Host or join a room. Roulette, durak or blackjack with friends.', '2–4 players', `<div class="art-mp" id="lb-mp"></div>`)}
-      ${tile('slots', 'Lucky 7', 'A tired three-reel machine. Five lines, a lever, bulbs that half work.', 'up to 250×', `<div class="art-sl"><div class="slc"><img src="${SLOT_ART.cab}" alt=""><canvas id="lb-reels" width="127" height="76"></canvas></div></div>`)}
-      ${tile('roulette', 'Roulette', 'Single zero. Straight up, splits, corners, streets, lines, colours.', '35 to 1', '<div class="art-ro" id="lb-ro"></div>')}
-      ${tile('crash', 'Crash', 'A green line on an old monitor. Get out before it dies.', 'cash out', crashSVG)}
-      ${tile('cashier', 'Cashier', 'Gene lends a thousand when you are broke. Five times. Then never.', '', `<div class="art-cs" id="lb-cs"></div>`)}
+      ${tile('blackjack', 'Blackjack', 'Five hands. Be ahead of the dealer when the night ends.', '3 dealers', '<div class="art-bj" id="lb-bj"></div>')}
+      ${tile('durak', 'Durak', 'The last one holding cards is the fool.', '3 dealers', '<div class="art-dk" id="lb-dk"></div>')}
+      ${tile('rr', 'Russian Roulette', 'One shotgun, two chairs. $1,000 to sit down.', '3.5×', `<div class="art-rr" id="lb-rr"></div>`)}
+      ${tile('mp', 'Multiplayer', 'Open a room and play with friends.', '2–4 players', `<div class="art-mp" id="lb-mp"></div>`)}
+      ${tile('slots', 'Lucky 7', 'Three reels, five lines and a lever.', '250×', `<div class="art-sl"><div class="slc"><img src="${SLOT_ART.cab}" alt=""><canvas id="lb-reels" width="127" height="76"></canvas></div></div>`)}
+      ${tile('roulette', 'Roulette', 'Single zero. A number, a colour, anything between.', '35 to 1', '<div class="art-ro" id="lb-ro"></div>')}
+      ${tile('crash', 'Crash', 'Get out before the line dies.', '1000×', crashSVG)}
+      ${tile('cashier', 'Cashier', 'Gene lends when you are broke. He keeps a book.', '', `<div class="art-cs" id="lb-cs"></div>`)}
     </div>`;
   function bustCanvas(kind, frame, scale) {
     const S = SPRITES[kind], c = document.createElement('canvas'); c.width = S.fw; c.height = S.fh; c.style.width = S.fw * scale + 'px'; c.style.height = S.fh * scale + 'px'; c.className = 'pix';
@@ -6416,20 +7168,20 @@ const EndItAll = (() => {
   const gimg = SpriteKit.img(SPRITES.gene.bust); SpriteKit.ready(gimg).then(() => setTimeout(() => { cs.src = Cashier.sceneURL('calm'); }, 50));
   // a few cards on the tiles
   const cardsOn = (el, list) => list.forEach(([r, s, x, y, rot]) => { const c = { r, s }; const e = Cards.make(c, true); e.style.setProperty('--cw', '58px'); e.style.setProperty('--ch', '81px'); e.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; el.appendChild(e); });
-  cardsOn($('#lb-bj'), [['A', 'S', 196, 108, -8], ['K', 'H', 236, 104, 7]]);
-  cardsOn($('#lb-dk'), [['6', 'H', 170, 112, -16], ['9', 'C', 200, 104, -5], ['Q', 'D', 230, 102, 6], ['A', 'S', 260, 108, 16]]);
+  cardsOn($('#lb-bj'), [['A', 'S', 180, 96, -8], ['K', 'H', 220, 92, 7]]);
+  cardsOn($('#lb-dk'), [['6', 'H', 146, 102, -16], ['9', 'C', 172, 94, -5], ['Q', 'D', 198, 92, 6], ['A', 'S', 224, 98, 16]]);
   { const t = $('.tiles a[href="#end"]'); t.classList.add('tile-end'); t.hidden = !EndItAll.doomed();
     const g = new Image(); g.src = RR_ART.gunSide; g.className = 'pix'; g.style.cssText = 'width:256px;height:48px;position:absolute;left:50%;top:112px;margin-left:-128px;transform:rotate(-4deg)'; $('#lb-end').appendChild(g); }
   const ni = $('#lb-nick');
-  if (!App.S.nick) { App.S.nick = 'Player' + (100 + Math.random() * 900 | 0); App.save(); }
+  App.setNick(App.S.nick);
   ni.value = App.S.nick;
-  const setNick = () => { const v = ni.value.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 14); if (v) { App.S.nick = v; App.save(); } ni.value = App.S.nick; };
+  const setNick = () => App.setNick(ni.value);
   ni.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { setNick(); ni.blur(); Snd.click(); } });
   ni.addEventListener('blur', setNick);
   // tiles: the gun on the roulette door, masked players on the multiplayer door
   { const g = new Image(); g.src = RR_ART.gunSide; g.className = 'pix'; g.style.cssText = 'width:256px;height:48px;position:absolute;left:32px;top:96px;transform:rotate(-8deg)'; $('#lb-rr').appendChild(g);
     ['shellLive', 'shellBlank', 'shellLive'].forEach((k, i) => { const e = new Image(); e.src = RR_ART[k]; e.className = 'pix'; e.style.cssText = `width:18px;height:36px;position:absolute;left:${200 + i * 26}px;top:148px;transform:rotate(${80 + i * 20}deg)`; $('#lb-rr').appendChild(e); }); }
-  { const host = $('#lb-mp'); ['rust', 'ash', 'navy'].forEach((j, i) => { const A = RR_ART.guys[j], c = document.createElement('canvas'); c.width = A.fw; c.height = A.fh; c.className = 'pix'; c.style.cssText = `position:absolute;left:${30 + i * 90}px;top:34px;width:${A.fw * 1.3}px;height:${A.fh * 1.3}px`;
+  { const host = $('#lb-mp'); ['rust', 'ash', 'navy'].forEach((j, i) => { const A = RR_ART.guys[j], c = document.createElement('canvas'); c.width = A.fw; c.height = A.fh; c.className = 'pix'; c.style.cssText = `position:absolute;left:${8 + i * 92}px;top:22px;width:${A.fw * 1.3}px;height:${A.fh * 1.3}px`;
       const im = SpriteKit.img(A.bust); SpriteKit.ready(im).then(() => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, A.frames[i === 1 ? 'idle' : i ? 'lookL' : 'lookR'] * A.fw, 0, A.fw, A.fh, 0, 0, A.fw, A.fh); }); host.appendChild(c); }); }
   // the slot machine's window shows its reels: a line of sevens across the middle
   {
@@ -6452,8 +7204,7 @@ const EndItAll = (() => {
   // the roulette wheel itself, as the table draws it, seen from a chair
   const ro = () => { const r = App.games.roulette && App.games.roulette.preview; if (!r) return; const host = $('#lb-ro'); host.innerHTML = ''; host.appendChild(r(150)); };
   ro(); if (document.fonts) document.fonts.ready.then(ro);
-  function upd() { const s = App.S; $('#lb-bal').textContent = App.money(s.bal); $('#lb-debt').textContent = App.money(s.debt); $('#lb-best').textContent = App.money(s.best); $('#lb-rounds').textContent = s.rounds; }
-  App.on(upd); App.games.lobby = { enter: upd };
+  App.games.lobby = {};
   App.start();
 })();
 
