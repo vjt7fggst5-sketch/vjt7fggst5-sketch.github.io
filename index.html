@@ -4091,12 +4091,13 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     Object.values(actors).forEach(a => a.turn(false));
     if (actors[s]) actors[s].turn(true);
   }
+  let closed = false;   // you got up: whatever was still to be played stays unplayed
   async function pump() {
-    if (running) return; running = true;
+    if (running || closed) return; running = true;
     while (busyQ.length) {
       const { evs, st } = busyQ.shift();
-      for (const e of evs) { try { await playOne(e); } catch (err) { console.error(err); } }
-      if (st) sync(st);
+      for (const e of evs) { if (closed) return; try { await playOne(e); } catch (err) { if (!closed) console.error(err); } }
+      if (closed) return; if (st) sync(st);
     }
     running = false;
     myTurn = !!state && !state.over && state.turn === mySeat;
@@ -4153,7 +4154,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     bindRail(el) { railEl = el; renderRail(); },
     key, place, get dealer() { return dealer; }, sackDrink,
     lock(v) { locked = v; renderRail(); },
-    destroy() { if (deathEl) deathEl.remove(); if (dealer) dealer.destroy(); Object.values(actors).forEach(a => a.g && a.g.destroy()); $$('.rr-spr,.rr-tbg,.rr-item,.rr-shell,.rr-gun,.rr-bottle,.rr-glass,.rr-zone,.rr-hud,.rr-flash,.rr-hurt,.rr-black,.rr-info,.rr-me,.rr-turnme,.rr-use,.dl-tag', room).forEach(e => e.remove()); }
+    destroy() { closed = true; if (deathEl) deathEl.remove(); if (dealer) dealer.destroy(); Object.values(actors).forEach(a => a.g && a.g.destroy()); $$('.rr-spr,.rr-tbg,.rr-item,.rr-shell,.rr-gun,.rr-bottle,.rr-glass,.rr-zone,.rr-hud,.rr-flash,.rr-hurt,.rr-black,.rr-info,.rr-me,.rr-turnme,.rr-use,.dl-tag', room).forEach(e => e.remove()); }
   };
 }
 
