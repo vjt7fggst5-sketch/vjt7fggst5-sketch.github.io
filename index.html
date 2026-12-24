@@ -2,12 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="TILT. A play-money casino in a dark back room: slots, roulette, blackjack, durak and crash against three strange dealers. Start with $1,000.">
 <meta name="theme-color" content="#050504">
 <meta property="og:title" content="TILT">
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABuElEQVR4Xu2XPU7DQBCFbYOtECkdouQgSIgDcI2cIOIYiJKKE9BT0VBRcIIIpaKM6CwFK4iAZu23mh3Prtcospt8jbP2eN+bH6+UNBGcn01/6Vae1Q+KI/eaizVn+1Ovvpsr1vb+rn7+sd6keM/+IPqKwxzREos00eSZJNOTiclcAhGZORfvWymOMUDip7Paiyz9vrCJNCmj2pkv8y5QciDXMZD2cUwgh4SQjSba14idgS4wVHzgJFycx4fwVgCZ8oxpUwxjKFPNrC++VQF8q7LsgDb3ZSefaaJyf2vgs2xOCQbfQG4GMX6NfZeAntoCconPhYRXb/fmpXL54m3n5fxRnQ9nLto5ugbIFc4DbiIkDK6qInnOt97PkovzaqfaOQATBCpxvSvMenF7YUXubl6dipCBrr7LVqstkJUgnrI6u4VoAu4bmvPfDqwouRQnvOeADKbNtB5KEBcjTgRPQpjgLdEEQ2hZc6KO4q5NJH3iowxw3ldrZ91HTMM7A0NxMDB6BdSTsIv5bGJDHsqqKzzIvwzsk9FbcDAwfgU2X5Xz92xISNtUYAwT0LQtGNIE13JmYAgTUuMPQqToQDk/iB4AAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEZUlEQVR4Xu3cMY4URxiG4R1g0bISGXLog1iyOADX4ASIYyBCRz4BuSMnjhz4BMgiIkRkK8EKxIImpgr611Tt1nz7PHG7d2b8qqS/qundyUS//nL+devtT+9svfLk5P7dOdfunU6896E+fdl+h8+Fayv33atc//lq+2d+++7DbvvVbYWMYH2CJoqgiSJoogiaKAdPlXsr7GbsVXY/Zu1mVD5DT2UXYa9y/azdj8pn2Ju1+2GFJoqgiSJoogiaKPcq3+b8wdnmo+yZKoNXZfirDpaVz1HRu29v8Gpd37u29Xv0BsXq51iBFZoogiaKoIkiaKIImijdo+/Wjsajh7X+V3ho/xh3OXoqx8uVayvH4XuVe1euHXEcXisUFidoogiaKIImiqCJcm+V5zOOUWuCH/F8R2Vn4LbqdWuFJoqgiSJoogiaKKUH/G+DQwe9mxjobuJvrsoKTRRBE0XQRBE0UQRNlPhdjt7D65UH/yuvD5hpxG5G9WH+Y2OFJoqgiSJoogiaKMsMhZUj5xFD2sxhcQUjhr/KEFq5diYrNFEETRRBE0XQRBE0UabucrTeVVZ5311VZaekp7I7UDk+H6Hy2SpuYoei8h67Cis0UQRNFEETRdBEETRRdiPebVd5s/+IXY4R748bcY9jNGJHY8Q9Krsc7y+uNv/UVmiiCJoogiaKoIky9ei7pTcMVIbF3lDy5r8/Nv/PuXj9z+Zrr9vvT1+V/uSIIa1lxH0rw98IVmiiCJoogiaKoIkiaKIM2eXoHU1WjsRH/GOAlXcuKh5f3m9e/vfpp8ptpu1ctIzYzagccfdYoYkiaKIImiiCJoqgiTLkAf+Kys5HT+W5jydX7R2Dnmcvfqt8ne+8fP7vQf/9j/R2OUY8c1Gxyo5GixWaKIImiqCJImiiDDn6rph1TN7z153acfGzypcpqH6Opi+FP1gwYsjrGXGcXWGFJoqgiSJoogiaKIImyrXvclSm4RHH5DMn+FWs8B2vezejxwpNFEETRdBEETRRlhkKW6qDxoghcpYVBreq6u+/Ais0UQRNFEETRdBEETRRlt7lqDrGqXyW2/pbWKGJImiiCJoogiaKoIkStcsxwv9v3o24zXdu667DdbNCE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UXbnD86+Rn2jCZ4+PDv4rn9eXB58D37OCk0UQRNF0EQRNFEMhUSxQhNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETZRd79t4sz8r+/DxstmuFZoogiaKoIkiaKJ0h8IWgyI3oTcAtlihiSJoogiaKIImiqCJUtrl6LH7wQiV3YweKzRRBE0UQRNF0EQZMhQaFqkaMQC2WKGJImiiCJoogiaKoInyDc7k4KWZfndYAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TILT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-startup-image" href="start-375x667-2.png" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-414x896-2.png" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-375x812-3.png" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-414x896-3.png" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-390x844-3.png" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-393x852-3.png" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-402x874-3.png" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-420x912-3.png" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-428x926-3.png" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-430x932-3.png" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-440x956-3.png" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
 <title>TILT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -825,6 +841,313 @@ body{font-size:16px}
 }
 
 </style>
+<style>
+/* ---------- TILT on a phone (html.ph) ----------
+   Upright, one hand. The top bar holds where you are and your money, the bottom bar the rooms; at a table the bottom
+   bar gives its place to the buttons you play with. Nothing you press is smaller than a thumb. */
+#turn{display:none}
+.sl-ph,.rl-tipl,#t-back{display:none}
+.ph{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+.ph body{position:fixed;inset:0;font-size:16px;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.ph input{-webkit-user-select:text;user-select:text;font-size:max(16px,1em);border-radius:0}
+.ph img,.ph canvas,.ph a{-webkit-user-drag:none}
+.ph .k{display:none}
+.ph .app{position:absolute;inset:0;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.ph .col{height:auto;min-height:0;grid-row:1}
+.ph :is(.btn,.booth,.tile,.chipbtn,.nav a,.nav button,.sq):hover{filter:none}
+.ph .tile:hover,.ph .booth:hover,.ph .chipbtn:hover:not(:disabled){transform:none}
+.ph .tile:active,.ph .booth:active,.ph .btn:active:not(:disabled){filter:brightness(1.2)}
+.ph .card.play:hover .ci{transform:none}
+.ph .card.play,.ph .card.dim{touch-action:none}
+.ph .card{transition-property:transform,opacity,translate}
+
+/* top bar */
+.ph .top{height:calc(54px + var(--st));padding:var(--st) 12px 0;gap:10px}
+.ph .top h1{font-size:20px;overflow:hidden;text-overflow:ellipsis}
+.ph .sq{width:38px;height:38px;padding:8px;flex:none}
+.ph #t-back{display:block}.ph #t-back[hidden]{display:none}.ph #t-back:disabled{opacity:.35}
+.ph #snd,.ph #fs{display:none}
+.ph .top-r{flex-direction:column-reverse;align-items:flex-end;gap:0}
+.ph .cash,.ph .owe{height:auto;flex-direction:row;align-items:baseline;gap:7px}
+.ph .cash span{display:none}
+.ph .cash b{font-size:30px;min-width:0;line-height:28px}
+.ph .owe{display:flex;border:0;padding:0}.ph .owe[hidden]{display:none}
+.ph .owe span{font-size:0}.ph .owe span::before{content:"Owed";font-size:13px}.ph .owe b{font-size:18px;line-height:16px}.ph .owe-bar{display:none}
+.ph .cash em{top:auto;bottom:-34px;margin:0}
+
+/* bottom bar */
+.ph .app>.side{grid-row:2;height:auto;padding:4px 6px calc(4px + var(--sb));border:0;box-shadow:inset 0 3px 0 var(--edge),0 -3px 0 #000}
+.ph .logo{display:none}
+.ph .nav{flex-direction:row;gap:4px;overflow:visible}
+.ph .nav a,.ph .nav button{flex:1 1 auto;width:auto;padding:0 4px;height:58px;min-height:0;max-height:none;gap:4px;font-size:12px;margin:0!important;min-width:0}
+.ph .nav [data-i]{width:28px;height:28px}
+.ph .nav a:is([data-v=blackjack],[data-v=durak],[data-v=rr],[data-v=slots],[data-v=roulette],[data-v=crash]){display:none}
+.ph:is(.table,.game) .app>.side{display:none}
+.ph .top h1{min-width:0}.ph .top-r{flex:none}
+.ph .picker[hidden]{display:none}
+.ph.game:not(.table) .picker{padding-bottom:calc(12px + var(--sb))}.ph.game:not(.table) .rr-stake .bp{padding-bottom:calc(8px + var(--sb))}.ph.game .rr-pick{padding-bottom:0!important}
+
+/* pages */
+.ph .stage{display:block;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ph .view{padding:0;max-width:none;height:auto;min-height:100%;animation-duration:.3s}
+.ph .fit,.ph #v-lobby .fit{width:auto}
+.ph.table .stage{overflow:hidden}
+.ph.table .view:not([hidden]),.ph.table .fit{height:100%}
+
+/* the bar of buttons under a table */
+.ph .rail,.ph .bj .rail,.ph .dk .rail{flex-wrap:wrap;gap:8px;margin:0;min-height:0;padding:11px 10px calc(9px + var(--sb));box-shadow:inset 0 3px 0 var(--edge),0 -3px 0 #000;position:relative;z-index:5}
+.ph .rail>div:not(.acts):not(.rr-pot),.ph .rail>.bp{width:100%}
+.ph .acts{width:100%;margin:0;gap:6px;flex-wrap:wrap}
+.ph .acts .btn{flex:1 1 40%;min-height:52px;font-size:19px;padding:0 8px}
+.ph .acts .btn.big{min-height:58px;font-size:21px}
+.ph .rail .btn.ghost{display:none}
+.ph .bj .rail{min-height:calc(186px + var(--sb));align-content:center}
+.ph .bj .acts .btn.big{min-height:74px;font-size:24px}
+.ph .bj #bj-deal{min-height:58px}
+.ph .bj .acts .btn:not(.big){min-height:58px}
+.ph .bp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 8px;align-items:end}
+.ph .bp-amt>span:first-child{font-size:13px;margin:0 0 4px 2px}
+.ph .bp-field{height:42px;padding:0 8px;font-size:28px}.ph .bp-in{font-size:28px;width:100%;min-width:0}
+.ph .bp-ops{display:flex;gap:2px}
+.ph .bp-ops .btn{min-height:38px;min-width:42px;padding:0 9px;font-size:16px}
+.ph .tray{grid-column:1/3;grid-row:2;justify-content:space-between;gap:0}
+.ph .chipbtn{width:50px;height:50px}
+.ph .chipbtn.sel{transform:translateY(-3px)}
+
+/* lobby */
+.ph #v-lobby .fit{padding:12px 12px 20px}
+.ph .hero{height:150px;padding:0 0 0 14px;grid-template-columns:minmax(0,1fr)}
+.ph .hero-in{align-self:start;padding-top:12px}
+.ph .hero h1{font-size:46px}
+.ph .nick{position:absolute;z-index:3;left:0;top:88px;margin:0;padding:7px 11px;gap:8px}
+.ph .nick span{font-size:12px}.ph .nick input{font-size:18px;width:112px}
+.ph .hero-dealers{position:absolute;right:2px;bottom:0;gap:0;padding:0;zoom:.62;height:242px}
+.ph .hd{margin:0 -16px -34px}.ph .hd span{display:none}
+.ph .hd-sack{display:none}
+.ph .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
+.ph .tile .art{height:180px;width:var(--aw,318px);zoom:var(--az,.55);margin:0}
+.ph .tile{overflow:hidden;padding:3px}
+.ph .tile .tx{padding:9px 10px 11px}
+.ph .tile h3{font-size:17px}.ph .tile .ttag{font-size:12px}
+.ph .tile .th{flex-wrap:wrap;gap:3px 8px}
+.ph .tile p{display:none}.ph .tile-end p{display:block;font-size:13px;line-height:1.25}
+.ph-add{display:flex;align-items:center;gap:12px;width:calc(100% - 6px);margin:18px 3px 0;padding:12px 14px;background:#2a1a0a;box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 3px #000;color:var(--bone);font:500 16px/1.25 var(--hf);text-align:left}
+.ph-add b,.ph-t{flex:none;width:36px;height:36px;display:grid;place-items:center;background:#0c0906;color:var(--amber);font:700 25px/1 var(--hf);text-shadow:2px 0 rgba(179,38,30,.8)}
+.ph-add span{flex:1}.ph-add i{font-style:normal;color:var(--gold1);font-weight:600}
+.ph-steps{list-style:none;margin:16px 0;padding:0;display:grid;gap:14px}
+.ph-steps li{display:flex;align-items:center;gap:14px;margin:0}
+.ph-steps i{flex:none;width:44px;height:44px;padding:8px;background:var(--wood3);color:var(--gold1);box-shadow:0 0 0 3px #000;font-style:normal;display:grid;place-items:center}
+.ph-steps i svg{width:28px;height:28px}
+
+/* pick a dealer: three across a table lying on its side */
+.ph .picker{padding:12px;min-height:100%;display:flex;flex-direction:column}
+.ph .booths{grid-template-columns:minmax(0,1fr);gap:12px;flex:1;min-height:0!important;padding:3px}
+.ph .booth{display:grid;grid-template-columns:136px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:160px}
+.ph .pk-art{grid-row:1/3;min-height:0;margin:3px 0 3px 3px;background:linear-gradient(transparent calc(100% - 34px),#3a2616 0 calc(100% - 30px),#1a3525 0),radial-gradient(80% 70% at 50% 0,rgba(255,196,110,.24),transparent 78%),#050403}
+.ph .pk-art canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:128px!important;height:198px!important;margin:0}
+.ph .pk-tx{min-height:0;padding:11px 14px 0}
+.ph .pk-tx h3{font-size:24px}.ph .diff{font-size:15px}
+.ph .pk-tx p{font-size:14px;line-height:1.25;margin:3px 0}.ph .pk-tx small{font-size:13px;line-height:1.25}
+.ph .booth .btn{margin:6px 14px 12px;min-height:38px;font-size:17px}
+.ph .rr-pick{padding-bottom:0}.ph .rr-stake{margin:12px -12px 0;position:sticky;bottom:0;z-index:4}
+.ph .rr-stake .bp{gap:7px 8px;padding:9px 12px 8px;box-shadow:inset 0 3px 0 var(--edge),0 -3px 0 #000}
+
+/* card tables */
+.ph .room{border-radius:0;box-shadow:none}
+.ph .room .felt{left:-34px;right:-34px;border-radius:64px 64px 0 0}
+.ph .room .arc{display:none}
+.ph .room .bcircle{left:44px;top:calc(var(--py,450px) - 252px - 62px);width:100px;height:100px}
+.ph .room .bcircle.ins{left:44px;top:calc(var(--py,450px) - 252px + 48px);width:78px;height:78px}
+.ph .room .shoe{left:auto;right:-36px;top:calc(var(--py,450px) - 78px)}
+.ph .room .discard{left:-60px;top:296px}
+.ph .room .banner{top:calc(var(--py,450px) - 100px);font-size:23px}
+.ph .room .say{left:auto;right:12px;top:14px;min-width:0;max-width:210px;font-size:21px}
+.ph .hud{left:14px;top:12px;font-size:18px;line-height:1.2;max-width:158px}.ph .hud b{font-size:22px;line-height:1.2}
+.ph .tot{font-size:22px;min-width:50px}.ph .tag{font-size:23px}
+.ph .dk .room .bcircle{left:auto;right:42px;top:calc(var(--py,450px) - 252px - 118px);width:88px;height:88px}
+.ph .trumpbox{left:auto;right:12px;top:14px;font-size:18px}
+.ph .mpc-room .mpc-status{left:50%;top:10px;transform:translateX(-50%);font-size:18px;padding:5px 12px;max-width:524px;white-space:normal;text-align:center;width:max-content}
+.ph .mpc-room:not(.mpb) .felt{top:266px}
+.ph .mpc-room.mpb .felt{top:246px}
+.ph .mpc-trump{left:12px;right:auto;top:360px;padding:2px 8px;font-size:0;gap:0}
+.ph .mpc-trump b{font-size:28px}
+.ph .mpc-deckn{left:72px;top:364px;font-size:32px}
+.ph .mg-tag b{font-size:19px}.ph .mguy.mini .mg-tag{top:0}
+.ph .mg-state{font-size:16px;text-shadow:0 2px 0 #000}
+.ph .mpb .mpb-shoe{left:auto;right:-60px;top:50%}
+.ph .mpb-round{left:14px;top:auto;bottom:12px;font-size:19px}
+
+/* one thing at a time: the bet while betting, the moves while playing */
+.ph .rail:has(#mpb-deal){min-height:calc(222px + var(--sb));align-content:flex-end}
+.ph .rail:has(#mpb-bet.locked) #mpb-deal,.ph .rail:has(#mpb-bet:not(.locked)) :is(#mpb-hit,#mpb-stand,#mpb-dbl){display:none}
+.ph #mpb-dbl{flex-basis:100%!important}
+
+/* the shotgun */
+.ph .rr-room .rr-tbg{image-rendering:pixelated}
+.ph .rr-hud{left:16px;top:14px;font-size:22px}
+.ph .rr-left i{width:17px;height:36px}
+.ph .rr-me{left:50%;bottom:196px;transform:translateX(-50%);z-index:33;font-size:22px;align-items:center;gap:8px}
+.ph .pip{width:19px;height:24px}
+.ph .dl-tag{left:auto;right:16px;top:14px;align-items:flex-end}.ph .dl-tag b{font-size:22px}.ph .dl-tag .pip{width:17px;height:21px}
+.ph .rr-room .mg-tag{top:-4px}.ph .rr-room .dl-tag{top:14px}
+.ph .rr-turnme{bottom:112px;font-size:24px}
+.ph .rr-zone{font-size:20px;padding:8px 14px;animation:zpulse 1.5s ease-in-out infinite}
+.ph .rr-zone.me{display:none}
+.ph .rr-info{top:44%;font-size:38px}.ph .rr-info span{font-size:22px}
+.ph .rr-item.mine:hover::after,.ph .rr-item.mine::before{content:none}
+.ph .rr-item.held{filter:drop-shadow(0 0 6px #ffd27a) drop-shadow(0 0 2px #ffd27a) drop-shadow(0 6px 4px rgba(0,0,0,.75));z-index:72}
+.rr-use{position:absolute;left:14px;right:14px;bottom:14px;z-index:86;display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:18px;background:#000;border:5px solid #fff;padding:16px 18px;color:#fff}
+.rr-use[hidden]{display:none}
+.rr-use img{width:72px;height:72px;image-rendering:pixelated}
+.rr-use p{margin:0;font:500 24px/1.25 var(--hf)}.rr-use p b{display:block;color:#ffd27a;font-size:28px;margin-bottom:3px}
+.rr-use .btn{min-height:88px;font-size:32px;padding:0 28px}
+.ph .rr-rail .rr-pot{width:100%;display:flex;gap:8px;justify-content:center;align-items:baseline;font-size:14px}.ph .rr-rail .rr-pot b{font-size:23px;line-height:1;margin-right:10px}
+.ph #rr-acts,.ph #mp-acts{flex-wrap:wrap}
+.ph #rr-acts .btn,.ph #mp-acts .btn{min-height:62px;font-size:18px;white-space:normal;line-height:1.1}
+.ph .end-cue{bottom:40px;font-size:32px;padding:18px 44px;white-space:nowrap}
+.ph .end-dark{background:radial-gradient(420px 230px at var(--gx,50%) var(--gy,63%),rgba(0,0,0,0),rgba(0,0,0,.5) 55%,rgba(0,0,0,.88) 100%)}
+
+/* Lucky 7: the whole machine, the pay card behind a button */
+.ph #v-slots .fit,.ph #v-crash .fit,.ph #v-roulette .fit{height:100%;display:flex;flex-direction:column}
+.ph #v-slots:not([hidden]),.ph #v-crash:not([hidden]),.ph #v-roulette:not([hidden]){height:100%;min-height:0}
+.ph .slroom{flex:1;min-height:0!important;flex-direction:column;gap:0;padding:0;justify-content:space-between;box-shadow:none;overflow:clip}
+.ph .cabwrap{zoom:var(--cz,.66);margin:auto}
+.ph .sl-ph2{width:100%;display:flex;gap:6px}.ph .sl-ph2 .btn{flex:1 1 0;padding:0;min-height:46px;font-size:16px}
+.ph .sl-ph{display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;width:100%;padding:10px 12px;background:var(--wood);box-shadow:inset 0 3px 0 var(--edge),0 -3px 0 #000;z-index:2}
+.ph .sl-ph span{flex:1;text-align:center;color:var(--mute);font-size:14px;line-height:1.1}.ph .sl-ph b{display:block;font:400 28px/1 var(--led);color:#ffd27a}
+.ph .sl-ph .big{min-width:128px}
+.ph .paycard{position:absolute;left:50%;top:50%;margin:0;z-index:20;width:min(330px,88vw);zoom:var(--pz,1);transform:translate(-50%,-44%) rotate(3deg);opacity:0;visibility:hidden;transition:transform .25s cubic-bezier(.3,.7,.25,1),opacity .2s,visibility .25s}
+.ph .paycard.open{transform:translate(-50%,-54%) rotate(-1.2deg);opacity:1;visibility:visible}
+.ph .pc-keys{display:none}
+
+/* roulette: the cloth upright; the wheel comes up over it for the spin */
+.ph .rlroom{flex:1;min-height:0!important;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 10px 6px;box-shadow:none}
+.ph .tablecol{flex:1;min-height:0;display:flex;flex-direction:column}
+.ph .layout{flex:1;min-height:0;touch-action:none}
+.ph .grid{height:100%;grid-template-columns:52px 40px repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) repeat(12,minmax(0,1fr)) minmax(0,1fr);background:none;border:0;box-shadow:none}
+.ph .cell{background:#1b3526;border-width:1px;font-size:min(19px,2.5vh);min-height:0}
+.ph .cell.num span{width:auto;height:80%;min-width:46px;border-radius:14px}
+.ph .cell.zero{background:#1d6a3a;border-radius:26px 26px 0 0;font-size:22px}
+.ph .cell.out{font-size:min(16px,2.2vh)}
+.ph .cell.edge span{white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);line-height:1}
+.ph .cell.hl{background-color:#6a5a2c}
+.ph .hover-chip{width:44px;height:44px;opacity:1;z-index:4;filter:drop-shadow(0 6px 6px #000)}
+.ph .rl-info{margin:6px 0 0;gap:4px 14px;font-size:14px;justify-content:space-between;flex-wrap:nowrap;position:relative;min-height:26px;white-space:nowrap}
+.ph .rl-info b{font-size:24px;line-height:1}
+.ph .rl-tipl{display:block;position:absolute;inset:-2px 0;z-index:3;background:#0c1a12;color:#ffd27a;font:600 18px/30px var(--hf);text-align:center}
+.ph .rl-tipl:empty{display:none}
+.ph .wheelcol{order:-1}
+.ph .rl-stats{display:none}
+.ph .rl-hist{margin:0 0 8px;flex-wrap:nowrap;overflow:hidden;min-height:26px;height:26px}
+.ph .rl-hist:empty::before{content:"No spins yet";color:var(--mute);font-size:14px}
+.ph .rl-hist i{flex:none}
+.ph .wheelbox{position:fixed;left:50%;top:46%;width:min(94vw,56vh);height:min(94vw,56vh);z-index:40;transform:translate(-50%,-50%) scale(.3);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .3s,visibility .45s;box-shadow:0 30px 60px #000,0 0 0 6px #1a0f07,0 0 0 200vmax rgba(3,6,4,.8)}
+.ph .rlroom.spin .wheelbox{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+.ph #rl-wheel{width:100%;height:100%}
+.ph .rlroom{overflow:visible;z-index:auto}.ph .rlroom .wheelcol{z-index:30}.ph .rlroom::after{display:none}
+.ph .bp:has(#rl-tray){grid-template-columns:104px minmax(0,1fr);align-items:center}
+.ph #rl-tray{grid-column:2;grid-row:1}.ph #rl-tray .chipbtn{width:41px;height:41px}
+.ph .bp:has(#rl-tray) .bp-amt>span:first-child{display:none}.ph .bp:has(#rl-tray) .bp-in{font-size:28px}.ph .bp:has(#rl-tray) .bp-field{font-size:28px;padding:0 8px}
+.ph #v-roulette .acts{flex-wrap:nowrap}
+.ph .rl-ops{display:grid;grid-template-columns:1fr 1fr;flex:1;gap:3px}.ph .rl-ops .btn{min-height:34px;font-size:15px;padding:0 4px}
+.ph #v-roulette #rl-spin{flex:1;min-height:72px;font-size:25px}
+.ph .sl-ph{padding-bottom:calc(10px + var(--sb))}
+
+/* crash */
+.ph .crroom{flex:1;min-height:0!important;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px;box-shadow:none}
+.ph .monitor{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column}
+.ph .bezel{flex:1;min-height:0;padding:16px 16px 26px;border-radius:20px}
+.ph #cr-cv{width:100%;height:100%;border-radius:18px/20px;box-shadow:0 0 0 5px #24221c,0 0 40px rgba(80,255,140,.15)}
+.ph .cr-big{top:26%;font-size:min(92px,11vh)}.ph .cr-sub{top:calc(26% + min(96px,11.6vh));font-size:min(25px,3.2vh)}
+.ph .mon-foot{margin:-20px 26px 0;height:16px}
+.ph .crside{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;width:100%}
+.ph .cr-hist{grid-column:1/3;flex-wrap:nowrap;overflow:hidden;min-height:30px}.ph .cr-hist i{flex:none}
+.ph .cr-auto{font-size:15px}.ph .cr-auto input{width:78px;height:40px}
+.ph .cr-pot{text-align:right}.ph .cr-pot span{font-size:13px}.ph .cr-pot b{font-size:36px}
+.ph #v-crash .rail{min-height:calc(203px + var(--sb));align-content:flex-end}
+.ph #v-crash .rail:has(.bp.locked) #cr-go{min-height:112px;font-size:32px}
+.ph #cr-go{min-height:62px;font-size:25px}
+
+/* cashier */
+.ph .cashroom{display:block;padding:12px 12px 24px;min-height:0;box-shadow:none;overflow:visible}
+.ph #cs-cv{width:100%;height:auto;aspect-ratio:3/2}
+.ph .cs-cash{zoom:.7}
+.ph .cs-say{margin-top:12px;min-height:62px;font-size:18px;padding:10px 14px}
+.ph .cs-panel{margin-top:16px;gap:13px}
+.ph .cs-owes b{font-size:52px}
+.ph .cs-terms{font-size:15px}
+.ph .lnb{padding:14px 2px 15px}.ph .lnb b{font-size:17px}.ph .lnb span{font-size:18px}
+.ph .cs-pay .btn{min-height:62px}
+
+/* record */
+.ph #v-stats .fit{padding:12px}
+.ph .file{display:block;padding:22px 18px 26px;margin:0 3px}
+.ph .file h2{font-size:30px}.ph .file .f-top span{font-size:17px}
+.ph .file h3,.ph .file h3:first-child{margin:24px 0 5px;font-size:21px}
+.ph .file dl,.ph .file table{font-size:16px}
+
+/* multiplayer */
+.ph .mp-cols{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px 12px 4px;display:flex;flex-direction:column-reverse}
+.ph .mp-card,.ph .mp-wait{padding:18px 16px 20px;gap:14px;margin:0 3px}
+.ph .mp-card h2{font-size:25px}
+.ph .mp-field{display:block}.ph .mp-field>span:first-child{display:block;width:auto;margin-bottom:6px;font-size:14px}
+.ph .mp-field[hidden]{display:none}
+.ph .mp-field>input{width:100%;height:48px;font-size:19px}
+.ph .mp-field .seg{display:flex;flex-wrap:nowrap}.ph .mp-field .seg button{flex:1 1 auto;padding:13px 6px;font-size:15px}
+.ph .mp-field .bp-field{display:flex;height:48px}
+.ph .mp-note{margin:0;font-size:14px}
+.ph .mp-card .btn.big{align-self:stretch}
+.ph #mp-jbtn{width:calc(100% - 6px);margin-top:12px}
+.ph .mp-rooms{min-height:84px}
+.ph .mp-room{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:12px 14px}
+.ph .mp-you{padding:6px 18px 18px;margin:0}
+.ph .mp-wait{margin:12px 15px}
+.ph .mp-wtop{display:block}.ph .mp-wtop h2{font-size:28px}
+.ph .mp-wbtns{margin-top:16px}.ph .mp-wbtns .btn{flex:1}
+.ph .mp-seats{grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.ph .mp-seat{height:200px}.ph .mp-seat canvas{width:112px;height:174px}
+.ph .mp-seat b{font-size:15px;white-space:nowrap}.ph .mp-seat span{top:auto;bottom:8px;z-index:2;color:var(--bone);background:#000;padding:0 7px;font-size:13px}
+.ph .mp-net{top:calc(66px + var(--st));white-space:normal;width:calc(100% - 40px);text-align:center;font-size:16px;padding:10px 14px}
+
+/* windows */
+.ph .modal{padding:calc(14px + var(--st)) 14px calc(14px + var(--sb));place-items:center}
+.ph .mbox,.ph .mbox.wide{width:100%;max-width:460px;max-height:100%;padding:22px 20px 18px;font-size:16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ph .mbox h2{font-size:27px;line-height:1.1}
+.ph .mbox .macts{margin-top:18px;gap:6px;flex-wrap:nowrap}.ph .mbox .macts .btn{flex:1;white-space:normal;line-height:1.1;min-height:52px;padding:4px 8px}
+.ph .set{grid-template-columns:92px minmax(0,1fr) 40px;gap:20px 12px;font-size:16px}
+.ph .set [hidden]{display:none}
+.ph .gv{grid-template-columns:1fr;gap:14px}
+.ph .gv canvas{width:100%;height:auto;aspect-ratio:120/84}
+.ph .gv .say{min-height:84px;font-size:18px;padding:10px 14px}.ph .gv p{margin:10px 0 0}
+.ph .gv-acts{margin-top:14px}.ph .gv-acts .btn{flex-direction:column;justify-content:center;gap:4px;min-height:58px;white-space:normal;font-size:18px}.ph .gv-acts .btn small{font-size:14px}
+.ph .gate{padding:20px}.ph .gate h1{font-size:104px}.ph .gate .macts{flex-direction:column;gap:12px}
+.ph .gate p{margin:18px 0 22px}
+.ph .gate .nick{position:static}.ph .gate .nick input{width:150px;font-size:21px}
+.ph #toasts{top:calc(64px + var(--st));left:12px;right:12px;align-items:center}
+.ph .toast{max-width:100%;font-size:16px;padding:11px 16px}
+.ph #crt .scan{opacity:.6}
+
+/* on its side a phone is too low for any of this */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .ph #turn{position:fixed;inset:0;z-index:120;background:#050403;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:var(--bone);font:600 20px var(--hf)}
+  .ph #turn b{width:46px;height:78px;border:5px solid var(--amber);animation:turn 2.4s steps(6) infinite}
+}
+@keyframes turn{0%,25%{transform:rotate(-90deg)}70%,100%{transform:none}}
+/* the table keeps its size while the buttons come and go */
+.ph .dk .rail{min-height:calc(78px + var(--sb))}
+.ph .rr-rail{min-height:calc(112px + var(--sb))}
+.ph .bj .tot{translate:calc(54px - 100%) 0}
+.ph .rr-rail .rr-pot span{white-space:nowrap}
+.ph .gv-acts .btn{height:auto;padding:8px 10px;line-height:1.1}
+/* three dealers share the whole height when there is some to spare */
+.ph.game:not(.table) :is(#v-blackjack,#v-durak,#v-rr):not([hidden]){display:flex;flex-direction:column}
+.ph.game:not(.table) :is(#v-blackjack,#v-durak,#v-rr)>.fit{flex:1;display:flex;flex-direction:column}
+.ph.game:not(.table) :is(#v-blackjack,#v-durak,#v-rr)>.fit>.picker{flex:1}
+.ph .booth .btn{align-self:end}
+.ph .gv canvas{max-height:27vh;object-fit:cover;object-position:50% 40%}
+@media (max-width:380px){.ph .tile h3{font-size:15px}.ph .bp-in,.ph .bp-field{font-size:25px}.ph .bp-ops .btn{min-width:38px;padding:0 7px;font-size:15px}}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -859,6 +1182,7 @@ body{font-size:16px}
   </aside>
   <div class="col">
     <header class="top">
+      <button class="sq" id="t-back" type="button" aria-label="Leave the table" hidden><i data-i="back"></i></button>
       <h1 id="t-title">Lobby</h1>
       <button class="sq" id="t-help" type="button" title="How to play" aria-label="How to play" hidden><i data-i="help"></i></button>
       <div class="top-r">
@@ -887,9 +1211,137 @@ body{font-size:16px}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="crt" aria-hidden="true"><i class="grain"></i><i class="scan"></i><i class="vig"></i></div>
 <div id="toasts" aria-live="polite"></div>
+<div id="turn" aria-hidden="true"><b></b><span>Hold your phone upright</span></div>
 <div id="fade"></div>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><div id="mcontent"></div></div></div>
 
+<script>
+'use strict';
+/* TILT on a phone: upright, thumbs instead of a mouse, one table filling the screen. The rooms ask Phone.on and lay
+   themselves out for it; nothing here runs on a computer. */
+const Phone = (() => {
+  const root = document.documentElement, nav = navigator;
+  const small = () => innerWidth <= 600 || (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 500);
+  const on = small();
+  root.classList.toggle('ph', on);
+  const app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || nav.standalone === true;   // opened from the home screen
+  root.classList.toggle('app', app);
+  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  // a window dragged from one kind of screen to the other: start again in the right layout, but never in the middle of a game
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (small() !== on && !root.classList.contains('table') && !App.pending()) location.reload(); }, 400); });
+
+  /* ---------- the roulette table, seen from your chair on an upright screen: longer and narrower than the big one ----------
+     W,H: the room; edge: where the far side of the table is; cells: chalk squares {x,y,s}; light: where the lamp falls */
+  const B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const WOOD = [[28, 17, 10], [40, 25, 15], [54, 34, 21], [68, 44, 27], [84, 55, 34], [102, 68, 42], [124, 84, 52]];
+  function table(cv, { W, H, edge, cells = [], light, K = 2.5 }) {
+    const w = Math.ceil(W / K), h = Math.ceil((H - edge) / K), key = [w, h, cells.length].join();
+    Object.assign(cv.style, { left: 0, top: edge + 'px', width: w * K + 'px', height: h * K + 'px' });
+    if (cv.dataset.key === key) return; cv.dataset.key = key;
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d'), im = c.createImageData(w, h), d = im.data;
+    let seed = 7; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const mid = w / 2, far = w * .43, VP = 255, NP = 9, tone = [], streak = [];
+    for (let i = 0; i < NP; i++) tone.push((R() - .5) * 1.1);
+    for (let i = 0; i < 900; i++) streak.push((R() - .5) * (R() < .12 ? 1.7 : .55));
+    const knots = Array.from({ length: 7 }, () => ({ u: (R() - .5) * 1.5, v: R() * h, r: 2.5 + R() * 3 }));
+    const lx = light.x / K, ly = (light.y - edge) / K;
+    const put = (x, y, p) => { const o = (y * w + x) * 4; d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = 255; };
+    for (let y = 0; y < h; y++) {
+      const s = 1 + y / VP;
+      for (let x = 0; x < w; x++) {
+        const u = (x + .5 - mid) / (far * s); if (Math.abs(u) > 1) continue;     // past the side of the table
+        const pu = (u + 1) / 2 * NP, pi = Math.min(NP - 1, pu | 0), pf = pu - pi, depth = Math.log(s) * 260;
+        let v = 4.1 + tone[pi];
+        v += streak[((pu * 14 | 0) * 7 + (depth / 46 | 0) * 13 + pi * 31) % 900] * .8;   // the grain runs with the board
+        const dx = (x - lx) / (w * .62), dy = (y - ly) / (h * .52), l = 1 - Math.min(1, Math.sqrt(dx * dx + dy * dy));
+        v += l * 2.1 - 1.5;
+        for (const k of knots) { const q = Math.hypot((u - k.u) * far * s, (y - k.v) * 1.5); if (q < k.r) v -= 1.3; else if (q < k.r + 1.2) v -= .6; }
+        if (pf < .035 * 9 / NP / s + .012) v = .2;                                // the gap between two boards
+        if (y < 2) v += 1.6; else if (y === 2) v -= 1.5;                          // the worn far edge
+        if (1 - Math.abs(u) < .012) v -= 2;
+        const i = Math.max(0, Math.min(6, Math.floor(v + B4[y & 3][x & 3] / 16)));
+        put(x, y, WOOD[i]);
+      }
+    }
+    // chalk: each field a square cut in four, rubbed out here and there
+    const chalk = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h || R() < .13) return; const g = 118 + R() * 40 | 0; put(x, y, [g, g * .9 | 0, g * .72 | 0]); };
+    const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let i = 0; i <= n; i++) chalk(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); };
+    for (const q of cells) {
+      const cx = q.x / K, cy = (q.y - edge) / K, s = q.s / K / 2, lean = yy => (cx - mid) * ((1 + yy / VP) / (1 + cy / VP) - 1);
+      const y0 = cy - s, y1 = cy + s, a = lean(y0), b = lean(y1);
+      line(cx - s + a, y0, cx + s + a, y0); line(cx - s + b, y1, cx + s + b, y1); line(cx - s + a, y0, cx - s + b, y1); line(cx + s + a, y0, cx + s + b, y1);
+    }
+    c.putImageData(im, 0, 0);
+  }
+
+  /* ---------- holding cards ----------
+     Put a finger on your cards and the one under it rises; slide along to change it, let go to play it. Slide down off
+     the cards, or far above them, and nothing is played. */
+  function slide(room) {
+    if (!on || room._slide) return; room._slide = true;
+    const SEL = '.card.play,.card.dim'; let hand = null, up = null, pid = null;
+    const lift = e => { if (e === up) return; if (up) up.style.translate = ''; up = e; if (up) { up.style.translate = '0 -46px'; if (up.classList.contains('play')) Snd.tick(); } };
+    const at = (x, y) => { let r = null; for (const c of hand) if (x >= c.l - 6) r = c; const last = hand[hand.length - 1]; return r && x <= last.r + 8 && y > hand[0].t - 70 && y < hand[0].b + 40 ? r.e : null; };
+    const mine = c => { const r = c.getBoundingClientRect(), q = room.getBoundingClientRect(); return r.top > q.top + q.height * .7; };   // in my hand, not one already on the table
+    room.addEventListener('pointerdown', e => {
+      const c = e.target.closest(SEL); if (!c || hand || !mine(c)) return;
+      hand = [...room.querySelectorAll(SEL)].filter(mine).map(q => { const r = q.getBoundingClientRect(); return { e: q, l: r.left, r: r.right, t: r.top, b: r.bottom }; }).sort((p, q) => p.l - q.l);
+      pid = e.pointerId; try { room.setPointerCapture(pid); } catch (err) {}
+      lift(at(e.clientX, e.clientY) || c);
+    });
+    room.addEventListener('pointermove', e => { if (hand && e.pointerId === pid) lift(at(e.clientX, e.clientY)); });
+    const end = ok => e => { if (!hand || e.pointerId !== pid) return; const c = up; lift(null); hand = null; if (ok && c && c.isConnected) c.click(); };
+    room.addEventListener('pointerup', end(true)); room.addEventListener('pointercancel', end(false));
+    // the browser's own click on a card is the same tap a second time
+    room.addEventListener('click', e => { if (e.isTrusted && e.target.closest(SEL)) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+
+  /* ---------- on the home screen ---------- */
+  let ask = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  function install() {
+    if (ask) { const p = ask; ask = null; p.prompt(); return; }
+    const pic = { share: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 1h2v9H7zM5 3h2v1H5zM4 4h2v1H4zM9 3h2v1H9zM10 4h2v1h-2zM3 7h3v1H4v6h8V8h-2V7h3v8H3z"/></svg>', add: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M2 2h12v12H2zM3 3v10h10V3zM7 5h2v2h2v2H9v2H7V9H5V7h2z" fill-rule="evenodd"/></svg>', dots: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v2H7zM7 7h2v2H7zM7 12h2v2H7z"/></svg>' };
+    const steps = ios ? [[pic.share, 'Open this page in Safari and press <b>Share</b>.'], [pic.add, 'Scroll down and press <b>Add to Home Screen</b>.'], ['<b class="ph-t">T</b>', 'Press <b>Add</b>. Open TILT from its icon.']]
+      : [[pic.dots, 'Open the browser menu.'], [pic.add, 'Press <b>Add to Home screen</b> or <b>Install app</b>.'], ['<b class="ph-t">T</b>', 'Open TILT from its icon.']];
+    App.modal({ title: 'TILT on your home screen', body: `<ol class="ph-steps">${steps.map(([i, t]) => `<li><i>${i}</i><span>${t}</span></li>`).join('')}</ol><p>It opens on the whole screen, without the browser, and starts without internet.</p>${ios ? '<p>The icon keeps its own money. What you have here stays in Safari.</p>' : ''}`, actions: [{ label: 'Got it', cls: 'gold' }] });
+  }
+  if ('serviceWorker' in nav && /^https?:$/.test(location.protocol)) addEventListener('load', () => nav.serviceWorker.register('sw.js').then(() => nav.serviceWorker.ready).then(() => setTimeout(() => {
+    // the letters came in before the helper was there to keep them: ask for them once more through it
+    if (nav.serviceWorker.controller) performance.getEntriesByType('resource').map(r => r.name).filter(n => /^https:\/\/fonts\./.test(n)).forEach(n => fetch(n, { mode: 'cors' }).catch(() => {}));
+  }, 1500)).catch(() => {}));
+
+  /* ---------- the top bar: the way out of a table sits top left, under the thumb of nobody ---------- */
+  const LEAVE = { blackjack: '#bj-leave', durak: '#dk-leave', rr: '#rr-leave', mp: '#mp-leave' };
+  const GAMES = ['blackjack', 'durak', 'rr', 'slots', 'roulette', 'crash', 'end'];
+  function bars(table) {
+    root.classList.toggle('table', table); root.classList.toggle('game', table || GAMES.includes(App.view));
+    const b = document.getElementById('t-back'), l = LEAVE[App.view] && document.querySelector(LEAVE[App.view]);
+    if (table) { b.hidden = !l; b.disabled = !l || l.hidden || l.disabled; }
+    else { b.hidden = !GAMES.includes(App.view); b.disabled = false; }
+  }
+  function start() {
+    if (!on) return;
+    const b = document.getElementById('t-back');
+    b.onclick = () => { if (!root.classList.contains('table')) { Snd.click(); location.hash = 'lobby'; return; } const l = document.querySelector(LEAVE[App.view]); if (l && !l.hidden && !l.disabled) l.click(); else Snd.deny(); };
+    // iOS leaves the page pushed up after the keyboard closes
+    addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) scrollTo(0, 0); }, 60));
+    // no page zoom on a double tap or a pinch
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('dblclick', e => e.preventDefault());
+    // an app left open for days picks up a new version the next time it is looked at, unless a game is on
+    let away = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { away = Date.now(); return; }
+      if (app && away && Date.now() - away > 1800000 && App.view === 'lobby' && !App.pending()) location.reload();
+    });
+  }
+  return { on, app, ios, table, slide, install, bars, start };
+})();
+
+</script>
 <script>
 'use strict';
 /* The interface icons, drawn on a 16x16 grid: # solid, + half tone. */
@@ -1133,6 +1585,23 @@ const Icons = (() => {
 .#####....#####.
 .#####....#####.
 ................`,
+    back: `
+................
+................
+......##........
+.....###........
+....###.........
+...###..........
+..###...........
+.##############.
+.##############.
+..###...........
+...###..........
+....###.........
+.....###........
+......##........
+................
+................`,
     help: `
 ................
 .....######.....
@@ -1257,7 +1726,7 @@ const App = (() => {
     e.textContent = text; e.style.left = x + 'px'; e.style.top = y + 'px';
     document.body.appendChild(e); setTimeout(() => e.remove(), 1900);
   }
-  function floatAt(el, text, neg) { const r = el.getBoundingClientRect(); float(text, r.left + r.width / 2, r.top + r.height / 2 - 20, neg); }
+  function floatAt(el, text, neg) { const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; float(text, Phone.on ? Math.max(84, Math.min(innerWidth - 84, x)) : x, r.top + r.height / 2 - 20, neg); }
 
   /* ---------- modal ---------- */
   let modalLock = false;
@@ -1305,6 +1774,7 @@ const App = (() => {
     const v = cur && $('#v-' + cur); if (!v) { scale = 1; return; }
     let f = v.querySelector(':scope > .fit');
     if (!f) { f = document.createElement('div'); f.className = 'fit'; while (v.firstChild) f.appendChild(v.firstChild); v.appendChild(f); new ResizeObserver(() => fit()).observe(f); }
+    if (Phone.on) return fitPhone(f);
     const st = $('#stage'), aw = st.clientWidth - 40, ah = st.clientHeight - 24;
     // let the main room grow so the game fills the screen top to bottom instead of leaving a dark strip
     const g = [...f.querySelectorAll('.grow')].find(e => e.offsetParent !== null);
@@ -1320,6 +1790,22 @@ const App = (() => {
     v.style.maxWidth = 'none';
   }
   addEventListener('resize', () => fit());
+  /* a phone: menus are plain pages; a table takes everything between the top bar and its buttons, at the scale that
+     makes it exactly as wide as the screen, so a taller phone gets a longer table and not a dark strip */
+  let roomKey = '';
+  function fitPhone(f) {
+    if (!f._ph) { f._ph = true; const ro = new ResizeObserver(() => fit()); ro.observe($('#stage')); $$('.rail', f).forEach(r => ro.observe(r)); }
+    { const st = $('#stage'), z = (st.clientWidth - 24 - 13 - 12) / 2 / 318, R = document.documentElement.style; R.setProperty('--az', z.toFixed(4)); R.setProperty('--aw', '318px'); R.setProperty('--pz', Math.min(1, (st.clientHeight - 150) / 480).toFixed(3));
+      R.setProperty('--cz', Math.min((st.clientWidth - 16) / (198 * 3), (st.clientHeight - 146) / (SLOT_ART.ch * 3 + 24)).toFixed(4)); }
+    const room = $$('.room', f).find(e => e.offsetParent !== null); Phone.bars(!!room);
+    if (!room) { scale = 1; roomKey = ''; return; }
+    const st = $('#stage'), rail = room.parentElement.querySelector(':scope > .rail'), aw = st.clientWidth, ah = st.clientHeight - (rail ? rail.offsetHeight : 0);
+    const [dw, dh] = room.classList.contains('rr-room') ? [680, 900] : [540, 640];
+    const s = Math.min(aw / dw, ah / dh), w = Math.round(aw / s), h = Math.round(ah / s), key = [room.id, w, h, aw].join();
+    scale = s; if (key === roomKey) return; roomKey = key;
+    Object.assign(room.style, { width: w + 'px', height: h + 'px', minHeight: 0, scale: String(s), transformOrigin: '0 0', marginRight: aw - w + 'px', marginBottom: ah - h + 'px' });
+    const g = games[cur]; if (g && g.place) g.place();
+  }
   function help(title, html) { modal({ title, body: html, actions: [{ label: 'Got it', cls: 'gold' }] }); }
   function header(title, sub, helpFn) {
     return `<header class="vh" data-title="${title}"><button type="button" data-help></button></header>`;   // the title and the rules button live in the top bar
@@ -1334,11 +1820,11 @@ const App = (() => {
     const row = (id, label, v) => `<label for="${id}">${label}</label><input type="range" id="${id}" min="0" max="100" value="${Math.round(v * 100)}"><output id="${id}-o"></output>`;
     modal({ title: 'Settings', body: `<div class="set${S.sound ? '' : ' off'}" id="set"><span>Sound</span><div class="two"><div class="seg" id="set-snd"><button type="button" data-v="1" class="${S.sound ? 'on' : ''}">On</button><button type="button" data-v="0" class="${S.sound ? '' : 'on'}">Off</button></div></div>
       ${row('set-vol', 'Volume', S.vol)}${row('set-amb', 'Room noise', S.amb)}
-      <span>Screen</span><div class="two"><button class="btn" id="set-fs" type="button">${isFS() ? 'Exit full screen' : 'Full screen'}</button></div></div>`, actions: [{ label: 'Done', cls: 'gold' }] });
+      <span${Phone.app ? ' hidden' : ''}>Screen</span><div class="two"${Phone.app ? ' hidden' : ''}><button class="btn" id="set-fs" type="button">${Phone.on ? 'Add to Home Screen' : isFS() ? 'Exit full screen' : 'Full screen'}</button></div></div>`, actions: [{ label: 'Done', cls: 'gold' }] });
     const slide = (id, k) => { const e = $('#' + id), show = () => { e.style.setProperty('--p', e.value + '%'); $('#' + id + '-o').textContent = e.value; }; show(); e.oninput = () => { S[k] = e.value / 100; show(); Snd.apply(); }; e.onchange = () => { save(); if (k === 'vol') Snd.chips(); }; };
     slide('set-vol', 'vol'); slide('set-amb', 'amb');
     $$('#set-snd button').forEach(b => b.onclick = () => { setSound(b.dataset.v === '1'); $$('#set-snd button').forEach(x => x.classList.toggle('on', x === b)); $('#set').classList.toggle('off', !S.sound); });
-    $('#set-fs').onclick = () => { isFS() ? exitFS() : enterFS(); closeModal(true); };
+    $('#set-fs').onclick = () => { closeModal(true); if (Phone.on) return Phone.install(); isFS() ? exitFS() : enterFS(); };
   }
   $('#t-set').onclick = () => { Snd.click(); settings(); };
   Icons.fill(); sndUI();
@@ -1363,7 +1849,7 @@ const App = (() => {
   $('#fs').onclick = e => { e.stopPropagation(); isFS() ? exitFS() : enterFS(); };
   document.addEventListener('fullscreenchange', fsUI); document.addEventListener('webkitfullscreenchange', fsUI);
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f' && !(e.target.closest && e.target.closest('input')) && $('#modal').hidden) { isFS() ? exitFS() : enterFS(); } });
-  function start() { emit(); route(); gate(); }
+  function start() { Phone.start(); emit(); route(); gate(); }
   return { get scale() { return scale; }, fit, fadeOut, fadeIn, endToLobby, S, MIN_BET, MAX_LOANS, money, take, pay, roundDone, checkBroke, emit, on, games, pending, toast, float, floatAt, modal, closeModal, help, header, settings, setNick, start, save, get view() { return cur; }, get lastRound() { return lastRound; }, reset() { Object.assign(S, fresh(), { sound: S.sound, vol: S.vol, amb: S.amb, asked: S.asked, nick: S.nick }); emit(); } };
 })();
 
@@ -1557,7 +2043,7 @@ const Snd = (() => {
     const cv = ctx.createConvolver(); cv.buffer = ir; return cv;
   }
   function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }   // iOS calls it 'interrupted' after a phone call
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)(); SR = ctx.sampleRate;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = .003; comp.release.value = .18;
@@ -1675,7 +2161,7 @@ const Snd = (() => {
   function apply() {
     if (!ctx) return; const t = ctx.currentTime, on = App.S.sound;
     volG.gain.setTargetAtTime(on ? Math.pow(App.S.vol / .8, 1.3) : 0, t, .03); ambG.gain.setTargetAtTime(document.hidden ? 0 : amb(), t, .15);
-    if (on && ctx.state === 'suspended') ctx.resume();
+    if (on && ctx.state !== 'running') ctx.resume();
     if (on && !farT) hall(hallNow || 'lobby');
   }
   document.addEventListener('visibilitychange', apply);
@@ -2989,7 +3475,7 @@ function createMaskGuy(host, { jacket = 'ash', nick = 'Player', scale = 2.2, x =
   async function frames(seq) { for (const [f, ms] of seq) { override = f; draw(); await wait(ms); } override = null; draw(); }
   function pips(n, max) { $('.pips', tag).innerHTML = Array.from({ length: max }, (_, i) => `<i class="pip${i < n ? '' : ' off'}"></i>`).join(''); }
   return {
-    wrap, cv, L, R, get cx() { return cx(); }, get by() { return by(); }, get top() { return y; }, home, pips,
+    wrap, cv, L, R, get cx() { return cx(); }, get by() { return by(); }, get top() { return y; }, moveX(v) { x = v; wrap.style.left = v + 'px'; }, home, pips,
     set tremble(v) { tremble = v; },
     turn(on) { wrap.classList.toggle('turn', !!on); },
     async hit() { await frames([['hit', 140], ['hurt', 700], ['down', 500]]); },
@@ -3333,11 +3819,23 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   const flashEl = $('.rr-flash', room), hurtEl = $('.rr-hurt', room), blackEl = $('.rr-black', room), infoEl = $('.rr-info', room);
   const mk = (cls, src) => { const e = document.createElement('img'); e.className = cls; e.src = src; e.draggable = false; room.appendChild(e); return e; };
   /* ---------- sprites: the table, the gun, the hands, every pose (all pre-rendered pixel art) ---------- */
-  const A3 = RR3, K = 2.5, TK = 2.25;
+  const A3 = RR3, K = 2.5, TK = 2.25, PHN = Phone.on;
   // the table: wider when more people sit across it; every player has two item fields of 2x2 cells painted on it
   const TB = N >= 4 && A3.table3 ? A3.table3 : N === 3 && A3.table2 ? A3.table2 : A3.table;
-  const EDGE_Y = TB.far != null ? TB.far * K - 26 : 314;   // the far edge of the table, in the room
-  const tbg = mk('rr-tbg', TB.src);
+  const EDGE_Y = PHN ? Math.round(H() * .385) : TB.far != null ? TB.far * K - 26 : 314;   // the far edge of the table, in the room
+  const DK = PHN ? Math.min(3.4, (EDGE_Y - 4) / 124) : K;                                   // how big a dealer sits behind it
+  let tbg;
+  if (PHN) { tbg = document.createElement('canvas'); tbg.className = 'rr-tbg'; room.appendChild(tbg); } else tbg = mk('rr-tbg', TB.src);
+  /* a phone: the item fields are closer in and bigger, yours right above your hands where a thumb reaches them */
+  function phoneCells() {
+    const h = H(), cx = CX(), me = [], opp = [], S = 66, y0 = h - 268;
+    const field = (x, y, s, o) => { for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) o.push({ x: x + (i - .5) * s, y: y + (j - .5) * s, s }); };
+    field(cx - 246, y0 + S / 2, S, me); field(cx + 246, y0 + S / 2, S, me);
+    if (N === 2) { const o = []; field(cx - 222, EDGE_Y + 98, 50, o); field(cx + 222, EDGE_Y + 98, 50, o); opp.push(o); }
+    else { const xs = N === 3 ? [-166, 166] : [-222, 0, 222], s = N === 3 ? 40 : 34; xs.forEach(x => { const o = []; field(cx + x - s * 1.06, EDGE_Y + 84, s, o); field(cx + x + s * 1.06, EDGE_Y + 84, s, o); opp.push(o); }); }
+    return { me, opp };
+  }
+  let PC = PHN ? phoneCells() : null;
   function sprite(cls) { const e = mk('rr-spr ' + cls, ''); e.hidden = true; return e; }
   function put(e, def, x, y, k = K, { ms = 0, from = null, rot = 0, origin = null } = {}) {
     if (e._src !== def.src) { e.src = def.src; e._src = def.src; }
@@ -3358,7 +3856,8 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     if (p.rot && p.origin) { const c = Math.cos(p.rot), s_ = Math.sin(p.rot), ox = p.origin[0], oy = p.origin[1]; const dx = qx - ox, dy = qy - oy; qx = ox + dx * c - dy * s_; qy = oy + dx * s_ + dy * c; }
     return { x: p.x + qx * p.k, y: p.y + qy * p.k };
   };
-  function putFrame(e, def, o = {}) { return put(e, def, CX() - 230 * K + (def.o[0] + def.a[0]) * K, (def.o[1] + def.a[1]) * K, K, o); }
+  // on a phone the picture stands on the bottom of the longer room, and the poses to the side come in from nearer the middle
+  function putFrame(e, def, o = {}) { const dx = !PHN ? 0 : def === A3.meAim.L ? 205 : def === A3.meAim.R ? -262 : 0; return put(e, def, CX() - 230 * K + (def.o[0] + def.a[0]) * K + dx, (def.o[1] + def.a[1]) * K + (PHN ? H() - 740 : 0), K, o); }
   const NullHand = { set() {}, to(x, y, ms) { return wait(ms || 0); }, show() {}, remove() {} };
   const poseEl = sprite('rr-pose');
   const dimEl = document.createElement('div'); dimEl.className = 'rr-dim'; room.appendChild(dimEl);   // the room goes dark when you turn the gun on yourself
@@ -3373,20 +3872,20 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   actors[mySeat] = meActor;
   if (dealerKind) {
     const s = others[0];
-    dealer = Dealers.create(dealerKind, room, { top: 6, reachY: 560 });
+    dealer = Dealers.create(dealerKind, room, { top: 6, reachY: 560, scale: DK });
     dealer.mood(dealerKind === 'pale' ? .55 : .1, false); dealer.st.rr = true;
     const tag = document.createElement('div'); tag.className = 'mg-tag dl-tag'; tag.innerHTML = `<b>${esc(seats[s].nick)}</b><span class="pips"></span>`; room.appendChild(tag);
     const chin = dealerKind === 'sack' ? [36, 77] : dealerKind === 'tv' ? [41, 83] : [28, 79];   // Static: the bottom of the set
-    actors[s] = { kind: 'dealer', seat: s, skin: dealerKind, k: K, get cx() { return CX(); }, chinY: 160, get by() { return 300; }, L: dealer.L, R: dealer.R,
-      chin() { return { x: CX() - 100 + chin[0] * K, y: 6 + chin[1] * K }; },
+    actors[s] = { kind: 'dealer', seat: s, skin: dealerKind, k: DK, get cx() { return CX(); }, chinY: 160, get by() { return 300; }, L: dealer.L, R: dealer.R,
+      chin() { return { x: CX() - 40 * DK + chin[0] * DK, y: 6 + chin[1] * DK }; },
       home(ms) { return dealer.home(ms); }, pips(n, max) { $('.pips', tag).innerHTML = pipHTML(n, max); }, turn(on) { tag.classList.toggle('turn', !!on); }, tag };
   } else {
-    const xs = others.length === 1 ? [0] : others.length === 2 ? [-350, 350] : [-350, 0, 350];   // three players: the four-player seats, middle one empty
+    const xs = others.length === 1 ? [0] : PHN ? (others.length === 2 ? [-166, 166] : [-206, -22, 162]) : others.length === 2 ? [-350, 350] : [-350, 0, 350];   // three players: the four-player seats, middle one empty
     others.forEach((s, i) => {
-      const SC = 2.2, jacket = seats[s].jacket || JACKETS[s % 4], gx = () => CX() + xs[i] - 88, gy = 58;
+      const jacket = seats[s].jacket || JACKETS[s % 4], fh = RR_ART.guys[jacket].fh, SC = PHN ? Math.min((EDGE_Y - 46) / fh, others.length === 1 ? 3 : others.length === 2 ? 2.3 : 1.7) : 2.2, gx = () => CX() + xs[i] - 40 * SC, gy = PHN ? EDGE_Y - fh * SC + 2 : 58;
       const g = createMaskGuy(room, { jacket, nick: seats[s].nick, scale: SC, x: gx(), y: gy, hands: false });
       const rest = sprite('rr-mrest');
-      const act0 = { kind: 'mask', seat: s, g, skin: jacket, k: SC, rest, get cx() { return g.cx; }, chinY: gy + 150, get by() { return g.by; }, L: NullHand, R: NullHand,
+      const act0 = { kind: 'mask', seat: s, g, gx, skin: jacket, k: SC, rest, get cx() { return g.cx; }, chinY: gy + 68 * SC, get by() { return g.by; }, L: NullHand, R: NullHand,
         chin() { return { x: gx() + 28 * SC, y: gy + 80 * SC }; },
         home() { const c = act0.chin(); return put(rest, A3.opp[jacket].rest, c.x, c.y, SC); }, pips: g.pips, turn: g.turn };
       actors[s] = act0; act0.home();
@@ -3398,9 +3897,11 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   function nerves() { if (dealer && dealerKind === 'pale') { const s = others[0]; dealer.st.hp1 = !seats[s].out && seats[s].lives === 1; } }
   function pipHTML(n, max) { return Array.from({ length: max }, (_, i) => `<i class="pip${i < n ? '' : ' off'}"></i>`).join(''); }
   function place() {
-    tbg.style.transform = `translate(${CX() - 230 * K}px,-26px)`;
-    if (dealer) dealer.setRest(CX() - 175, EDGE_Y + 26, CX() + 175, EDGE_Y + 26);
+    if (PHN) { PC = phoneCells(); const G = REST(); Phone.table(tbg, { W: W(), H: H(), edge: EDGE_Y, cells: [...PC.me, ...PC.opp.flat()], light: { x: CX(), y: G.y - 20 } }); }
+    else tbg.style.transform = `translate(${CX() - 230 * K}px,-26px)`;
+    const RX = PHN ? 136 : 175; if (dealer) dealer.setRest(CX() - RX, EDGE_Y + 26, CX() + RX, EDGE_Y + 26);
     if (!gunBusy) { meHome(); gunRest(0); }
+    if (PHN) Object.values(actors).forEach(a => { if (a.gx) a.g.moveX(a.gx()); });
     Object.values(actors).forEach(a => { if (a.kind === 'mask' && !a.g.wrap.classList.contains('dead') && !gunBusy) a.home(); });
     layoutItems(); positionProps(); if (typeof placeZones === 'function') placeZones();
   }
@@ -3408,7 +3909,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   /* ---------- the gun ---------- */
   const gun = sprite('rr-gun');
   let gunBusy = false, poseDef = null;
-  const REST = () => ({ x: CX(), y: TB.mid ? TB.mid[1] * K - 26 : 468 });
+  const REST = () => PHN ? { x: CX(), y: Math.round((EDGE_Y + 150 + H() - 268) / 2) + 24 } : ({ x: CX(), y: TB.mid ? TB.mid[1] * K - 26 : 468 });
   function gunRest() { const p = REST(); return put(gun, A3.gunTable, p.x, p.y, TK); }
   function jitter(on) { poseEl.classList.toggle('jit', !!on); }
   function recoil(dir = -1) { poseEl.animate([{ translate: '0 0' }, { translate: `0 ${dir * 22}px` }, { translate: '0 0' }], { duration: 280, easing: 'ease-out' }); }
@@ -3421,6 +3922,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   const ORDER = [3, 6, 2, 7, 1, 4, 0, 5];
   const tableXY = (cx, cy) => ({ x: CX() - 230 * K + cx * K, y: cy * K - 26 });
   function cellOf(seat, slot) {
+    if (PHN) { const c = (seat === mySeat ? PC.me : PC.opp[Math.max(0, others.indexOf(seat))])[ORDER[slot % 8]]; return { x: c.x, y: c.y, k: c.s * .82 / 14 }; }
     if (!TB.cells) return null;
     const list = seat === mySeat ? TB.cells.me : TB.cells.opp[Math.max(0, others.indexOf(seat))];
     const c = list && list[ORDER[slot % 8]]; if (!c) return null;
@@ -3451,18 +3953,30 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
         e.style.width = e.style.height = sz + 'px';
         e.style.transition = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
         e.style.transform = `translate(${p.x - sz / 2}px,${p.y - sz * .62}px)`;
-        if (s === mySeat) { e.dataset.i = i; e.onclick = () => { if (canAct()) act({ t: 'item', i: +e.dataset.i }); }; }
+        if (s === mySeat) { e.dataset.i = i; e.onclick = () => { if (PHN) return holdItem(+e.dataset.i); if (canAct()) act({ t: 'item', i: +e.dataset.i }); }; }
       });
       if (seats[s].out) els.forEach(e => e.classList.add('gone'));
     }
   }
+  /* a thumb has no hover: the first touch says what the thing does, the button uses it */
+  let useEl = null, held = -1;
+  function holdItem(i) {
+    if (held === i && useEl && !useEl.hidden) return dropItem();
+    dropItem(); held = i; const it = items[mySeat][i], I = RREngine.INFO[it]; if (!I) return;
+    if (!useEl) { useEl = document.createElement('div'); useEl.className = 'rr-use'; room.appendChild(useEl); }
+    useEl.innerHTML = `<img src="${ART.items[it]}"><p><b>${I.name}</b>${I.text}</p><button class="btn gold" type="button" ${canAct() ? '' : 'disabled'}>Use</button>`; useEl.hidden = false;
+    itemEls[mySeat][i].classList.add('held'); Snd.click();
+    $('button', useEl).onclick = () => { const k = held; dropItem(); if (canAct()) act({ t: 'item', i: k }); else Snd.deny(); };
+  }
+  function dropItem() { held = -1; if (useEl) useEl.hidden = true; (itemEls[mySeat] || []).forEach(e => e.classList.remove('held')); }
+  if (PHN) room.addEventListener('pointerdown', e => { if (held >= 0 && !e.target.closest('.rr-use,.rr-item.mine')) dropItem(); });
   /* Sack's own bottle and glass */
   let bottle = null, glass = null, bottleLevel = 0;
   if (dealerKind === 'sack') {
     bottle = mk('rr-bottle', ART.bottle[0]); glass = mk('rr-glass', ART.glass[0]);
   }
   // his bottle stands in front of him, right of the middle, the glass beside it (top-left corners, in the room)
-  const BOT = () => ({ x: CX() + 64, y: EDGE_Y + 46 - 168 }), GLS = () => ({ x: CX() + 12, y: EDGE_Y + 46 - 49 });
+  const BOT = () => ({ x: CX() + (PHN ? 2 : 64), y: EDGE_Y + 46 - 168 }), GLS = () => ({ x: CX() + (PHN ? -50 : 12), y: EDGE_Y + 46 - 49 });
   function positionProps() {
     if (!bottle) return;
     bottle.style.transition = 'none'; bottle.style.transform = `translate(${BOT().x}px,${BOT().y}px)`;
@@ -3474,7 +3988,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   /* ---------- helpers ---------- */
   const busyQ = []; let running = false, state = null, myTurn = false, locked = false;
   function canAct() { return myTurn && !running && !locked && !busyQ.length; }
-  function act(a) { if (!canAct()) { Snd.deny(); return; } myTurn = false; meActor.turn(false); renderRail(); onAct(a); }
+  function act(a) { if (!canAct()) { Snd.deny(); return; } myTurn = false; meActor.turn(false); dropItem(); renderRail(); onAct(a); }
   function toClient(x, y) { const r = room.getBoundingClientRect(); return { x: r.left + x * App.scale, y: r.top + y * App.scale }; }
   async function flash(strong = 1) {
     flashEl.animate([{ opacity: strong }, { opacity: strong * .6, offset: .15 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
@@ -3538,7 +4052,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
   const shellImg = sh => sh === 'L' ? ART.shellLive : ART.shellBlank;
   async function ejectShell(sh, from, side = 1) {
     const e = mk('rr-shell', shellImg(sh)); spent.push(e);
-    const lx = CX() + side * (140 + Math.random() * 140), ly = 480 + Math.random() * 60, rot = 70 + Math.random() * 60;
+    const lx = CX() + side * (140 + Math.random() * 140), ly = (PHN ? REST().y + 40 : 480) + Math.random() * 60, rot = 70 + Math.random() * 60;
     Snd.pump();
     e.animate([{ transform: `translate(${from.x}px,${from.y}px) rotate(0deg)` }, { transform: `translate(${(from.x + lx) / 2}px,${Math.min(from.y, ly) - 120}px) rotate(${rot * 2}deg)`, offset: .45 }, { transform: `translate(${lx}px,${ly}px) rotate(${rot * 4}deg)` }],
       { duration: 620, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' });
@@ -3871,7 +4385,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
       if (z.hidden) continue;
       let x, y;
       if (s === mySeat) { x = CX(); y = H() - 30; }
-      else { const a = actors[s]; if (!a) { z.hidden = true; continue; } if (a.kind === 'dealer') { x = a.chin().x; y = 20; } else { x = a.cx; y = a.g.top + 36; } }
+      else { const a = actors[s]; if (!a) { z.hidden = true; continue; } if (a.kind === 'dealer') { x = a.chin().x; y = PHN ? 30 : 20; } else { x = a.cx; y = a.g.top + (PHN ? 60 : 36); } }
       z.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
     }
   }
@@ -3898,7 +4412,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     bindRail(el) { railEl = el; renderRail(); },
     key, place, get dealer() { return dealer; }, sackDrink,
     lock(v) { locked = v; renderRail(); },
-    destroy() { if (deathEl) deathEl.remove(); if (dealer) dealer.destroy(); Object.values(actors).forEach(a => a.g && a.g.destroy()); $$('.rr-spr,.rr-tbg,.rr-item,.rr-shell,.rr-gun,.rr-bottle,.rr-glass,.rr-zone,.rr-hud,.rr-flash,.rr-hurt,.rr-black,.rr-info,.rr-me,.rr-turnme,.dl-tag', room).forEach(e => e.remove()); }
+    destroy() { if (deathEl) deathEl.remove(); if (dealer) dealer.destroy(); Object.values(actors).forEach(a => a.g && a.g.destroy()); $$('.rr-spr,.rr-tbg,.rr-item,.rr-shell,.rr-gun,.rr-bottle,.rr-glass,.rr-zone,.rr-hud,.rr-flash,.rr-hurt,.rr-black,.rr-info,.rr-me,.rr-turnme,.rr-use,.dl-tag', room).forEach(e => e.remove()); }
   };
 }
 
@@ -3992,6 +4506,7 @@ function RRTable(room, { seats, mySeat, dealerKind = null, onAct = () => {}, onI
     <li>Keys: 1 shoot him, S shoot yourself.</li></ul>`);
   addEventListener('resize', () => { if (T) T.place(); });
   App.games.rr = {
+    place() { if (T) T.place(); },
     forDebt(k) { if (playing) return; sit(k, true); },
     calm: () => !playing && !$('#rr-pick').hidden,
     enter() { if (T) T.place(); },
@@ -4372,7 +4887,8 @@ MPGames.rr = {
     return { start: e.start, act: e.act, view: e.view, viewEvent: RREngine.viewEvent, drop: e.drop, auto: s => RREngine.decide(e, s, 1), waiting: st => st.over ? [] : [st.turn], G: e.G };
   },
   mount(room, rail, { seats, mySeat, onAct, onIdle }) {
-    room.classList.add('rr-room'); room.insertAdjacentHTML('beforeend', '<div class="lampcone"></div><div class="rr-table"></div>');
+    room.classList.add('rr-room'); if (Phone.on) App.fit();
+    room.insertAdjacentHTML('beforeend', '<div class="lampcone"></div><div class="rr-table"></div>');
     const T = RRTable(room, { seats: seats.map(s => ({ nick: s.nick, jacket: s.jacket, lives: 3, max: 3, items: [] })), mySeat, onAct, onIdle });
     rail.innerHTML = '<div class="acts" id="mp-acts"></div>'; T.bindRail($('#mp-acts', rail));
     return T;
@@ -4737,6 +5253,7 @@ MPGames.rr = {
     <li>With real money everyone puts in the stake when the game starts. The winner takes the pot.</li>
     <li>If someone's internet drops, they keep their seat and come back to the same game. The same goes for a page that was reloaded or closed by accident: open TILT again within 45 seconds and you are back in your seat, the host too. After that, or if they leave, the house plays for them.</li></ul>`);
   App.games.mp = {
+    place() { if (T && T.place) T.place(); },
     enter() { $('#mp-nick').textContent = App.S.nick; if (!$('#mp-name').value) $('#mp-name').value = (App.S.nick + "'s room").slice(0, 20); stakeUI(); if (!mode) { refresh(); clearInterval(poll); poll = setInterval(refresh, 3000); } if (T && T.place) T.place(); netNote(); },
     leave() { clearInterval(poll); netEl.hidden = true; },
     pending: () => (T && !ended ? paid + (T.pending ? T.pending() : 0) : 0),
@@ -4920,18 +5437,22 @@ MPGames.durak = {
     rail.innerHTML = `<div class="acts"><button class="btn big red" id="dk-mtake" type="button">Take <span class="k">T</span></button><button class="btn big" id="dk-mpass" type="button">Done <span class="k">B</span></button></div>`;
     const CS = CardStage(room), N = seats.length, W = () => room.clientWidth, CX = () => W() / 2, CW = 92;
     const others = []; for (let k = 1; k < N; k++) others.push((mySeat + k) % N);
-    const xs = others.length === 1 ? [0] : others.length === 2 ? [-300, 300] : [-380, 0, 380];
+    const PHN = Phone.on, HH = () => room.clientHeight; Phone.slide(room);
+    const xs = PHN ? (others.length === 1 ? [0] : others.length === 2 ? [-130, 130] : [-180, 0, 180]) : others.length === 1 ? [0] : others.length === 2 ? [-300, 300] : [-380, 0, 380];
     const badges = {};
-    others.forEach((s, j) => { badges[s] = seatBadge(room, seats[s], CX() + xs[j] - 50, 40); });
-    const at = s => s === mySeat ? { x: CX(), y: 640 } : { x: CX() + xs[others.indexOf(s)], y: 140 };
+    others.forEach((s, j) => { badges[s] = seatBadge(room, seats[s], CX() + xs[j] - 50, PHN ? 84 : 40); });
+    const at = s => s === mySeat ? { x: CX(), y: PHN ? HH() - 80 : 640 } : { x: CX() + xs[others.indexOf(s)], y: PHN ? 184 : 140 };
     let st = null, sel = null, busy = false;
-    const DECK = () => ({ x: 70, y: 300 });
-    function slot(i, n) { const cols = Math.max(1, Math.min(6, n)), gap = CW + 34, x0 = CX() - (cols * gap) / 2 + 8; return { x: x0 + (i % 6) * gap, y: 330 }; }
+    const DECK = () => PHN ? { x: 12, y: 404 } : { x: 70, y: 300 };
+    function slot(i, n) {
+      if (PHN) { const me = HH() - 155, tab = 372, cols = Math.max(1, Math.min(3, n)), gap = 112, dy = Math.max(56, Math.min(150, me - tab - 172)); return { x: CX() - cols * gap / 2 + 8 + (i % 3) * gap, y: tab + (n > 3 ? 0 : Math.max(0, (me - tab - 172) * .4)) + (i / 3 | 0) * dy }; }
+      const cols = Math.max(1, Math.min(6, n)), gap = CW + 34, x0 = CX() - (cols * gap) / 2 + 8; return { x: x0 + (i % 6) * gap, y: 330 };
+    }
     function render() {
       if (!st) return;
       CS.begin();
       const D = DECK();
-      if (st.deck > 0) CS.put('trump', st.trump, D.x + 40, D.y + 18, 90, 3);
+      if (st.deck > 0) CS.put('trump', st.trump, D.x + (PHN ? 0 : 40), D.y + (PHN ? 46 : 18), PHN ? 0 : 90, 3);
       for (let i = 0; i < Math.min(st.deck - 1, 6); i++) CS.put('deck' + i, null, D.x - i * .6, D.y - i * .8, 0, 4 + i);
       $('.mpc-deckn', room).textContent = st.deck ? st.deck : '';
       const tb = $('.mpc-trump', room); tb.hidden = false; tb.innerHTML = `<span>Trump</span><b class="${Cards.red(st.trump.s) ? 'r' : ''}">${Cards.SUIT[st.trump.s]}</b>`;
@@ -4953,10 +5474,10 @@ MPGames.durak = {
         if (p.d) CS.put(p.d.id, p.d, s.x + 20, s.y + 30, 9, 41 + i * 2, { from: { x: lastFrom.x - CW / 2, y: lastFrom.y } });
       });
       // my hand
-      const m = st.hand.length, msp = Math.min(66, 820 / Math.max(1, m)), mid = (m - 1) / 2, mine = st.wait.includes(mySeat);
+      const m = st.hand.length, msp = PHN ? Math.min(70, (W() - 112) / Math.max(1, m - 1)) : Math.min(66, 820 / Math.max(1, m)), mid = (m - 1) / 2, mine = st.wait.includes(mySeat);
       st.hand.forEach((c, i) => {
         const ok = mine && playable(c);
-        CS.put(c.id, c, CX() - (m - 1) * msp / 2 + i * msp - CW / 2, 560 + Math.pow(Math.abs(i - mid), 2) * 1.6 - (sel === c.id ? 26 : 0), (i - mid) * 2.4, 70 + i,
+        CS.put(c.id, c, CX() - (m - 1) * msp / 2 + i * msp - CW / 2, (PHN ? HH() - 155 : 560) + Math.pow(Math.abs(i - mid), 2) * (PHN ? .45 : 1.6) - (sel === c.id ? 26 : 0), (i - mid) * (PHN ? Math.min(2.4, 14 / m) : 2.4), 70 + i,
           { from: D, click: () => pick(c), cls: (ok ? 'play' : mine ? 'dim' : '') + (sel === c.id ? ' pick' : '') });
       });
       CS.end();
@@ -5002,7 +5523,7 @@ MPGames.durak = {
     };
     return {
       play(evs, s) { busy = false; if (s) { st = s; render(); } onIdle(st); },
-      place() { render(); },
+      place() { if (PHN) others.forEach((s, j) => badges[s].g.moveX(CX() + xs[j] - 50)); render(); },
       key(e) { const k = e.key.toLowerCase(); if (k === 't') $('#dk-mtake').click(); if (k === 'b' || k === 'd') $('#dk-mpass').click(); },
       destroy() { CS.clear(); Object.values(badges).forEach(b => b.destroy()); room.innerHTML = ''; room.classList.remove('mpc-room'); window.__mpbot = null; }
     };
@@ -5110,31 +5631,33 @@ MPGames.bj = {
     const free = info.free, MIN = free ? 100 : info.stake;
     const bp = BetPanel($('#mpb-bet'), { start: MIN, label: free ? 'Bet (play chips)' : 'Your bet' });
     const CS = CardStage(room), N = seats.length, W = () => room.clientWidth, CX = () => W() / 2, CW = 92;
-    const dealer = Dealers.create('tv', room, { top: 6, reachY: 560 }); dealer.setRest(CX() - 175, 300, CX() + 175, 300);
+    const dealer = Dealers.create('tv', room, { top: 6, reachY: 560 }); const PHN = Phone.on, HH = () => room.clientHeight, RX = PHN ? 118 : 175, PY = () => PHN ? HH() - 176 : 470; dealer.setRest(CX() - RX, 300, CX() + RX, 300);
     const others = []; for (let k = 1; k < N; k++) others.push((mySeat + k) % N);
-    const spots = others.length === 1 ? [[CX() - 400, 300]] : others.length === 2 ? [[CX() - 420, 300], [CX() + 420, 300]] : [[CX() - 430, 300], [CX() + 430, 300], [CX() - 430, 470]];
+    // on a phone the others sit down the sides, their cards small in front of them
+    const side = () => [[56, 200], [W() - 56, 200], [56, 458]].slice(0, others.length);
+    let spots = PHN ? side() : others.length === 1 ? [[CX() - 400, 300]] : others.length === 2 ? [[CX() - 420, 300], [CX() + 420, 300]] : [[CX() - 430, 300], [CX() + 430, 300], [CX() - 430, 470]];
     const badges = {}, tots = {};
-    others.forEach((s, j) => { const [x, y] = spots[j]; badges[s] = seatBadge(room, seats[s], x - 50, y - 210, 1.1); const t = document.createElement('div'); t.className = 'tot mpb-ptot'; room.appendChild(t); tots[s] = t; });
+    others.forEach((s, j) => { const [x, y] = spots[j]; badges[s] = seatBadge(room, seats[s], PHN ? x - 36 : x - 50, y - (PHN ? 116 : 210), PHN ? .9 : 1.1); const t = document.createElement('div'); t.className = 'tot mpb-ptot'; room.appendChild(t); tots[s] = t; });
     const myTot = document.createElement('div'); myTot.className = 'tot mpb-ptot mine'; room.appendChild(myTot);
     let st = null, busy = false, paidRound = memo.paidRound ?? -1, resumed = !!memo.in;   // memo: what I have put in and been paid, kept through a reload
-    const SHOE = () => ({ x: CX() + 380, y: 170 });
+    const SHOE = () => PHN ? { x: W() - 60, y: HH() * .5 } : { x: CX() + 380, y: 170 };
     function render() {
       if (!st) return;
       CS.begin();
       const sh = SHOE();
-      st.dealer.forEach((c, k) => CS.put(c.id, c.hidden ? null : c, CX() - 60 + k * 50 - CW / 2, 250, 0, 20 + k, { from: sh }));
-      const dt = $('.mpb-dtot', room); dt.hidden = !st.dealer.length; dt.textContent = st.dtotal; dt.style.left = CX() - 150 + 'px'; dt.style.top = '280px';
+      st.dealer.forEach((c, k) => CS.put(c.id, c.hidden ? null : c, CX() - (PHN ? 30 : 60) + k * (PHN ? 38 : 50) - CW / 2, PHN ? 262 : 250, 0, 20 + k, { from: sh }));
+      const dt = $('.mpb-dtot', room); dt.hidden = !st.dealer.length; dt.textContent = st.dtotal; dt.style.left = CX() - (PHN ? 134 : 150) + 'px'; dt.style.top = PHN ? '352px' : '280px';
       others.forEach((s, j) => {
         const [x, y] = spots[j], h = st.hands[s];
-        h.forEach((c, k) => CS.put(c.id, c, x - 70 + k * 34 - CW / 2, y + 10, 0, 30 + k, { k: .72, from: sh }));
+        h.forEach((c, k) => CS.put(c.id, c, PHN ? x - 46 + (x > CX() ? -14 * (h.length - 2) : 0) + k * 22 - 20 : x - 70 + k * 34 - CW / 2, PHN ? y : y + 10, 0, 30 + k, { k: PHN ? .52 : .72, from: sh }));
         const r = st.res[s], b = badges[s];
         b.g.turn(st.wait.includes(s) && st.phase === 'play');
         b.state(r ? ({ bj: 'BLACKJACK', win: 'WINS', push: 'PUSH', lose: 'LOSES', bust: 'BUST' })[r.r] : st.bets[s] ? (free ? 'bet ' + st.bets[s] : App.money(st.bets[s])) : st.phase === 'bet' || st.phase === 'settle' ? 'betting…' : '', r ? (r.pay > r.bet ? 'att' : r.pay < r.bet ? 'def' : '') : '');
-        const t = tots[s]; t.hidden = !h.length; t.textContent = st.totals[s]; t.style.left = x - 130 + 'px'; t.style.top = y + 30 + 'px';
+        const t = tots[s]; t.hidden = !h.length; t.textContent = st.totals[s]; t.style.left = (PHN ? x - 24 : x - 130) + 'px'; t.style.top = (PHN ? y + 64 : y + 30) + 'px';
       });
       const h = st.hands[mySeat];
-      h.forEach((c, k) => CS.put(c.id, c, CX() - (h.length - 1) * 30 - CW / 2 + k * 60, 470, (k - (h.length - 1) / 2) * 2, 60 + k, { from: sh }));
-      myTot.hidden = !h.length; myTot.textContent = st.totals[mySeat]; myTot.style.left = CX() - (h.length - 1) * 30 - CW / 2 - 70 + 'px'; myTot.style.top = '500px';
+      h.forEach((c, k) => CS.put(c.id, c, CX() - (h.length - 1) * 30 - CW / 2 + k * 60, PY(), (k - (h.length - 1) / 2) * 2, 60 + k, { from: sh }));
+      myTot.hidden = !h.length; myTot.textContent = st.totals[mySeat]; myTot.style.left = CX() - (h.length - 1) * 30 - CW / 2 - 70 + 'px'; myTot.style.top = PY() + 30 + 'px';
       CS.end();
       $('.mpb-round', room).textContent = `Hand ${Math.min(st.round + (st.phase === 'settle' ? 0 : 1), st.rounds)} / ${st.rounds}` + (free ? '' : `   ·   Tonight ${st.net[mySeat] >= 0 ? '+' : '−'}${App.money(Math.abs(st.net[mySeat])).slice(st.net[mySeat] < 0 ? 1 : 0)}`);
       const mine = st.wait.includes(mySeat), r = st.res[mySeat];
@@ -5180,7 +5703,7 @@ MPGames.bj = {
     };
     return {
       play(evs, s) { busy = false; if (s) { st = s; render(); } onIdle(st); },
-      place() { dealer.setRest(CX() - 175, 300, CX() + 175, 300); render(); },
+      place() { if (PHN) { spots = side(); others.forEach((s, j) => badges[s].g.moveX(spots[j][0] - 36)); } dealer.setRest(CX() - RX, 300, CX() + RX, 300); render(); },
       key(e) { const k = e.key.toLowerCase(); if (k === 'd') bet(); if (k === 'h') move('hit'); if (k === 's') move('stand'); if (k === 'x') move('double'); },
       pending: () => st && ['bet', 'play', 'dealer'].includes(st.phase) && st.bets[mySeat] && !st.res[mySeat] && !free ? st.bets[mySeat] : 0,
       destroy() { CS.clear(); dealer.destroy(); Object.values(badges).forEach(b => b.destroy()); room.innerHTML = ''; room.classList.remove('mpc-room', 'mpb'); window.__mpbot = null; }
@@ -5226,6 +5749,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
         </div>
         <div class="floorshadow"></div>
       </div>
+      <div class="sl-ph"><div class="sl-ph2"><button class="btn" id="sl-lines2" type="button">5 lines</button><button class="btn" id="sl-down2" type="button">Bet −</button><button class="btn" id="sl-up2" type="button">Bet +</button><button class="btn" id="sl-max2" type="button">Max</button></div><button class="btn" id="sl-pays" type="button">Pays</button><span>Total bet <b id="sl-tot2">$50</b></span><button class="btn red big" id="sl-go" type="button">Spin</button></div>
       <aside class="paycard">
         <h3>Pays</h3>
         <p class="pc-sub">per line, left to right</p>
@@ -5343,9 +5867,10 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   /* ---------- game ---------- */
   const total = () => per * nl;
   function ui() {
-    $('#sl-nl').textContent = nl; LINES.forEach((L, i) => $('#sl-pcl' + i).classList.toggle('off', i >= nl)); if (document.activeElement !== $('#sl-pl')) $('#sl-pl').value = per; $('#sl-tot').textContent = App.money(total());
+    $('#sl-nl').textContent = nl; LINES.forEach((L, i) => $('#sl-pcl' + i).classList.toggle('off', i >= nl)); if (document.activeElement !== $('#sl-pl')) $('#sl-pl').value = per; $('#sl-tot2').textContent = $('#sl-tot').textContent = App.money(total());
     $('#sl-led1').textContent = total(); $('#sl-led0').textContent = Math.floor(App.S.bal);
-    ['#sl-lines', '#sl-down', '#sl-up', '#sl-max', '#sl-spin'].forEach(s => $(s).disabled = spinning);
+    ['#sl-lines', '#sl-down', '#sl-up', '#sl-max', '#sl-spin', '#sl-go'].forEach(s => $(s).disabled = spinning);
+    ['lines', 'down', 'up', 'max'].forEach(s => $(`#sl-${s}2`).disabled = spinning); $('#sl-lines2').textContent = nl === 1 ? '1 line' : nl + ' lines';
     $('#sl-pay').innerHTML = Object.entries(PAY).map(([k, v]) => `<tr><td>${[0, 1, 2].map(() => `<i class="si" style="background-position:${-SI(k) * 24}px 0"></i>`).join('')}</td><td>${App.money(v * per)}</td></tr>`).join('') +
       `<tr><td><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><em>any</em></td><td>${App.money(3 * per)}</td></tr>` +
       `<tr><td><i class="si" style="background-position:${-SI('cherry') * 24}px 0"></i><em>any any</em></td><td>${App.money(2 * per)}</td></tr>`;
@@ -5397,6 +5922,9 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   const setPer = () => { const n = parseInt(plIn.value.replace(/[^0-9]/g, ''), 10); if (n >= 1) per = n; ui(); };
   plIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { setPer(); plIn.blur(); Snd.chip(); } });
   plIn.addEventListener('blur', setPer); plIn.addEventListener('focus', () => plIn.select());
+  ['lines', 'down', 'up', 'max'].forEach(s => $(`#sl-${s}2`).onclick = () => $('#sl-' + s).click());
+  $('#sl-go').onclick = pull; $('#sl-pays').onclick = () => { Snd.card(); $('.paycard', V).classList.toggle('open'); };
+  V.addEventListener('click', e => { if (!e.target.closest('.paycard input,.paycard button,.paycard label,#sl-pays')) $('.paycard', V).classList.remove('open'); });
   $('#sl-lever').onclick = pull; $('#sl-spin').onclick = pull;
   $('#sl-lines').onclick = () => { if (spinning) return; nl = nl === 5 ? 1 : nl === 1 ? 3 : 5; Snd.click(); ui(); };
   $('#sl-up').onclick = () => { if (spinning) return; per = PERLINE.find(v => v > per) || per; Snd.chip(); ui(); };
@@ -5449,7 +5977,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
           <div class="chips-layer" id="rl-chips"></div>
           <div class="hover-chip" id="rl-ghost" hidden></div>
         </div>
-        <div class="rl-info"><span>On the table <b id="rl-total">$0</b></span><span>Last win <b id="rl-last">$0</b></span></div>
+        <div class="rl-info"><span class="rl-tipl" id="rl-tip"></span><span>On the table <b id="rl-total">$0</b></span><span>Last win <b id="rl-last">$0</b></span></div>
       </div>
     </div>
     <div class="rail">
@@ -5467,6 +5995,14 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   for (let r = 1; r <= 3; r++) html += `<div class="cell out" data-bet="col${4 - r}" style="grid-column:14;grid-row:${r}">2:1</div>`;
   ['1st 12', '2nd 12', '3rd 12'].forEach((t, i) => html += `<div class="cell out" data-bet="doz${i + 1}" style="grid-column:${2 + i * 4}/span 4;grid-row:4">${t}</div>`);
   [['low', '1–18'], ['even', 'EVEN'], ['red', '<i class="dia r"></i>'], ['black', '<i class="dia b"></i>'], ['odd', 'ODD'], ['high', '19–36']].forEach(([k, t], i) => html += `<div class="cell out" data-bet="${k}" style="grid-column:${2 + i * 2}/span 2;grid-row:5">${t}</div>`);
+  // a phone: the cloth turned upright, zero on top, the numbers running down three across
+  if (Phone.on) {
+    html = `<div class="cell zero g" data-bet="0" style="grid-column:3/6;grid-row:1">0</div>`;
+    for (let n = 1; n <= 36; n++) html += `<div class="cell num ${col(n)}" data-n="${n}" style="grid-column:${3 + (n - 1) % 3};grid-row:${1 + Math.ceil(n / 3)}"><span>${n}</span></div>`;
+    for (let k = 1; k <= 3; k++) html += `<div class="cell out" data-bet="col${k}" style="grid-column:${2 + k};grid-row:14">2:1</div>`;
+    ['1st 12', '2nd 12', '3rd 12'].forEach((t, i) => html += `<div class="cell out edge" data-bet="doz${i + 1}" style="grid-column:2;grid-row:${2 + i * 4}/span 4"><span>${t}</span></div>`);
+    [['low', '1–18'], ['even', 'EVEN'], ['red', '<i class="dia r"></i>'], ['black', '<i class="dia b"></i>'], ['odd', 'ODD'], ['high', '19–36']].forEach(([k, t], i) => html += `<div class="cell out edge" data-bet="${k}" style="grid-column:1;grid-row:${2 + i * 2}/span 2"><span>${t}</span></div>`);
+  }
   grid.innerHTML = html;
   /* ---------- bets ---------- */
   let chipV = 25, bets = {}, hist = [], last = null, spinning = false, results = [], winKeys = new Set();
@@ -5484,6 +6020,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   const cellOf = n => grid.querySelector(`[data-n="${n}"]`);
   function numAt(c, r) { return c * 3 + (3 - r); }   // c 0..11, r 0 top .. 2 bottom
   function hitTest(ev) {
+    if (Phone.on) return hitPhone(ev);
     const zeroEl = grid.querySelector('.zero'), first = cellOf(3), lastc = cellOf(34);
     const a = first.getBoundingClientRect(), b = lastc.getBoundingClientRect(), L = $('#rl-layout').getBoundingClientRect();
     const x = ev.clientX, y = ev.clientY;
@@ -5517,6 +6054,19 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     if (nt || nb) { const r2 = nt ? r - 1 : r + 1; const ns = [n, numAt(c, r2)].sort((p, q) => p - q); return { key: 'n:' + ns.join(','), at: at(c + .5, Math.max(r, r2)) }; }
     return { key: 'n:' + n, at: at(c + .5, r + .5) };
   }
+  // the same on the upright cloth: g goes down the numbers, h across them; edges are streets and six lines on the left
+  function hitPhone(ev) {
+    const a = cellOf(1).getBoundingClientRect(), b = cellOf(36).getBoundingClientRect(), L = lay.getBoundingClientRect();
+    const Wc = (b.right - a.left) / 3, Hc = (b.bottom - a.top) / 12, x = (ev.clientX - a.left) / Wc, y = (ev.clientY - a.top) / Hc;
+    if (x < 0 || x > 3 || y < 0 || y > 12) return null;
+    const c = Math.min(2, x | 0), r = Math.min(11, y | 0), fx = x - c, fy = y - r, EX = .2, EY = .24, num = (q, w) => q * 3 + w + 1, n = num(r, c);
+    const at = (p, q) => ({ x: a.left - L.left + p * Wc, y: a.top - L.top + q * Hc }), K_ = (ns, p, q) => ({ key: 'n:' + ns.sort((i, j) => i - j).join(','), at: at(p, q) });
+    const up = fy < EY, dn = fy > 1 - EY && r < 11, lf = fx < EX, rt = fx > 1 - EX && c < 2, row = q => [num(q, 0), num(q, 1), num(q, 2)];
+    if (up && r === 0) return lf && c === 0 ? K_([0, 1, 2, 3], 0, 0) : lf ? K_([0, n - 1, n], c, 0) : rt ? K_([0, n, n + 1], c + 1, 0) : K_([0, n], c + .5, 0);
+    if (lf && c === 0) return up ? K_([...row(r - 1), ...row(r)], 0, r) : dn ? K_([...row(r), ...row(r + 1)], 0, r + 1) : K_(row(r), 0, r + .5);
+    const r2 = up ? r - 1 : dn ? r + 1 : r, c2 = lf ? c - 1 : rt ? c + 1 : c;
+    return K_([...new Set([n, num(r2, c), num(r, c2), num(r2, c2)])], c2 === c ? c + .5 : Math.max(c, c2), r2 === r ? r + .5 : Math.max(r, r2));
+  }
   function targetOf(ev) {
     const o = ev.target.closest('.cell.out, .cell.zero');
     if (o) { const L = $('#rl-layout').getBoundingClientRect(), b = o.getBoundingClientRect(), s = App.scale; const k = o.dataset.bet === '0' ? 'n:0' : o.dataset.bet; return { key: k, at: { x: (b.left - L.left + b.width / 2) / s, y: (b.top - L.top + b.height / 2) / s } }; }
@@ -5541,13 +6091,28 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     Snd.chip(); renderChips();
   }
   const lay = $('#rl-layout');
+  /* a thumb: press and the chip shows where it will land, slide to move it, let go to place it */
+  if (Phone.on) {
+    const tip = $('#rl-tip'), g = $('#rl-ghost'); let t = null, pid = null;
+    const show = e => {
+      const el = document.elementFromPoint(e.clientX, e.clientY), o = el && lay.contains(el) ? el.closest('.cell.out, .cell.zero') : null;
+      t = o ? targetOf({ target: o, clientX: e.clientX, clientY: e.clientY }) : hitTest(e);
+      highlight(t && t.key); g.hidden = !t; tip.textContent = '';
+      if (t) { g.style.left = t.at.x + 'px'; g.style.top = t.at.y + 'px'; g.innerHTML = chipSVG(chipV); const w = { red: 'Red', black: 'Black', even: 'Even', odd: 'Odd', low: '1–18', high: '19–36', doz1: '1st 12', doz2: '2nd 12', doz3: '3rd 12', col1: 'Column', col2: 'Column', col3: 'Column' }[t.key]; tip.textContent = `${w || label(t.key)} · ${payMult(t.key)} to 1`; }
+    };
+    const hide = () => { pid = null; g.hidden = true; highlight(null); tip.textContent = ''; };
+    lay.addEventListener('pointerdown', e => { if (spinning || pid != null) return; pid = e.pointerId; try { lay.setPointerCapture(pid); } catch (err) {} show(e); });
+    lay.addEventListener('pointermove', e => { if (e.pointerId === pid) show(e); });
+    lay.addEventListener('pointerup', e => { if (e.pointerId !== pid) return; const q = t; hide(); if (q) place(q); });
+    lay.addEventListener('pointercancel', hide);
+  } else
   lay.addEventListener('mousemove', e => {
     if (spinning) return; const t = targetOf(e); const g = $('#rl-ghost');
     if (!t) { g.hidden = true; highlight(null); return; }
     g.hidden = false; g.style.left = t.at.x + 'px'; g.style.top = t.at.y + 'px'; g.innerHTML = chipSVG(chipV); g.title = label(t.key); highlight(t.key);
   });
   lay.addEventListener('mouseleave', () => { $('#rl-ghost').hidden = true; highlight(null); });
-  lay.addEventListener('click', e => { const ch = e.target.closest('.tchip'); if (ch) { place({ key: ch.dataset.k, at: anchors[ch.dataset.k] }); return; } place(targetOf(e)); });
+  lay.addEventListener('click', e => { if (Phone.on) return; const ch = e.target.closest('.tchip'); if (ch) { place({ key: ch.dataset.k, at: anchors[ch.dataset.k] }); return; } place(targetOf(e)); });
   lay.addEventListener('contextmenu', e => {
     e.preventDefault(); if (spinning) return;
     const ch = e.target.closest('.tchip'); const k = ch ? ch.dataset.k : (targetOf(e) || {}).key;
@@ -5663,12 +6228,13 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     spinning = true; renderChips(); $('#rl-res').hidden = true;
     ['#rl-undo', '#rl-clear', '#rl-dbl', '#rl-rebet'].forEach(s => $(s).disabled = true);
     App.toast('No more bets');
-    const n = Math.random() * 37 | 0;
+    const n = Math.random() * 37 | 0, rm = $('.rlroom', V); clearTimeout(rm._t); rm.classList.add('spin');   // on a phone the wheel comes up over the cloth
     await runSpin(n);
     const staked = total(); let back = 0; winKeys = new Set();
     for (const [k, v] of Object.entries(bets)) if (wins(k, n)) { back += v * (payMult(k) + 1); winKeys.add(k); }
     const e = n === 0 ? grid.querySelector('.zero') : cellOf(n); e.classList.add('win');
     const r = $('#rl-res'); r.hidden = false; r.className = 'rl-res ' + col(n); r.innerHTML = `<b>${n}</b><span>${n === 0 ? 'zero' : RED.has(n) ? 'red' : 'black'}${n ? ' · ' + (n % 2 ? 'odd' : 'even') : ''}</span>`;
+    if (Phone.on) await wait(1500); rm._t = setTimeout(() => rm.classList.remove('spin'), Phone.on ? 0 : 10);
     hist.unshift(n); hist = hist.slice(0, 60);
     last = { bets: { ...bets }, anchors: { ...anchors } };
     // losing chips are swept, winners stay lit
@@ -5778,10 +6344,15 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
 
   /* ---------- geometry ---------- */
   const CW = 92, CH = 129, GAP = 56;
-  const G = () => { const W = room.clientWidth, cx = W / 2; return { W, cx, dy: 274, py: 452, shoe: { x: cx + 330, y: 270 }, disc: { x: cx - 440, y: 274 } }; };
+  const G = () => {
+    const W = room.clientWidth, cx = W / 2;
+    // a phone: you sit at the end of the table, the shoe and the discards half off the sides of the screen
+    if (Phone.on) { const py = room.clientHeight - 129 - 62; return { W, cx, dy: 266, py, shoe: { x: W - 88, y: py - 66 }, disc: { x: -58, y: 300 } }; }
+    return { W, cx, dy: 274, py: 452, shoe: { x: cx + 330, y: 270 }, disc: { x: cx - 440, y: 274 } };
+  };
   function dPos(i, n) { const g = G(), w = CW + (n - 1) * GAP; return { x: g.cx - w / 2 + i * GAP, y: g.dy }; }
-  function centers() { const g = G(); return hands.length === 1 ? [g.cx + 40] : [g.cx - 120, g.cx + 230]; }
-  function pPos(h, i) { const n = hands[h].cards.length, w = CW + (n - 1) * GAP * .82; return { x: centers()[h] - w / 2 + i * GAP * .82, y: G().py - i * 5 }; }
+  function centers() { const g = G(); if (Phone.on) return hands.length === 1 ? [g.cx + 24] : [g.cx - 104, g.cx + 146]; return hands.length === 1 ? [g.cx + 40] : [g.cx - 120, g.cx + 230]; }
+  function pPos(h, i) { const n = hands[h].cards.length; if (Phone.on) { const st = Math.min(46, ((hands.length === 1 ? 320 : 196) - CW) / Math.max(1, n - 1)); return { x: centers()[h] - (CW + (n - 1) * st) / 2 + i * st, y: G().py - i * 4 }; } const w = CW + (n - 1) * GAP * .82; return { x: centers()[h] - w / 2 + i * GAP * .82, y: G().py - i * 5 }; }
   function layout(ms = 450) {
     const st = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
     dh.forEach((c, i) => { c.el.style.transition = st; const p = dPos(i, dh.length); Cards.place(c, p.x, p.y, 0); });
@@ -5976,7 +6547,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     else {
       if (back) App.pay(back);
       banner(`Dealer takes ${App.money(-net)}`, 'bad'); Snd.lose(); App.floatAt($('#bj-circle'), '−' + App.money(-net), true);
-      await dealer.use(async () => { const H = dealer.L, c = $('#bj-circle').getBoundingClientRect(), rr = room.getBoundingClientRect(); H.set('grab'); await H.to((c.left - rr.left + c.width / 2) / App.scale, (c.top - rr.top) / App.scale + 40, 380, 5); stackBet(0); Snd.chips(); await H.to(G().cx - 200, 120, 380, 5); });
+      await dealer.use(async () => { const H = dealer.L, c = $('#bj-circle').getBoundingClientRect(), rr = room.getBoundingClientRect(); H.set('grab'); await H.to((c.left - rr.left + c.width / 2) / App.scale, (c.top - rr.top) / App.scale + 40, 380, 5); stackBet(0); Snd.chips(); await (Phone.on ? H.to(G().cx - 118, 290, 380, 5) : H.to(G().cx - 200, 120, 380, 5)); });
     }
     $('#bj-inscircle').hidden = true; $('#bj-insstack').innerHTML = '';
     night.n++; night.net += net;
@@ -6010,9 +6581,14 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
     $('#bj-arc2').textContent = (R.h17 ? 'Dealer hits soft 17' : 'Dealer stands on all 17s') + ' · Insurance pays 2 to 1';
     $('#bj-pick').hidden = true; $('#bj-game').hidden = false;
     newShoe(); night = { n: 0, net: 0, staked: 0 }; phase = 'bet';
-    dealer = Dealers.create(k, room, { reachY: 560, top: 6 });
+    dealer = Dealers.create(k, room, { reachY: Phone.on ? room.clientHeight - 170 : 560, top: 6 });
     if (!ph) ph = createPlayerHands(room);
-    const place = () => { const g = G(); dealer.setRest(g.cx - 175, 318, g.cx + 175, 318); ph.place(g.cx - 260, g.cx + 260, 636); layout(0); };
+    const place = () => {
+      const g = G();
+      if (Phone.on) { room.style.setProperty('--py', g.py + 'px'); dealer.setRest(g.cx - 164, 316, g.cx + 164, 316); ph.place(g.cx - 196, g.cx + 196, room.clientHeight - 40); }
+      else { dealer.setRest(g.cx - 175, 318, g.cx + 175, 318); ph.place(g.cx - 260, g.cx + 260, 636); }
+      layout(0);
+    };
     place(); dealer.place = place; App.dbg = { dealer, ph }; App.fit();
     ui();
   }
@@ -6032,6 +6608,7 @@ const SLOT_STRIPS = [["plum", "bell", "cherry", "bar", "plum", "plum", "cherry",
   addEventListener('resize', () => { if (dealer && dealer.place) dealer.place(); });
 
   App.games.blackjack = {
+    place() { if (dealer && dealer.place) dealer.place(); },
     calm: () => phase === 'bet' || phase === 'pick',
     enter() { if (dealer && dealer.place) dealer.place(); },
     pending: () => (['deal', 'ins', 'play', 'busy', 'dealer'].includes(phase) ? hands.reduce((s, h) => s + h.bet, 0) + insurance : 0),
@@ -6442,16 +7019,23 @@ const DurakAI = (() => {
 
   /* ---------- geometry ---------- */
   const CW = 92, CH = 129;
-  const G = () => { const W = room.clientWidth, cx = W / 2; return { W, cx, deck: { x: cx - 470, y: 300 }, disc: { x: cx + 380, y: 300 }, ai: 232, tab: 384, me: 556 }; };
+  const G = () => {
+    const W = room.clientWidth, cx = W / 2;
+    if (Phone.on) return { W, cx, deck: { x: 12, y: 376 }, disc: { x: W - 44, y: 300 }, ai: 236, tab: 366, me: room.clientHeight - 129 - 44 };
+    return { W, cx, deck: { x: cx - 470, y: 300 }, disc: { x: cx + 380, y: 300 }, ai: 232, tab: 384, me: 556 };
+  };
   const isT = c => c.s === trump.s;
   const val = c => RV[c.r] + (isT(c) ? 20 : 0);
   const beats = (d, a) => (d.s === a.s && RV[d.r] > RV[a.r]) || (isT(d) && !isT(a));
   function sortHand(h) { const o = { S: 0, H: 1, C: 2, D: 3 }; h.sort((a, b) => (isT(a) - isT(b)) || (o[a.s] - o[b.s]) || (RV[a.r] - RV[b.r])); }
-  function slot(i, n) { const g = G(), cols = Math.max(1, Math.min(6, n)), gap = CW + 30, x0 = g.cx - (cols * gap) / 2 + 4; return { x: x0 + (i % 6) * gap, y: g.tab }; }
+  function slot(i, n) {
+    if (Phone.on) { const g = G(), cols = Math.max(1, Math.min(3, n)), rows = n > 3 ? 2 : 1, gap = 112, dy = Math.max(56, Math.min(150, g.me - g.tab - 172)), y0 = rows > 1 ? g.tab : g.tab + Math.max(0, (g.me - g.tab - 172) * .4); return { x: g.cx - cols * gap / 2 + 8 + (i % 3) * gap, y: y0 + (i / 3 | 0) * dy }; }
+    const g = G(), cols = Math.max(1, Math.min(6, n)), gap = CW + 30, x0 = g.cx - (cols * gap) / 2 + 4; return { x: x0 + (i % 6) * gap, y: g.tab };
+  }
   function layout(ms = 420) {
     const g = G(), tr = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
-    deck.forEach((c, i) => { c.el.style.transition = tr; if (i === 0) Cards.place(c, g.deck.x + 44, g.deck.y + 18, 90, 3); else Cards.place(c, g.deck.x - i * .35, g.deck.y - i * .45, 0, 4 + i); });
-    const n = ai.length, sp = Math.min(30, 380 / Math.max(1, n));
+    deck.forEach((c, i) => { c.el.style.transition = tr; if (i === 0) { if (Phone.on) Cards.place(c, g.deck.x, g.deck.y + 46, 0, 3); else Cards.place(c, g.deck.x + 44, g.deck.y + 18, 90, 3); } else Cards.place(c, g.deck.x - i * .35, g.deck.y - i * .45, 0, 4 + i); });
+    const n = ai.length, sp = Math.min(30, (Phone.on ? 230 : 380) / Math.max(1, n));
     ai.forEach((c, i) => { c.el.style.transition = tr; Cards.place(c, g.cx - ((n - 1) * sp) / 2 + i * sp - CW / 2, g.ai - Math.abs(i - (n - 1) / 2) * 1.5, (i - (n - 1) / 2) * 2, 20 + i); });
     table.forEach((p, i) => {
       const s = slot(i, table.length);
@@ -6459,10 +7043,10 @@ const DurakAI = (() => {
       if (p.d) { p.d.el.style.transition = tr; Cards.place(p.d, s.x + 20, s.y + 30, 9, 41 + i * 2); }
     });
     discard.forEach((c, i) => { c.el.style.transition = tr; Cards.place(c, g.disc.x + c.jx, g.disc.y + c.jy, c.jr, 5 + i); });
-    const m = me.length, msp = Math.min(66, 820 / Math.max(1, m));
+    const m = me.length, msp = Phone.on ? Math.min(70, (g.W - 112) / Math.max(1, m - 1)) : Math.min(66, 820 / Math.max(1, m)), bow = Phone.on ? .45 : 1.6, fan = Phone.on ? Math.min(2.4, 14 / Math.max(1, m)) : 2.4;
     me.forEach((c, i) => {
       const mid = (m - 1) / 2; c.el.style.transition = tr;
-      Cards.place(c, g.cx - (m - 1) * msp / 2 + i * msp - CW / 2, g.me + Math.pow(Math.abs(i - mid), 2) * 1.6, (i - mid) * 2.4, 70 + i);
+      Cards.place(c, g.cx - (m - 1) * msp / 2 + i * msp - CW / 2, g.me + Math.pow(Math.abs(i - mid), 2) * bow, (i - mid) * fan, 70 + i);
     });
     marks(); hud();
   }
@@ -6804,9 +7388,9 @@ const DurakAI = (() => {
   }
   function sit(k) {
     kind = k; $('#dk-pick').hidden = true; $('#dk-game').hidden = false; phase = 'bet';
-    dealer = Dealers.create(k, room, { reachY: 520, top: 6 });
+    dealer = Dealers.create(k, room, { reachY: Phone.on ? room.clientHeight - 190 : 520, top: 6 });
     ph = createPlayerHands(room);
-    const place = () => { const g = G(); dealer.setRest(g.cx - 220, 318, g.cx + 220, 318); ph.place(g.cx - 470, g.cx + 470, 656); layout(0); };
+    const place = () => { const g = G(); if (Phone.on) { room.style.setProperty('--py', g.me + 'px'); dealer.setRest(g.cx - 176, 316, g.cx + 176, 316); ph.place(g.cx - 214, g.cx + 214, room.clientHeight - 40); } else { dealer.setRest(g.cx - 220, 318, g.cx + 220, 318); ph.place(g.cx - 470, g.cx + 470, 656); } layout(0); };
     place(); dealer.place = place; App.fit(); App.dbgD = { dealer, st: () => ({ me, ai, table, attacker, taking, phase, busy, deck: deck.length, canAdd, beats, unbeaten: unbeaten() }) };
     status('Place your stake'); ui();
   }
@@ -6823,7 +7407,9 @@ const DurakAI = (() => {
     <li>A win pays your stake back 2× against Sack, 2.5× against Wendell, 4× against Static.</li>
     <li>Keys: T take, B done.</li></ul>`);
   addEventListener('resize', () => { if (dealer && dealer.place) dealer.place(); });
+  Phone.slide(room);
   App.games.durak = {
+    place() { if (dealer && dealer.place) dealer.place(); },
     calm: () => phase === 'bet' || phase === 'pick',
     enter() { if (dealer && dealer.place) dealer.place(); },
     pending: () => (phase === 'play' || phase === 'deal' ? stake : 0),
@@ -6841,7 +7427,7 @@ const DurakAI = (() => {
     <div class="crroom grow">
       <div class="monitor">
         <div class="bezel">
-          <canvas id="cr-cv" width="320" height="200"></canvas>
+          <canvas id="cr-cv" width="${Phone.on ? 200 : 320}" height="${Phone.on ? 230 : 200}"></canvas>
           <div class="cr-big" id="cr-big">1.00×</div>
           <div class="cr-sub" id="cr-sub">place a bet</div>
         </div>
@@ -6855,7 +7441,7 @@ const DurakAI = (() => {
     </div>
     <div class="rail"><div id="cr-bet"></div><div class="acts"><button class="btn gold big" id="cr-go" type="button">Bet <span class="k">Space</span></button></div></div>`;
   const bp = BetPanel($('#cr-bet'), { start: 50 });
-  const cv = $('#cr-cv'), cx = cv.getContext('2d'), W = 320, H = 200, K = .00011;
+  const cv = $('#cr-cv'), cx = cv.getContext('2d'), W = cv.width, H = cv.height, K = .00011;
   let st = 'idle', bet = 0, crashAt = 1, t0 = 0, m = 1, auto = 0, cashed = 0, hist = [], raf = 0, active = false, pts = [], hum = null, rest = [], fin = '';
   // a round multiple that gives about six labels on the side
   function niceStep(M) { const raw = (M - 1) / 6, p = 10 ** Math.floor(Math.log10(raw)), n = raw / p; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p; }
@@ -6993,7 +7579,8 @@ const EndItAll = (() => {
   const W = () => room.clientWidth, H = () => room.clientHeight, CX = () => W() / 2;
   const mk = (cls, src) => { const e = document.createElement('img'); e.className = cls; e.src = src; e.draggable = false; room.insertBefore(e, dimEl); return e; };
   const TB = A3.table;
-  const tbg = mk('rr-tbg end-tbg', TB.src);
+  const PHN = Phone.on, EDGE = () => Math.round(H() * .385);
+  let tbg; if (PHN) { tbg = document.createElement('canvas'); tbg.className = 'rr-tbg end-tbg'; room.insertBefore(tbg, room.firstChild); } else tbg = mk('rr-tbg end-tbg', TB.src);
   const gun = mk('rr-spr rr-gun end-gun', A3.gunTable.src);
   const meL = mk('rr-spr rr-mehand end-hand', A3.meRestL.src), meR = mk('rr-spr rr-mehand end-hand', A3.meRestR.src);
   const pose = mk('rr-spr rr-pose', A3.meSelf.src); pose.hidden = true;
@@ -7008,10 +7595,10 @@ const EndItAll = (() => {
     return wait(ms);
   }
   const nudge = (e, dx, dy, ms) => { e.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.25,1)`; e.style.transform = `translate(${e._p.x + dx}px,${e._p.y + dy}px)`; return wait(ms); };
-  const REST = () => ({ x: CX(), y: TB.mid ? TB.mid[1] * K - 26 : 468 });
+  const REST = () => PHN ? { x: CX(), y: Math.round((EDGE() + 150 + H() - 268) / 2) + 24 } : ({ x: CX(), y: TB.mid ? TB.mid[1] * K - 26 : 468 });
   const HX = 228;
   function place() {
-    tbg.style.transform = `translate(${CX() - 230 * K}px,-26px)`;
+    if (PHN) Phone.table(tbg, { W: W(), H: H(), edge: EDGE(), light: { x: CX(), y: REST().y } }); else tbg.style.transform = `translate(${CX() - 230 * K}px,-26px)`;
     if (phase === 'table') { const p = REST(); put(gun, A3.gunTable, p.x, p.y, TK); put(meL, A3.meRestL, CX() - HX, H()); put(meR, A3.meRestR, CX() + HX, H()); }
     const p = REST(); dark.style.setProperty('--gx', p.x + 'px'); dark.style.setProperty('--gy', p.y + 'px');
   }
@@ -7025,7 +7612,7 @@ const EndItAll = (() => {
     meL.hidden = meR.hidden = true;
     gun.animate([{ translate: '0 0', opacity: 1 }, { translate: '0 140px', opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }); Snd.load(); await wait(240);
     gun.hidden = true; gun.getAnimations().forEach(x => x.cancel());
-    const d = A3.meSelf; await put(pose, d, CX() - 230 * K + (d.o[0] + d.a[0]) * K, (d.o[1] + d.a[1]) * K, K, { from: [0, 320], ms: 560 });
+    const d = A3.meSelf; await put(pose, d, CX() - 230 * K + (d.o[0] + d.a[0]) * K, (d.o[1] + d.a[1]) * K + (PHN ? H() - 740 : 0), K, { from: [0, 320], ms: 560 });
     dimEl.classList.add('on'); room.classList.add('selfaim'); pose.classList.add('jit');
     phase = 'aim'; busy = false;
     Snd.heart(); beat = setInterval(() => Snd.heart(), 1250);
@@ -7053,13 +7640,13 @@ const EndItAll = (() => {
     phase = 'table'; busy = false; clearInterval(beat);
     pose.hidden = true; pose.classList.remove('jit'); dimEl.classList.remove('on'); room.classList.remove('selfaim');
     gun.hidden = false; meL.hidden = meR.hidden = false;
-    requestAnimationFrame(() => { place(); room.classList.add('myturn'); });
+    requestAnimationFrame(() => { if (PHN) App.fit(); place(); room.classList.add('myturn'); });
     setCue('Take the gun');
   }
   function leave() { clearInterval(beat); }
   function key(e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); phase === 'table' ? take() : pull(); } }
   addEventListener('resize', () => { if (!V.hidden) place(); });
-  App.games.end = { enter, leave, key };
+  App.games.end = { place, enter, leave, key };
   // the way in shows up only when there is no other way
   function show() { const on = doomed(); $$('.nav-end,.tile-end').forEach(e => { e.hidden = !on; }); const c = $('.tiles a[href="#cashier"]'); if (c) c.hidden = on; }
   App.on(show); setTimeout(show, 0);
@@ -7204,6 +7791,8 @@ const Gene = (() => {
   // the roulette wheel itself, as the table draws it, seen from a chair
   const ro = () => { const r = App.games.roulette && App.games.roulette.preview; if (!r) return; const host = $('#lb-ro'); host.innerHTML = ''; host.appendChild(r(150)); };
   ro(); if (document.fonts) document.fonts.ready.then(ro);
+  // a phone that has not been given the icon yet is told, once a visit, where it is
+  if (Phone.on && !Phone.app) { V.insertAdjacentHTML('beforeend', '<button class="ph-add" type="button"><b>T</b><span>Put TILT on your home screen</span><i>Show me</i></button>'); $('.ph-add', V).onclick = () => { Snd.click(); Phone.install(); }; }
   App.games.lobby = {};
   App.start();
 })();
