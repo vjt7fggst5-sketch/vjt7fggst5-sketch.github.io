@@ -1432,6 +1432,8 @@ html:not(.ph) .tiles a[href="#cashier"] .art{background:#0b0806}
 .pk-talk.me{transform:translate(-50%,-50%)}.pk-talk.me::before{top:auto;bottom:-12px;box-shadow:-3px 0 0 #efe6cf,3px 0 0 #efe6cf,0 3px 0 #efe6cf}
 html:not(.ph) .mpc-room:not(.mpb,.pkr) .mpc-status{left:50%;transform:translateX(-50%)}
 html:not(.ph) .room.mpc-room:not(.mpb,.pkr)~.mp-says{top:64px}
+@media (min-height:790px){.ph .vp-c{--cw:68px;--ch:95px}.ph .vp-pay{font-size:25px}}
+.cp-c.no.has{opacity:.85}
 
 </style>
 </head>
@@ -1643,7 +1645,7 @@ const Phone = (() => {
   /* ---------- new versions ----------
      A phone keeps an app from the home screen in memory and shows the old page again. So each time the game comes back
      into view it asks which version is the newest, and changes over as soon as you are in the lobby with nothing at stake. */
-  const VER = '407ba605'; let found = null, busy = false;
+  const VER = '71991b8b'; let found = null, busy = false;
   const idle = () => App.view === 'lobby' && !App.pending() && !document.querySelector('.gate') && document.getElementById('modal').hidden && !document.hidden;
   async function newest() { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const v = (await r.text()).trim(); if (!/^[0-9a-f]{8}$/.test(v)) throw 0; return v; }
   async function change(v) {
@@ -6472,6 +6474,7 @@ MPGames.poker = {
   function table(hit = -1) { $('#vp-pay').innerHTML = PAY.map((p, i) => `<tr class="${i === hit ? 'hit' : ''}"><td>${p[0]}</td>${[1, 2, 3, 4, 5].map(c => `<td class="${c === n ? 'on' : ''}">${per(i, c).toLocaleString('en-US')}</td>`).join('')}</tr>`).join(''); }
   function show(i, c, up) { slots[i].innerHTML = ''; const e = Cards.make(c, false); slots[i].appendChild(e); if (up) { void e.offsetWidth; Cards.flip(c, true); } }
   function ui() {
+    App.hold(st === 'offer' ? risk : 0, 'vp');   // a win waiting on the glass is yours even if the page goes away
     $$('#vp-coin button').forEach(b => { b.classList.toggle('on', +b.dataset.v === coin); b.disabled = st !== 'idle'; }); $$('#vp-n button').forEach(b => { b.classList.toggle('on', +b.dataset.v === n); b.disabled = st !== 'idle'; });
     const h = st === 'hold' && !busy; $$('#vp-hold button').forEach((b, i) => { b.disabled = !h; b.classList.toggle('on', held[i] && (st === 'hold')); }); $$('.vp-c', V).forEach((b, i) => b.classList.toggle('held', held[i] && st !== 'idle' || (st === 'idle' && held[i])));
     $('#vp-coins').innerHTML = `Bet <b>${App.money(coin * n)}</b>`; $('#vp-win').innerHTML = win ? `Win <b>${App.money(win)}</b>` : '';
@@ -6616,7 +6619,7 @@ function DiceCanvas(cv, { W = 288, H = 84 } = {}) {
     c.fillStyle = '#24140b'; c.fillRect(0, 0, W, 22); for (let y = 0; y < 3; y++) for (let x = -(y % 2) * 5; x < W; x += 10) { c.fillStyle = '#3b2213'; c.beginPath(); c.moveTo(x, 4 + y * 6); c.lineTo(x + 5, y * 6 + 1); c.lineTo(x + 10, 4 + y * 6); c.lineTo(x + 5, 7 + y * 6); c.fill(); c.fillStyle = '#5a3820'; c.fillRect(x + 4, 2 + y * 6, 2, 1); } c.fillStyle = '#0a0604'; c.fillRect(0, 21, W, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 23, W, 5);
     c.strokeStyle = 'rgba(226,206,160,.22)'; c.lineWidth = 1; c.strokeRect(6.5, 32.5, W - 13, H - 38); const v = c.createRadialGradient(W / 2, H * .6, 20, W / 2, H * .6, W * .6); v.addColorStop(0, 'rgba(255,220,150,.10)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
-  const S = H * .105 + 1.5;
+  const S = Math.min(H * .105 + 1.5, W * .058);
   function still() { back(); rest.map((r, i) => [r, i]).sort((a, b) => a[0][1] - b[0][1]).forEach(([r, i]) => die(r[0], r[1], 0, mul(RY(rot[i] || .5 + i * .8), TOP[r[2]]), S)); }
   function roll(a, b) {
     cancelAnimationFrame(raf); const D = 1550, t0 = performance.now(), end = [[W * (.40 + Math.random() * .14), H * (.60 + Math.random() * .12), a], [W * (.58 + Math.random() * .14), H * (.66 + Math.random() * .14), b]], ry = [Math.random() * 6, Math.random() * 6], wall = [W * (.36 + Math.random() * .1), W * (.52 + Math.random() * .1)], ax = [Math.random() * 6, Math.random() * 6]; rest = end; rot = ry; let hit = [0];
@@ -6691,7 +6694,10 @@ function DiceCanvas(cv, { W = 288, H = 84 } = {}) {
   }
   $$('.cp-c', V).forEach(b => { b.onclick = () => put(b.dataset.k); b.oncontextmenu = e => { e.preventDefault(); off(b.dataset.k); }; }); $('#cp-roll').onclick = roll;
   $('[data-help]', V).onclick = () => App.help('Craps', `<ul><li>Put a chip on the <b>pass line</b> and roll. Seven or eleven wins at once, two, three or twelve loses.</li><li>Any other number becomes the <b>point</b>. Now you keep rolling: make the point again before a seven and the line wins.</li><li><b>Odds</b> go behind the line once there is a point. They pay the exact chance, the only bet here without a house edge.</li><li>The <b>numbers</b> 4 to 10 pay every time they come up, until a seven takes them. <b>Field</b> is for one roll only.</li><li>The <b>hard ways</b> need a pair of the same dice. <b>Don't pass</b> is the line turned upside down.</li><li>Right-click takes a bet back; the line stays while there is a point.</li></ul>`);
-  App.games.craps = { resolve, calm: () => !busy && !total(), pending: total, enter() { if (!dice) dice = DiceCanvas($('#cp-cv'), Phone.on ? { W: 180, H: 72 } : { W: 288, H: 74 }); dice.still(); ui(); }, leave() { if (!busy && !point) tray && total() && (App.pay(total()), bets = {}, order = []); }, key(e) { if (e.code === 'Space') { e.preventDefault(); roll(); } } };
+  // as tall as the space it has, so the dice stay cubes
+  let dh = 0; function table() { const b = $('.cp-dice', V), w = b.clientWidth, h = b.clientHeight; if (busy || w < 50 || h < 30) return; const W = Phone.on ? 180 : 288, H = Math.max(46, Math.min(130, Math.round(W * h / w))); if (dice && H === dh) return; dh = H; dice = DiceCanvas($('#cp-cv'), { W, H }); }
+  new ResizeObserver(() => table()).observe($('.cp-dice', V));
+  App.games.craps = { resolve, calm: () => !busy && !total(), pending: total, enter() { table(); if (!dice) dice = DiceCanvas($('#cp-cv'), { W: 180, H: 72 }); ui(); }, leave() { if (!busy && !point) tray && total() && (App.pay(total()), bets = {}, order = []); }, key(e) { if (e.code === 'Space') { e.preventDefault(); roll(); } } };
   msg('Put something on the pass line.'); ui();
 })();
 
@@ -6812,6 +6818,7 @@ function DiceCanvas(cv, { W = 288, H = 84 } = {}) {
   B.forEach((b, i) => { b.style.backgroundImage = SHUT[i]; });
   const msg = (t, c = '') => { const e = $('#vx-msg'); e.textContent = t; e.className = 'xmsg ' + c; };
   function ui() {
+    App.hold(st === 'run' && k ? Math.floor(bet * mult(k, m)) : 0, 'vault');   // what is in the bag is in the bag
     const x = k ? mult(k, m) : 1; $('#vx-x').textContent = x.toFixed(2) + '×'; $('#vx-bag').textContent = App.money(st === 'run' ? Math.floor(bet * x) : 0) === '$0' && st === 'run' ? App.money(bet) : App.money(st === 'run' ? Math.floor(bet * x) : 0); $('#vx-m').textContent = m;
     const from = Math.max(1, k - 1), L = []; for (let i = from; i < from + (Phone.on ? 5 : 8) && i <= N - m; i++) L.push(`<i class="${i === k + 1 ? 'on' : i <= k ? 'past' : ''}">${mult(i, m) >= 1000 ? Math.round(mult(i, m)).toLocaleString('en-US') : mult(i, m)}×</i>`); $('#vx-odds').innerHTML = L.join('');
     $('#vx-less').disabled = st === 'run' || m <= 1; $('#vx-more').disabled = st === 'run' || m >= 20; bp.lock(st === 'run'); B.forEach(b => b.disabled = st !== 'run' || !b.classList.contains('shut'));
