@@ -1,5 +1,5 @@
 // TILT without internet: the newest page when there is a connection, the last one seen when there is not
-const C = 'tilt-2', AUDIO = ['sfx.mp3?v=bc2d6e2a', 'music/lounge.mp3?v=f858524e', 'music/cards.mp3?v=c50d120b', 'music/floor.mp3?v=baa319e7', 'music/gun.mp3?v=8f65c4d5', 'music/end.mp3?v=ccd2a88c'], FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+const C = 'tilt-2', AUDIO = ['sfx.mp3?v=724da743', 'music/lounge.mp3?v=f858524e', 'music/cards.mp3?v=c50d120b', 'music/floor.mp3?v=baa319e7', 'music/gun.mp3?v=8f65c4d5', 'music/end.mp3?v=ccd2a88c'], FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 // the sounds and the music come down quietly once the game is running; what is already here is not asked for twice
 self.addEventListener('message', e => { if (e.data === 'audio') e.waitUntil((async () => { const c = await caches.open(C); for (const k of await c.keys()) if (/\.mp3\?v=/.test(k.url) && !AUDIO.some(f => k.url.endsWith(f))) await c.delete(k); for (const f of AUDIO) if (!(await c.match(f))) { const r = await fetch(f).catch(() => null); if (r && r.ok) await c.put(f, r); } })()); });
