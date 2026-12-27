@@ -1462,70 +1462,39 @@ html:not(.ph) .room.mpc-room:not(.mpb,.pkr)~.mp-says{top:64px}
 :root{--g:14px;--line:inset 0 0 0 2px var(--edge);--card:linear-gradient(180deg,#1c140d,#130e09)}
 .pix{image-rendering:pixelated}
 
-/* ---------- lobby, on every screen ---------- */
-.scene{position:relative;overflow:hidden;background:#080604}
-.scene>canvas{display:block;image-rendering:pixelated}
+/* ---------- the menu: a small sign, the envelope, the lessons, then three shelves of four ---------- */
 .lb{display:grid;gap:12px}
-.sec{margin:16px 0 0;font:600 21px/1 var(--hf);color:var(--bone);display:flex;align-items:center;gap:12px}
-.sec::after{content:"";flex:1;height:2px;background:var(--edge)}
-.gts{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.gt{--dh:150px;--cap:42px;position:relative;display:block;height:var(--dh);overflow:hidden;color:var(--bone);text-decoration:none;background:#120c08}
-.gt[hidden]{display:none}
-.gt.wide{grid-column:span 2;--dh:190px;--cap:64px}
-.gt canvas{position:absolute;left:0;top:0;image-rendering:pixelated;transition:filter .2s}
-.gt::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(255,214,150,.14);pointer-events:none}
-.gt>span{position:absolute;left:0;right:0;bottom:0;height:var(--cap);padding:0 12px 3px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 8px;background:#120c08;box-shadow:0 -2px 0 rgba(0,0,0,.5)}
-.gt>span::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(180deg,transparent,rgba(8,5,3,.55))}
-.gt b{font:600 21px/1 var(--hf);white-space:nowrap}
-.gt i{font:600 16px/1 var(--hf);font-style:normal;color:var(--gold1);white-space:nowrap}
-.gt small{grid-column:1/3;font:500 15px/1.2 var(--hf);color:var(--mute);display:none}
-.gt.wide b{font-size:25px}.gt.wide i{font-size:18px}.gt.wide small{display:block}
-.gt-end::after{box-shadow:inset 0 0 0 2px #7a1d14}.gt-end b{color:#ff7d6d}
-
-/* the big button */
-.again{--hi:#ffe2a3;--lo:#a56a1f;display:flex;align-items:center;gap:14px;min-height:66px;padding:0 18px 2px;background:linear-gradient(180deg,#eab055,#d18d33);color:#1a0f03;text-decoration:none;box-shadow:inset 0 2px 0 var(--hi),inset 0 -4px 0 var(--lo),0 10px 24px rgba(0,0,0,.55),0 0 34px rgba(224,150,60,.22)}
-.again>i{width:36px;height:36px;flex:none}.again span{flex:1;display:grid;gap:4px}
-.again small{font:500 15px/1 var(--hf);color:#5a3508}.again b{font:600 25px/1 var(--hf);white-space:nowrap}
-.again em,.lsn em{flex:none;width:12px;height:18px;background:currentColor;clip-path:polygon(0 0,34% 0,34% 17%,67% 17%,67% 34%,100% 34%,100% 66%,67% 66%,67% 83%,34% 83%,34% 100%,0 100%,0 66%,34% 66%,34% 34%,0 34%)}
-
-/* something under the door */
+.lh{position:relative;display:flex;align-items:center;height:214px;padding:0 0 0 36px;overflow:hidden;background:radial-gradient(56% 120% at 78% 0,rgba(255,196,110,.2),transparent 76%),linear-gradient(180deg,#17120c,#0b0805);box-shadow:var(--line)}
+.lh::after{content:"";position:absolute;inset:0;box-shadow:var(--line);pointer-events:none}
+.lh-in{position:relative;z-index:2;display:grid;gap:18px;justify-items:start}
+.lh h1{margin:0;font:600 104px/72px var(--hf);letter-spacing:.03em;color:var(--amber);text-shadow:4px 0 rgba(179,38,30,.6),-4px 0 rgba(90,170,160,.28)}
+.lh .nick{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;margin:0;background:#070503;box-shadow:inset 0 0 0 2px var(--edge2)}
+.lh .nick:focus-within{box-shadow:inset 0 0 0 2px var(--gold2)}
+.lh .nick span{font:500 16px/1 var(--hf);color:var(--mute);white-space:nowrap}.lh .nick input{width:210px;padding:0;background:none;border:0;outline:0;box-shadow:none;color:#ffd27a;font:600 22px/1 var(--hf)}
+.lh canvas{position:absolute;right:26px;bottom:0;display:block;image-rendering:pixelated}
+/* the envelope and the lessons are two lines of the same make */
 #lb-env:empty{display:none}
-.env{display:flex;align-items:center;gap:14px;width:100%;min-height:82px;padding:12px 12px 12px 14px;background:var(--card);box-shadow:inset 0 0 0 2px var(--gold3);text-align:left;color:var(--bone);transition:opacity .35s}
-.env>i{width:56px;flex:none}.env>i svg{display:block;width:100%}
-.env span{flex:1;display:grid;gap:7px}.env b{font:600 19px/1 var(--hf)}.env small{font:500 15px/1 var(--hf);color:var(--mute)}
-.env span em{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:180px}.env u{height:7px;background:#3a2a18}.env u.d{background:#a87430}.env u.n{background:#ffd27a;animation:envb 1.2s steps(2) infinite}@keyframes envb{50%{opacity:.45}}
-.env strong{--hi:#ffe2a3;--lo:#a56a1f;font:600 18px/1 var(--hf);background:#dc9b3d;color:#1a0f03;padding:14px 16px 16px;box-shadow:inset 0 2px 0 var(--hi),inset 0 -4px 0 var(--lo)}
+.env,.lsn{display:flex;align-items:center;gap:20px;width:100%;min-height:76px;padding:0 16px 0 20px;background:var(--card);box-shadow:var(--line);text-align:left;color:var(--bone);text-decoration:none}
+.env{box-shadow:inset 0 0 0 2px var(--gold3);transition:opacity .35s}
+.env>i,.lsn>i{width:52px;flex:none;display:grid;place-items:center;color:var(--gold1)}.env>i svg{display:block;width:100%}.lsn>i svg{display:block;width:42px;height:42px}
+.env span,.lsn span{flex:1;min-width:0;display:grid;gap:8px}.env b,.lsn b{font:600 22px/1 var(--hf)}.env small,.lsn small{font:500 17px/1 var(--hf);color:var(--mute)}
+.env span em{display:none}
+.env strong,.lsn strong{flex:none;min-width:104px;text-align:center;font:600 19px/1 var(--hf);background:#dc9b3d;color:#1a0f03;padding:14px 12px 16px;box-shadow:inset 0 2px 0 #ffe2a3,inset 0 -4px 0 #a56a1f}
+.env:hover,.lsn:hover{filter:brightness(1.12)}
 .env.open strong{background:none;box-shadow:none;color:#ffd27a;font-size:24px;padding:14px 4px}.env.bye{opacity:0}
-
-/* the one to beat */
-.pr{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;background:radial-gradient(230px 200px at 56px 40px,rgba(190,40,24,.34),transparent 74%),#0c0807;box-shadow:inset 0 0 0 2px #4d1c14;overflow:hidden}
-.pr canvas{display:block;margin:10px 0 0 4px;image-rendering:pixelated}
-.pr-t{padding:16px 14px 0 0}.pr-t small{font:600 15px/1 var(--hf);color:#ff7d6d}.pr-t h2{font-size:29px;margin:6px 0 8px;color:#fff3df}.pr-t p{margin:0;font:500 16px/1.25 var(--hf);color:#b9ad94}
-.pr nav{grid-column:1/3;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#4d1c14;padding:2px;position:relative}
-.pr nav a{display:grid;justify-items:center;align-content:center;gap:5px;min-height:56px;background:#1b0d0a;color:var(--bone);text-decoration:none}
-.pr nav b{font:600 17px/1 var(--hf)}.pr nav i{font:600 14px/1 var(--hf);font-style:normal;color:var(--gold1)}
-.pr nav a:active{background:#3a140d}
-
-/* lessons, a line */
-.lsn{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 16px 0 14px;background:var(--card);box-shadow:var(--line);color:var(--bone);text-decoration:none}
-.lsn>i{width:34px;height:34px;flex:none;color:var(--gold1)}.lsn span{flex:1;display:grid;gap:6px}.lsn b{font:600 19px/1 var(--hf)}.lsn small{font:500 15px/1 var(--hf);color:var(--mute)}.lsn em{color:var(--dim)}
-
-/* the lobby on a wide screen: the table to sit down at, him and the envelope next to each other, four doors in a row */
-html:not(.ph) .scene .again{position:absolute;left:32px;bottom:19px;width:420px}
-html:not(.ph) .sc-in{position:absolute;left:464px;bottom:19px;z-index:2}
-html:not(.ph) .scene .nick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:220px;height:66px;padding:0 16px;margin:0;background:#0a0705;box-shadow:inset 0 0 0 2px var(--edge2)}
-html:not(.ph) .scene .nick:focus-within{box-shadow:inset 0 0 0 2px var(--gold2)}
-html:not(.ph) .scene .nick span{font:500 15px/1 var(--hf);color:var(--mute)}html:not(.ph) .scene .nick input{width:100%;height:26px;padding:0;background:none;border:0;outline:0;box-shadow:none;color:#ffd27a;font:600 23px/1 var(--hf)}
-.ph .lb-top{display:contents}html:not(.ph) .lb-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}html:not(.ph) .lb{gap:14px;padding:14px 0 30px}
-html:not(.ph) .pr{grid-template-columns:auto minmax(0,1fr)}html:not(.ph) .pr canvas{margin:12px 0 0 18px}html:not(.ph) .pr-t{padding:34px 24px 0 8px}html:not(.ph) .pr-t small{font-size:18px}html:not(.ph) .pr-t h2{font-size:40px;margin:8px 0 12px}html:not(.ph) .pr-t p{font-size:19px;max-width:420px}
-html:not(.ph) .pr nav a{min-height:62px}html:not(.ph) .pr nav a:hover{background:#3a140d}html:not(.ph) .pr nav b{font-size:20px}html:not(.ph) .pr nav i{font-size:17px}
-html:not(.ph) .pr{grid-column:1;grid-row:1/3}html:not(.ph) #lb-env{grid-column:2;grid-row:1}html:not(.ph) .lsn{grid-column:2;grid-row:2}html:not(.ph) #lb-env:empty+.pr+.lsn{grid-row:1/3}
-html:not(.ph) .env{height:100%;padding:0 20px;gap:20px}html:not(.ph) .env>i{width:72px}html:not(.ph) .env b,html:not(.ph) .lsn b{font-size:23px}html:not(.ph) .env small,html:not(.ph) .lsn small{font-size:17px}html:not(.ph) .env strong{font-size:21px;padding:16px 24px 19px}html:not(.ph) .env span em{max-width:220px}
-html:not(.ph) .lsn{padding:0 22px;gap:20px}html:not(.ph) .lsn>i{width:46px;height:46px}html:not(.ph) .lsn:hover,html:not(.ph) .env:hover{filter:brightness(1.15)}
-html:not(.ph) .gts{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html:not(.ph) .gt{--dh:238px;--cap:64px}html:not(.ph) .gt small{display:block}html:not(.ph) .gt>span{padding:0 16px 3px}html:not(.ph) .gt b{font-size:23px}html:not(.ph) .gt i{font-size:18px}html:not(.ph) .gt small{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html:not(.ph) .gt:hover::after,html:not(.ph) .gt:focus-visible::after{box-shadow:inset 0 0 0 2px var(--gold2)}html:not(.ph) .gt:hover canvas{filter:brightness(1.25)}html:not(.ph) .gt:focus-visible{outline:0}
-html:not(.ph) .sec{font-size:25px;margin:20px 0 2px}
-html:not(.ph) .again:hover{filter:brightness(1.1)}
+/* the shelves */
+.sec{margin:18px 0 0;font:600 23px/1 var(--hf);color:var(--gold2);display:flex;align-items:center;gap:14px}
+.sec::after{content:"";flex:1;height:2px;background:var(--edge)}
+.gts{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.gt{--dh:226px;--cap:62px;position:relative;display:block;height:var(--dh);overflow:hidden;color:var(--bone);text-decoration:none;background:#120c08}
+.gt[hidden]{display:none}
+.gt canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+.gt::after{content:"";position:absolute;inset:0;box-shadow:var(--line);pointer-events:none}
+.gt>span{position:absolute;left:0;right:0;bottom:0;height:var(--cap);padding:0 16px 3px;display:grid;align-content:center;gap:7px;background:#15100b;box-shadow:0 -2px 0 var(--edge)}
+.gt b{font:600 23px/1 var(--hf);white-space:nowrap}.gt small{font:500 16px/1.1 var(--hf);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt:hover::after,.gt:focus-visible::after{box-shadow:inset 0 0 0 2px var(--gold2)}.gt:hover canvas{filter:brightness(1.2)}.gt:focus-visible{outline:0}
+.gt-end{--dh:170px}.gt-end::after{box-shadow:inset 0 0 0 2px #7a1d14}.gt-end b{color:#ff7d6d}
+html:not(.ph) .lb{gap:14px;padding:2px 0 30px}
 
 /* pick a dealer: who he is, how he plays, what beating him is worth */
 .booths{grid-auto-rows:1fr}.booth{box-shadow:inset 0 0 0 2px var(--edge),0 0 0 3px #000}
@@ -1601,15 +1570,22 @@ html:not(.ph) .again:hover{filter:brightness(1.1)}
 .ph .nav [data-i]{width:26px;height:26px}
 .ph .nav a.on{color:var(--gold1);background:linear-gradient(180deg,rgba(224,162,74,.16),transparent 80%);box-shadow:inset 0 2px 0 var(--gold2)}
 
-/* lobby */
-.ph #v-lobby .fit{padding:0 0 22px}
-.ph .lb{padding:0 var(--g)}
-.ph .sc-in{display:none}
-.ph .scene>canvas{margin:0 auto}
-.ph .again{margin:-12px var(--g) 14px;position:relative}
+/* the menu */
+.ph #v-lobby .fit{padding:var(--g) 0 22px}
+.ph .lb{padding:0 var(--g);gap:10px}
+.ph .lh{height:112px;padding:0 0 0 16px;background:radial-gradient(56% 120% at 76% 0,rgba(255,196,110,.2),transparent 78%),linear-gradient(180deg,#17120c,#0b0805)}
+.ph .lh-in{gap:14px}.ph .lh h1{font-size:50px;line-height:34px;text-shadow:2px 0 rgba(179,38,30,.7),-2px 0 rgba(90,170,160,.35)}
+.ph .lh .nick{position:static;display:flex;height:38px;padding:0 10px;gap:9px}.ph .lh .nick span{font-size:15px}.ph .lh .nick input{width:114px;font-size:17px}
+.ph .lh canvas{right:6px;bottom:0}
+.ph .env,.ph .lsn{min-height:66px;gap:12px;padding:0 10px 0 12px}.ph .env>i,.ph .lsn>i{width:40px}.ph .lsn>i svg{width:32px;height:32px}
+.ph .env span,.ph .lsn span{gap:7px}.ph .env b,.ph .lsn b{font-size:19px}.ph .env small,.ph .lsn small{font-size:15px;white-space:nowrap}
+.ph .env strong,.ph .lsn strong{min-width:76px;font-size:18px;padding:12px 8px 14px}.ph .env.open strong{font-size:22px;padding:12px 2px}
+.ph .sec{margin:12px 0 0;font-size:20px}
+.ph .gts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ph .gt{--dh:140px;--cap:38px}.ph .gt>span{padding:0 11px 2px}.ph .gt b{font-size:18px}.ph .gt small{display:none}
+.ph .gt-end{--dh:150px;--cap:58px}.ph .gt-end b{font-size:22px}.ph .gt-end small{display:block;font-size:15px}
 .ph-add{width:calc(100% - var(--g)*2);margin:20px var(--g) 0;padding:12px 16px 12px 12px;min-height:60px;background:var(--card);box-shadow:var(--line);font:500 17px/1.2 var(--hf)}
 .ph-add b,.ph-t{text-shadow:none;background:#0a0705;font-size:23px}
-.nick2{display:block}.nick2 input,.ph .nick2 input{display:block;width:100%;height:54px;padding:0 14px;border:0;outline:0;background:#070503;box-shadow:inset 0 0 0 2px var(--edge2);color:#ffd27a;font:600 23px/1 var(--hf)}
 
 /* ---------- the bar under a table ---------- */
 .ph .rail,.ph .bj .rail,.ph .dk .rail,.ph .rr-stake .bp,.ph .sl-ph{padding:12px var(--g) calc(12px + var(--sb));gap:8px;background:#120d08;box-shadow:inset 0 2px 0 var(--edge)}
@@ -1794,7 +1770,6 @@ html:not(.ph) .again:hover{filter:brightness(1.1)}
 .ph .sc-end{padding:12px 24px;gap:7px;border:3px double #b3362a}.ph .sc-end.ok{border-color:var(--amber)}.ph .sc-end b{font-size:32px;line-height:1}
 
 .ph .gate{justify-content:flex-start;padding:var(--st) 0 var(--sb)}.ph .gate .gt-tx{padding:20px var(--g) 22px;margin:auto 0}.ph .gate p{margin:0 0 4px}
-.env small{line-height:1.15}
 .ph .ph-steps i{box-shadow:inset 0 0 0 2px var(--edge2);background:#070503}
 .cs-box{box-shadow:inset 0 0 0 2px var(--gold2)}.cs-list button{box-shadow:inset 0 0 0 2px var(--edge)}.cs-f input,.cs-f input:focus{box-shadow:inset 0 0 0 2px var(--edge2)}
 .ph .cs-box{padding:14px var(--g) calc(14px + var(--sb))}.ph .cs-list button{font:500 16px/1.1 var(--hf);padding:11px 12px}.ph .cs-log p{font:500 17px/1.3 var(--hf)}.ph .cs-f .btn{margin:0;min-height:50px}
@@ -1812,9 +1787,9 @@ html:not(.ph) .again:hover{filter:brightness(1.1)}
 @media (max-width:380px){
   .ph .booth{grid-template-columns:114px minmax(0,1fr)}.ph .pk-art canvas{left:-12px}
   .ph .rt-r{grid-template-columns:minmax(0,1fr) 102px 102px}.ph .rt-r button{padding:0 8px}.ph .rt-r button b{font-size:26px}.ph .rt-n{gap:7px;font-size:18px}
-  .ph .gt:not(.wide)>span{padding:0 9px 3px}.ph .gt:not(.wide) b{font-size:19px}.ph .gt:not(.wide) i{font-size:15px}
-  .ph .env{gap:11px}.ph .env small{font-size:14px}.ph .env strong{padding:13px 13px 15px}
-  .ph-add{font-size:16px;gap:10px}.ph .pr nav b{font-size:16px}.ph .sc-g small{font-size:14.5px}
+  .ph .gt b{font-size:17px}.ph .gt>span{padding:0 9px 2px}.ph .lh .nick input{width:92px}
+  .ph .env,.ph .lsn{gap:10px}.ph .env small{font-size:14.5px}
+  .ph-add{font-size:16px;gap:10px}.ph .sc-g small{font-size:14.5px}
 }
 /* one chip says itself what it is worth */
 .tchip span.one,.bc-s i em.one,.cp-c i em.one{display:none}
@@ -2037,7 +2012,7 @@ const Phone = (() => {
   /* ---------- new versions ----------
      A phone keeps an app from the home screen in memory and shows the old page again. So each time the game comes back
      into view it asks which version is the newest, and changes over as soon as you are in the lobby with nothing at stake. */
-  const VER = 'fcff1b8d'; let found = null, busy = false;
+  const VER = '96b5b711'; let found = null, busy = false;
   const idle = () => App.view === 'lobby' && !App.pending() && !document.querySelector('.gate') && document.getElementById('modal').hidden && !document.hidden;
   async function newest() { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const v = (await r.text()).trim(); if (!/^[0-9a-f]{8}$/.test(v)) throw 0; return v; }
   async function change(v) {
@@ -11217,18 +11192,18 @@ const Scene = (() => {
   const felt = (x, w, h, y, cx = w / 2) => x.drawImage(table(w, h - y, cx), 0, y);
   function boards(x, w, y, h, cx) { let s = 5; const R = () => (s = s * 16807 % 2147483647) / 2147483647; for (let j = 0; j < h; j++) { const pl = Math.log(1 + j / 9) * 4 | 0; for (let i = 0; i < w; i++) { const l = Math.max(0, 1 - Math.hypot((i - cx) / (w * .55), (j - h * .3) / h)), v = l * 1 + (R() - .5) * .1 + ((pl * 37) % 5) * .04; x.fillStyle = `rgb(${30 + v * 82 | 0},${18 + v * 50 | 0},${10 + v * 28 | 0})`; x.fillRect(i, y + j, 1, 1); } } for (let j = 1, p = 0; j < h; j++) { const pl = Math.log(1 + j / 9) * 4 | 0; if (pl !== p) { p = pl; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, y + j, w, 1); } } x.fillStyle = 'rgba(255,200,130,.35)'; x.fillRect(0, y, w, 1); x.fillStyle = '#000'; x.fillRect(0, y - 1, w, 1); }
   const ART = {
-    poker(x, w, h) { const y = h * .14 | 0; felt(x, w, h, y, w / 2); [['10', 'H'], ['J', 'H'], ['Q', 'H'], ['K', 'H'], ['A', 'H']].forEach(([r, s], i) => card(x, (w / 2 - 76 + i * 31) | 0, y + 17 + Math.abs(i - 2) * 2, r, s, 28, 40)); const e = Math.min(115, w / 2 - 12); chips(x, w / 2 - e + 17 | 0, y + 40, ['k', 'k', 'g', 'g', 'g', 'r']); chips(x, w / 2 - e | 0, y + 46, ['r', 'r', 'b', 'b']); chips(x, w / 2 - e + 19 | 0, y + 56, ['g', 'g', 'k']); chips(x, w / 2 + e - 17 | 0, y + 40, ['b', 'b', 'r', 'r', 'g', 'g', 'k']); chips(x, w / 2 + e | 0, y + 47, ['g', 'k', 'k', 'g']); chips(x, w / 2 + e - 18 | 0, y + 56, ['r', 'r']); },
-    blackjack(x, w, h) { const y = h * .76 | 0; x.drawImage(wall(w, h, w * .3, 8), 0, 0); lamp(x, w, h, w * .3, 0, 80, .14); x.drawImage(sprite('pale', 'idle', .6), w * .3 - 42 | 0, 0); felt(x, w, h, y, w * .6); card(x, w - 66, h * .34 | 0, 'A', 'S', 28, 40); card(x, w - 40, (h * .34 | 0) + 4, 'K', 'H', 28, 40); },
-    durak(x, w, h) { const y = h * .76 | 0; x.drawImage(wall(w, h, w * .3, 8), 0, 0); lamp(x, w, h, w * .28, 0, 80, .12); x.drawImage(sprite('sack', 'sway', .6), w * .28 - 44 | 0, -4); felt(x, w, h, y, w * .6); [['6', 'H', 6], ['9', 'C', 3], ['Q', 'D', 3], ['A', 'S', 6]].forEach(([r, s, d], i) => card(x, w - 83 + i * 16, (h * .34 | 0) + d, r, s, 28, 40)); },
-    baccarat(x, w, h) { x.drawImage(table(w, h + 5, w / 2), 0, -5); x.fillStyle = 'rgba(226,206,160,.3)'; x.fillRect(w / 2 | 0, 10, 1, h - 20); const q = w / 4; card(x, q - 24 | 0, 5, '4', 'D', 28, 40); card(x, q | 0, 8, '5', 'S', 28, 40); card(x, q * 3 - 27 | 0, 5, 'K', 'C', 28, 40); card(x, q * 3 - 3 | 0, 8, '6', 'H', 28, 40); x.fillStyle = '#ffd27a'; bits(x, RANK[9], q - 3 | 0, 54, 2); x.fillStyle = 'rgba(226,206,160,.5)'; bits(x, RANK[6], q * 3 - 6 | 0, 54, 2); },
-    async rr(x, w, h) { const y = h * .56 | 0, g = pic(RR_ART.gunSide), a = pic(RR_ART.shellLive), b = pic(RR_ART.shellBlank); await load([g, a, b]); x.drawImage(wall(w, h, w * .62, 0), 0, 0); lamp(x, w, h, w * .62, 0, 100, .16); x.drawImage(sprite('tv', 'idle', .7), w * .62 - 40 | 0, 1); boards(x, w, y, h - y, w * .5); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(w * .1 | 0, y + 31, 168, 3); x.drawImage(g, 0, 0, 66, 12, w * .08 | 0, y + 2, 176, 32); [a, a, b, a].forEach((s, i) => { x.save(); x.translate(w - 54 + i * 11, y + 14 + (i % 2) * 5); x.drawImage(s, 0, 0, 6, 12, 0, 0, 9, 18); x.restore(); }); },
+    poker(x, w, h) { felt(x, w, h, h * .1 | 0, w / 2); const y = h * .28 | 0, st = Math.min(31, (w - 34) / 4.4 | 0), x0 = (w - st * 4 - 28) / 2 | 0; [['10', 'H'], ['J', 'H'], ['Q', 'H'], ['K', 'H'], ['A', 'H']].forEach(([r, s], i) => card(x, x0 + i * st, y + Math.abs(i - 2) * 2, r, s, 28, 40)); },
+    blackjack(x, w, h) { const y = h * .86 | 0; x.drawImage(wall(w, h, w * .3, 8), 0, 0); lamp(x, w, h, w * .3, 0, 80, .14); x.drawImage(sprite('pale', 'idle', .6), w * .3 - 42 | 0, 0); felt(x, w, h, y, w * .6); card(x, w - 66, h * .34 | 0, 'A', 'S', 28, 40); card(x, w - 40, (h * .34 | 0) + 4, 'K', 'H', 28, 40); },
+    durak(x, w, h) { const y = h * .86 | 0; x.drawImage(wall(w, h, w * .3, 8), 0, 0); lamp(x, w, h, w * .28, 0, 80, .12); x.drawImage(sprite('sack', 'sway', .6), w * .28 - 44 | 0, -4); felt(x, w, h, y, w * .6); [['6', 'H', 6], ['9', 'C', 3], ['Q', 'D', 3], ['A', 'S', 6]].forEach(([r, s, d], i) => card(x, w - 83 + i * 16, (h * .34 | 0) + d, r, s, 28, 40)); },
+    baccarat(x, w, h) { x.drawImage(table(w, h + 5, w / 2), 0, -5); x.fillStyle = 'rgba(226,206,160,.3)'; x.fillRect(w / 2 | 0, 10, 1, h - 20); const q = w / 4; card(x, q - 24 | 0, 5, '4', 'D', 28, 40); card(x, q | 0, 8, '5', 'S', 28, 40); card(x, q * 3 - 27 | 0, 5, 'K', 'C', 28, 40); card(x, q * 3 - 3 | 0, 8, '6', 'H', 28, 40); x.fillStyle = '#ffd27a'; bits(x, RANK[9], q - 3 | 0, Math.min(54, h - 19), 2); x.fillStyle = 'rgba(226,206,160,.5)'; bits(x, RANK[6], q * 3 - 6 | 0, Math.min(54, h - 19), 2); },
+    async rr(x, w, h) { const y = h * .42 | 0, g = pic(RR_ART.gunSide), a = pic(RR_ART.shellLive), b = pic(RR_ART.shellBlank), W = w > 150 ? 132 : 114, H = W * 12 / 66 | 0, gx = (w - W) / 2 | 0; await load([g, a, b]); x.drawImage(wall(w, h, w * .5, 0), 0, 0); lamp(x, w, h, w * .5, 0, 90, .2); boards(x, w, y, h - y, w * .5); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(gx + 4, y + 3 + H, W - 10, 3); x.drawImage(g, 0, 0, 66, 12, gx, y + 5, W, H); [a, b, a].forEach((s, i) => x.drawImage(s, 0, 0, 6, 12, gx + W - 40 + i * 10, h - 17, 6, 12)); },
     crash(x, w, h) { x.fillStyle = '#0d0a07'; x.fillRect(0, 0, w, h); lamp(x, w, h, w / 2, 0, w * .6, .12); const X = 14, Y = 6, W = w - 28, H = h - 18; x.fillStyle = '#000'; x.fillRect(X - 7, Y - 3, W + 14, H + 14); x.fillStyle = '#6f6757'; x.fillRect(X - 6, Y - 2, W + 12, H + 11); x.fillStyle = '#8d8570'; x.fillRect(X - 6, Y - 2, W + 12, 1); x.fillStyle = '#3f3a30'; x.fillRect(X - 6, Y + H + 7, W + 12, 2); x.fillStyle = '#1b1a14'; x.fillRect(X - 1, Y + 1, W + 2, H + 2); x.fillStyle = '#04120a'; x.fillRect(X, Y + 2, W, H); x.fillStyle = 'rgba(80,200,120,.16)'; for (let i = 10; i < W; i += 14) x.fillRect(X + i, Y + 2, 1, H); for (let j = 8; j < H; j += 12) x.fillRect(X, Y + 2 + j, W, 1);
       let py = 0; for (let i = 4; i < W - 12; i++) { const t = i / (W - 12), v = Y + H - 6 - (Math.pow(t, 2.6) * (H - 20)) | 0; x.fillStyle = 'rgba(80,255,150,.10)'; x.fillRect(X + i, v, 1, Y + H + 2 - v); x.fillStyle = '#4bd67f'; const a = py ? Math.min(v, py) : v, b = py ? Math.max(v, py) : v; x.fillRect(X + i, a - 1, 2, b - a + 3); x.fillStyle = '#c9ffd9'; x.fillRect(X + i, a, 1, b - a + 1); py = v; } x.fillStyle = '#fff'; x.fillRect(X + W - 13, py - 2, 4, 5); x.fillStyle = '#8dffb4'; const D = { 2: ['###', '..#', '###', '#..', '###'], 4: ['#.#', '#.#', '###', '..#', '..#'], 1: ['.#.', '##.', '.#.', '.#.', '###'], '.': ['.', '.', '.', '.', '#'], x: ['...', '#.#', '.#.', '#.#', '...'] }; let q = X + 9; for (const c of '2.41x') { bits(x, D[c], q, Y + 11, 3); q += D[c][0].length * 3 + 3; } },
     craps(x, w, h, cv) { DiceCanvas(cv, { W: w, H: h, size: h * .125 }); },
     rats(x, w, h) { const R = App.games.rats.preview(); x.fillStyle = '#1b110a'; x.fillRect(0, 0, w, h); [[1, .50, 0], [3, .20, 2], [0, .62, 1], [4, .34, 3], [2, .08, 0]].forEach(([i, k, f], r) => { const y = 3 + r * 22, px = w * k | 0; x.fillStyle = r % 2 ? '#3a2718' : '#46301e'; x.fillRect(0, y, w, 20); x.fillStyle = '#6a4a2e'; x.fillRect(0, y, w, 1); x.fillStyle = 'rgba(0,0,0,.3)'; for (let q = r * 13; q < w; q += 46) x.fillRect(q, y, 1, 20); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(px + 7, y + 17, 20, 2); x.drawImage(R[i], f * 34, 0, 34, 16, px, y + 2, 34, 16); }); for (let y = 0; y < h; y += 4) for (let k = 0; k < 2; k++) { x.fillStyle = (y / 4 + k) % 2 ? '#e6dcc2' : '#1a1410'; x.fillRect(w - 16 + k * 4, y, 4, 4); } },
     roulette(x, w, h) { x.drawImage(table(w, h + 5, w / 2), 0, -5); const p = App.games.roulette && App.games.roulette.preview; if (!p) return; const d = Math.round(w * 1.12), c = p(d); x.imageSmoothingEnabled = true; x.save(); x.translate(w / 2, h * .54); x.scale(1, .72); x.drawImage(c, -d / 2, -d / 2); x.restore(); },
     async slots(x, w, h) { const c = pic(SLOT_ART.cab), S = pic(SLOT_ART.syms); await load([c, S]); x.fillStyle = '#0c0806'; x.fillRect(0, 0, w, h); const ox = (w - 168) / 2 | 0, oy = -57; x.drawImage(c, ox, oy); const at = n => SLOT_ART.symNames.indexOf(n), X = ox + 20, Y = oy + 58; [['bell', 'seven', 'cherry'], ['plum', 'seven', 'bar'], ['lemon', 'seven', 'diamond']].forEach((col, i) => { const x0 = X + [0, 44, 88][i]; x.fillStyle = '#d5cbb0'; x.fillRect(x0, Y, 39, 76); col.forEach((n, k) => { const a = (k - 1) * .6, y = 38 + 34 * Math.sin(a), q = 22 * Math.cos(a); x.drawImage(S, at(n) * 24, 0, 24, 24, x0 + 8, Y + Math.round(y - q / 2), 23, Math.round(q)); }); const g = x.createLinearGradient(0, Y, 0, Y + 76); g.addColorStop(0, 'rgba(10,6,4,.92)'); g.addColorStop(.25, 'rgba(10,6,4,.15)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(.75, 'rgba(10,6,4,.2)'); g.addColorStop(1, 'rgba(10,6,4,.95)'); x.fillStyle = g; x.fillRect(x0, Y, 39, 76); }); x.fillStyle = '#120c0a'; [39, 83].forEach(v => x.fillRect(X + v, Y, 5, 76)); },
-    async mp(x, w, h) { const G = ['rust', 'ash', 'navy', 'olive'].map(j => RR_ART.guys[j]), I = G.map(g => SpriteKit.img(g.bust)); await Promise.all(I.map(i => SpriteKit.ready(i))); const y = h * .9 | 0; x.drawImage(wall(w, h, w / 2, 0), 0, 0); lamp(x, w, h, w / 2, 0, w * .45, .16); const n = Math.min(4, w / 62 | 0), st = w / n; for (let i = 0; i < n; i++) { const g = G[i]; x.drawImage(I[i], g.frames[['lookR', 'idle', 'idle', 'lookL'][n < 4 && i === n - 1 ? 3 : i]] * 92, 0, 92, 124, st * (i + .5) - 46 | 0, 4, 92, 124); } felt(x, w, h, y); },
+    async mp(x, w, h) { const G = ['rust', 'ash', 'navy', 'olive'].map(j => RR_ART.guys[j]), I = G.map(g => SpriteKit.img(g.bust)); await Promise.all(I.map(i => SpriteKit.ready(i))); const y = h * .9 | 0; x.drawImage(wall(w, h, w / 2, 0), 0, 0); lamp(x, w, h, w / 2, 0, w * .45, .16); const n = Math.max(2, Math.min(4, w / 62 | 0)), st = w / n; for (let i = 0; i < n; i++) { const g = G[i]; x.drawImage(I[i], g.frames[['lookR', 'idle', 'idle', 'lookL'][n < 4 && i === n - 1 ? 3 : i]] * 92, 0, 92, 124, st * (i + .5) - 46 | 0, 4, 92, 124); } felt(x, w, h, y); },
     async cashier(x, w, h) { await new Promise(r => setTimeout(r, 60)); const c = pic(Cashier.sceneURL('calm')); await load([c]); x.drawImage(c, (w - 240) / 2 | 0, h > 110 ? -14 : -22); },
     async end(x, w, h) { const g = pic(RR_ART.gunSide); await load([g]); x.fillStyle = '#070303'; x.fillRect(0, 0, w, h); const k = x.createRadialGradient(w / 2, h * .4, 4, w / 2, h * .4, w * .5); k.addColorStop(0, 'rgba(150,20,12,.55)'); k.addColorStop(1, 'rgba(60,0,0,0)'); x.fillStyle = k; x.fillRect(0, 0, w, h); x.drawImage(g, 0, 0, 66, 12, (w - 176) / 2 | 0, h * .3 | 0, 176, 32); }
   };
@@ -11242,51 +11217,34 @@ const Scene = (() => {
 /* Lobby: the three dealers in the dark, the wallet, and the doors to every table */
 (() => {
   const V = $('#v-lobby');
-  const PX = Phone.on ? Math.max(1, Math.round(1.34 * (devicePixelRatio || 1))) / (devicePixelRatio || 1) : 2;   // one of the artist's pixels on this screen: always a whole number of the screen's own
-  const NEWS = [['Cards', ['poker', 'Poker', 'No limit', 'All three of them at one table'], ['blackjack', 'Blackjack', '3 : 1', 'Five hands against the dealer'], ['durak', 'Durak', '6×', 'The last one holding cards is the fool']],
-    ['Nerve', ['rr', 'Russian Roulette', '4.5×', 'One shotgun, two chairs, $1,000 to sit down'], ['crash', 'Crash', '1000×', 'Get out before the line dies'], ['rats', 'Rat Race', '6 rats', 'Behind the kitchen. One of them is yours']],
-    ['House games', ['roulette', 'Roulette', '35 : 1', 'A number, a colour, anything between'], ['craps', 'Craps', '9 : 1', 'Make your point before a seven'], ['baccarat', 'Baccarat', '8 : 1', 'Two hands, neither is yours'], ['slots', 'Lucky 7', '250×', 'Three reels, five lines and a lever']],
-    ['With friends', ['mp', 'Multiplayer', '2–4 players', 'Open a room and play with friends'], ['cashier', 'Cashier', '', 'Gene lends when you are broke. He keeps a book']]];
-  const WIDE = ['poker', 'rr', 'mp', 'end'];
-  const door = ([v, name, tag, text]) => `<a class="gt${WIDE.includes(v) || (v === 'cashier' && !Phone.on) ? ' wide' : ''} gt-${v}" href="#${v}"><canvas data-door="${v}"></canvas><span><b>${name}</b>${tag ? `<i>${tag}</i>` : ''}<small>${text}</small></span></a>`;
+  const PX = Phone.on ? pxs(1.34) : 2;   // one of the artist's pixels on this screen: always a whole number of the screen's own
+  // three shelves of four, all doors of one size
+  const HOUSE = [
+    ['Cards', ['poker', 'Poker', 'All three of them at one table'], ['blackjack', 'Blackjack', 'Five hands against the dealer'], ['baccarat', 'Baccarat', 'Two hands. Say which one wins'], ['durak', 'Durak', 'The last one holding cards is the fool']],
+    ['Tables', ['rr', 'Russian Roulette', 'One shotgun, two chairs'], ['roulette', 'Roulette', 'A number, a colour, anything between'], ['craps', 'Craps', 'Make your point before a seven'], ['rats', 'Rat Race', 'Six rats. One of them is yours']],
+    ['The rest of the house', ['slots', 'Lucky 7', 'Three reels, five lines and a lever'], ['crash', 'Crash', 'Get out before the line dies'], ['mp', 'Multiplayer', 'Open a room and play with friends'], ['cashier', 'Cashier', 'Gene lends when you are broke']]];
+  const door = ([v, name, text]) => `<a class="gt gt-${v}" href="#${v}"><canvas data-door="${v}"></canvas><span><b>${name}</b><small>${text}</small></span></a>`;
   V.innerHTML = `
     <header class="vh" data-title="Lobby"></header>
-    <div class="scene"><canvas id="lb-scene" class="pix"></canvas>
-      <div class="sc-in"><label class="nick"><span>Your name</span><input id="lb-nick" maxlength="14" spellcheck="false" autocomplete="off" placeholder="Type a name"></label></div>
-      <a class="again" id="lb-again" href="#blackjack"><i></i><span><small></small><b></b></span><em></em></a>
-    </div>
     <div class="lb">
-      ${door(['end', 'End It All', '', 'No money. Nobody will give you any. There is only one way out'])}
-      <div class="lb-top"><div id="lb-env"></div>
-      <section class="pr"><canvas id="lb-prime" class="pix"></canvas><div class="pr-t"><small>The one to beat</small><h2>Static Prime</h2><p>Plays thousands of games in his head before every move. He never sees your cards.</p></div>
-        <nav><a data-p="durak"><b>Durak</b><i>6×</i></a><a data-p="rr"><b>Roulette</b><i>4.5×</i></a><a data-p="blackjack"><b>Blackjack</b><i>3 : 1</i></a><a data-p="poker"><b>Poker</b><i>No limit</i></a></nav></section>
-      <a class="lsn" href="#school"><i data-i="school"></i><span><b>Lessons</b><small>Every game, step by step</small></span><em></em></a></div>
-      ${NEWS.map(([h, ...l]) => `<h2 class="sec">${h}</h2><div class="gts">${l.filter(x => !(Phone.on && x[0] === 'cashier')).map(door).join('')}</div>`).join('')}
+      <div class="lh"><div class="lh-in"><h1>TILT</h1><label class="nick"><span>${Phone.on ? 'Name' : 'Your name'}</span><input id="lb-nick" maxlength="14" spellcheck="false" autocomplete="off" placeholder="Type a name"></label></div><canvas id="lb-men" class="pix"></canvas></div>
+      <div id="lb-env"></div>
+      <a class="lsn" href="#school"><i data-i="school"></i><span><b>Lessons</b><small>Every game, step by step</small></span><strong>Learn</strong></a>
+      ${door(['end', 'End It All', 'No money, and nobody will give you any'])}
+      ${HOUSE.map(([h, ...l]) => `<h2 class="sec">${h}</h2><div class="gts">${l.map(door).join('')}</div>`).join('')}
     </div>`;
   if (typeof Icons !== 'undefined' && Icons.fill) Icons.fill(V);
-  /* the entrance */
-  let scene = null, sceneW = 0;
-  function entrance() {
-    const box = $('.scene', V), W = box.clientWidth; if (!W || W === sceneW) return; sceneW = W; const cv = $('#lb-scene'), w = Math.ceil(W / PX); if (scene) scene.stop(); let o;
-    if (Phone.on) o = Scene.trio(w);
-    else { const h = 168; o = { w, h, sign: { x: 150, y: 22 }, men: { sack: [w - 338, 16], pale: [w - 232, 11], tv: [w - 122, 14] }, rim: 119, cx: w - 206, fade: 0, chips: [[w - 306, 146, ['r', 'r', 'g', 'r']], [w - 286, 152, ['k', 'b', 'b']], [w - 92, 147, ['g', 'g', 'g', 'k', 'r']], [w - 112, 153, ['b', 'r']]], cards: [[w - 212, 128, 'A', 'S'], [w - 194, 130, 'K', 'H']] }; }
-    cv.style.width = o.w * PX + 'px'; cv.style.height = o.h * PX + 'px'; scene = Scene.lobby(cv, o);
-  }
+  /* the men at the top: Wendell and Static on a phone, all three where there is room */
+  { const L = Phone.on ? [['pale', 0], ['tv', 73]] : [['sack', 0], ['pale', 90], ['tv', 184]], k = Phone.on ? pxs(1) : 2, c = $('#lb-men'), x = c.getContext('2d'), h = 106; c.width = L[L.length - 1][1] + 80; c.height = h; c.style.width = c.width * k + 'px'; c.style.height = h * k + 'px';
+    Promise.all(L.map(([n]) => SpriteKit.ready(SpriteKit.img(SPRITES[n].bust)))).then(() => { x.imageSmoothingEnabled = false; L.forEach(([n, at]) => x.drawImage(SpriteKit.img(SPRITES[n].bust), SPRITES[n].frames.idle * 80, 0, 80, h, at, 0, 80, h)); x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.8)'); x.fillStyle = g; x.fillRect(0, 0, c.width, h); }); }
   /* the pictures on the doors: drawn once the page has its width */
   let doorsW = 0;
   function doors() { const g = $('.gts', V); if (!g || !g.clientWidth || g.clientWidth === doorsW) return; doorsW = g.clientWidth; $$('canvas[data-door]', V).forEach(c => { const a = c.parentElement; if (a.hidden) return; const W = a.clientWidth, q = getComputedStyle(a), H = (parseFloat(q.getPropertyValue('--dh')) || 150) - (parseFloat(q.getPropertyValue('--cap')) || 42), w = Math.ceil(W / PX), h = Math.ceil(H / PX); c.style.width = w * PX + 'px'; c.style.height = h * PX + 'px'; Scene.door(c, c.dataset.door, w, h); }); }
-  { const S = SPRITES.tv, c = $('#lb-prime'), im = SpriteKit.img(S.bust), x = c.getContext('2d'); c.width = 80; c.height = 104; let f = 'idle'; const draw = () => { x.clearRect(0, 0, 80, 104); x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = false; x.drawImage(im, S.frames[f] * 80, 0, 80, 104, 0, 0, 80, 104); x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, 60, 0, 104); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,4,3,.95)'); x.fillStyle = g; x.fillRect(0, 0, 80, 104); }; c.style.width = 80 * PX + 'px'; c.style.height = 104 * PX + 'px'; SpriteKit.ready(im).then(draw);
-    setInterval(() => { if (!c.offsetParent || document.hidden) return; f = Math.random() < .3 ? ['roll', 'roll2', 'glitch'][Math.random() * 3 | 0] : f === 'idle' ? 'idle2' : 'idle'; draw(); }, 260); }
-  // straight to him: the room opens and he is already being asked how he should play
-  $$('.pr nav a', V).forEach(a => { a.href = '#' + a.dataset.p; a.onclick = () => { const v = a.dataset.p; if (v === 'poker') { App.S.pkPrime = true; App.save(); } else setTimeout(() => { const b = $(`#v-${v} .booth.b-tv`); if (b && b.offsetParent) b.click(); }, 420); }; });
-  /* the big button: the table you left, or the first one */
-  const NAME = Object.fromEntries(NEWS.flatMap(([h, ...l]) => l.map(x => [x[0], x[1]])));
-  function again() { const S = App.S, l = (S.recent || [])[0], v = S.rounds > 0 && NAME[l] ? l : 'blackjack', b = $('#lb-again'); b.href = '#' + v; $('small', b).textContent = S.rounds > 0 ? 'Your chair is still warm' : 'First time here'; $('b', b).textContent = S.rounds > 0 ? (NAME[v].length > 12 ? "" : "Back to ") + NAME[v] : 'Take a seat'; const n = $(`#nav a[data-v="${v}"] [data-i]`); $('i', b).innerHTML = n ? n.innerHTML : ''; }
   /* the envelope */
   const ENV = `<svg viewBox="0 0 28 18" shape-rendering="crispEdges"><path fill="#6b5a3a" d="M0 0h28v18H0z"/><path fill="#d8c79c" d="M1 1h26v16H1z"/><path fill="#c2ae80" d="M1 1h26v2h-2v2h-3v2h-3v2h-3v1h-4V9H9V7H6V5H3V3H1z"/><path fill="#8f7a50" d="M1 3h2v2h3v2h3v2h3v1h4V9h3V7h3V5h3V3h2v1h-2v2h-3v2h-3v2h-3v1h-4v-1H9V8H6V6H3V4H1z"/><path fill="#a02a20" d="M12 8h4v4h-4z"/><path fill="#d0463a" d="M12 8h3v1h-3z"/></svg>`;
   function envelope() { const h = $('#lb-env'); if (!Envelope.ready()) { if (!h.dataset.open) h.innerHTML = ''; return; } const i = Envelope.step();
     h.innerHTML = `<button class="env" type="button"><i>${ENV}</i><span><b>An envelope</b><em>${Envelope.PAY.map((p, k) => `<u class="${k < i ? 'd' : k === i ? 'n' : ''}"></u>`).join('')}</em><small>${i < 6 ? `Day ${i + 1}. On day 7 it is ${App.money(Envelope.PAY[6])}` : 'Day 7. The thick one'}</small></span><strong>Open</strong></button>`;
-    $('.env', h).onclick = () => { const v = Envelope.open(); if (!v) return; const b = $('.env', h), r = b.getBoundingClientRect(); h.dataset.open = 1; b.classList.add('open'); $('b', b).textContent = 'No name on it'; $('small', b).textContent = 'There may be another one tomorrow'; $('strong', b).textContent = '+' + App.money(v); FX.coins(r.left + 60, r.top + 20, 26); Snd.win(1); setTimeout(() => { b.classList.add('bye'); setTimeout(() => { delete h.dataset.open; h.innerHTML = ''; }, 400); }, 3200); }; }
+    $('.env', h).onclick = () => { const v = Envelope.open(); if (!v) return; const b = $('.env', h), r = b.getBoundingClientRect(); h.dataset.open = 1; b.classList.add('open'); $('b', b).textContent = 'No name on it'; $('small', b).textContent = 'Maybe another one tomorrow'; $('strong', b).textContent = '+' + App.money(v); FX.coins(r.left + 60, r.top + 20, 26); Snd.win(1); setTimeout(() => { b.classList.add('bye'); setTimeout(() => { delete h.dataset.open; h.innerHTML = ''; }, 400); }, 3200); }; }
   const ni = $('#lb-nick');
   App.setNick(App.S.nick);
   ni.value = App.S.nick;
@@ -11295,12 +11253,9 @@ const Scene = (() => {
   ni.addEventListener('blur', setNick);
   // a phone that has not been given the icon yet is told, once a visit, where it is
   if (Phone.on && !Phone.app) { V.insertAdjacentHTML('beforeend', '<button class="ph-add" type="button"><b>T</b><span>TILT on your home screen</span><i>Show me</i></button>'); $('.ph-add', V).onclick = () => { Snd.click(); Phone.install(); }; }
-  function enter() { const e = $('.gt-end', V); e.hidden = !EndItAll.doomed(); envelope(); again(); entrance(); doorsW = 0; doors(); if (Phone.on) hello(); }
-  /* on a phone the bar above says who you are; a touch changes the name */
-  function hello() { if (!Phone.on || App.view !== 'lobby') return; const h = new Date().getHours(), t = $('#t-title'); t.innerHTML = `<small>${h < 5 ? 'Still here' : h < 12 ? 'Morning already' : h < 18 ? 'Early for this' : 'Good evening'}</small><span></span>`; $('span', t).textContent = App.S.nick || 'Player'; }
-  if (Phone.on) $('#t-title').addEventListener('click', () => { if (App.view !== 'lobby') return; Snd.click(); App.modal({ title: 'Your name', body: `<label class="nick2"><input id="nm" maxlength="14" spellcheck="false" autocomplete="off"></label><p>The others at the table will see it.</p>`, actions: [{ label: 'Keep it', cls: 'gold', fn: () => { App.setNick($('#nm').value); hello(); } }] }); const i = $('#nm'); i.value = App.S.nick; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('#modal .btn.gold').click(); }; });
-  App.games.lobby = { enter }; envelope(); again();
-  new ResizeObserver(() => { if (App.view === 'lobby') { entrance(); doors(); } }).observe($('.scene', V));
+  function enter() { $('.gt-end', V).hidden = !EndItAll.doomed(); envelope(); doorsW = 0; doors(); }
+  App.games.lobby = { enter }; envelope();
+  new ResizeObserver(() => { if (App.view === 'lobby') doors(); }).observe($('.gts', V));
   App.start(); requestAnimationFrame(enter);
 })();
 
