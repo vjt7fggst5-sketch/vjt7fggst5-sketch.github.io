@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>RECOIL</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="RECOIL"><meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-startup-image" href="start-440x956-3.jpg" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-420x912-3.jpg" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-402x874-3.jpg" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-393x852-3.jpg" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="start-430x932-3.jpg" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<meta name="claude:search" content="RECOIL, a dark 3D card-table game against a silent dealer: a shotgun, live and blank shells, strange items, a masked man who sells them, a night club behind the wall, and money. Full screen on a phone, played by tapping.">
+<style>
+:root{color-scheme:dark;--ink:#e9dcc0;--red:#d8321f;--brass:#c79a4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;overscroll-behavior:none;overflow:hidden}
+body{color:var(--ink);font:500 18px/1.35 "Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#gate{position:absolute;inset:0;border:0;width:100%;padding:0 12% max(9vh,calc(env(safe-area-inset-bottom) + 40px));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;color:var(--ink);font:inherit;text-align:center;background:linear-gradient(#0000 45%,#060403e0 80%,#060403),#000 url(cover.webp?v=820c0ab1) center/cover;transition:opacity .45s;cursor:pointer}
+#gate.off{opacity:0;pointer-events:none}
+#logo{width:min(82vw,420px);height:auto;aspect-ratio:auto}
+#go{min-height:30px;font-size:24px;letter-spacing:.02em}
+#bar{width:min(260px,64%);height:5px;background:#3a2620;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--brass)}
+#tip{font-size:16px;color:#a8977b}
+#hap{position:absolute;left:-90px;top:-90px;width:1px;height:1px;opacity:.01;overflow:hidden;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="RECOIL game screen"></canvas>
+<button id="gate" disabled><img id="logo" src="logo.webp?v=94e4bca0" alt="RECOIL"><span id="go">Loading</span><span id="bar"><i></i></span><span id="tip">Better with headphones. Turn silent mode off.</span></button>
+<label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<script>
+// RECOIL: the picture. The core writes down every frame (pgfx.c), this file paints it with the video chip at the full resolution of the screen
+function makeGL(cv, idx, geoBuf, opt) {
+const gl = cv.getContext('webgl2', {alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep}); if (!gl) throw Error('no webgl2');
+if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw Error('no float targets');
+const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), SMS = opt.shadow || 2048;
+const HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow; precision highp sampler3D; precision highp sampler2DArray;
+layout(std140) uniform Fr { vec4 F[64]; };
+#define CP F[0].xyz
+#define FL F[0].w
+#define CR F[1].xyz
+#define CX F[1].w
+#define CU F[2].xyz
+#define CY F[2].w
+#define CF F[3].xyz
+#define TM F[3].w
+#define GWH F[4].xy
+#define LP F[5].xyz
+#define LON F[5].w
+#define LD F[6].xyz
+#define LC F[7].xyz
+#define AMB F[9].xyz
+#define LU F[57].xyz
+#define LV F[58].xyz
+#define LEXT F[57].w
+#define ZOOMED (F[58].w > .5)
+#define NEAR .035
+#define FAR 40.
+#define sat(x) clamp(x, 0., 1.)
+const float PI = 3.14159265;
+`;
+const FSV = HEAD + `out vec2 q; void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); q = p; gl_Position = vec4(p * 2. - 1., 0, 1); }`;
+const COMMON = `
+uniform sampler2D tDepth, tAlb, tNrm, tNoise; uniform highp sampler2DShadow tShC; uniform sampler2D tShR; uniform vec2 uRes;
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+float h21(ivec2 p) { return texelFetch(tNoise, p & 127, 0).r; }
+float vn(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture(tNoise, (i + f + .5) / 128.).r; }
+float zof(float d) { return 2. * FAR * NEAR / ((FAR + NEAR) - (d * 2. - 1.) * (FAR - NEAR)); }
+float zat(vec2 uv) { float d = textureLod(tDepth, uv, 0.).r; return d >= 1. ? 1e3 : zof(d); }
+vec3 ray(vec2 uv) { vec2 p = vec2(uv.x, 1. - uv.y) * GWH; return CF + CR * ((p.x - CX) / FL) - CU * ((p.y - CY) / FL); }
+vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 shp(vec3 q, float r) { float c = dot(q, LD) / r; vec2 s = vec2(dot(q, LU), dot(q, LV)) / (r * (1. + c)) / LEXT; return vec3(s * .5 + .5, r / 12.); }
+float shHard(vec3 q, float r, float bias) { vec3 s = shp(q, r); if (any(lessThan(s.xy, vec2(0))) || any(greaterThan(s.xy, vec2(1)))) return ZOOMED && LP.z + q.z > 0. ? 0. : 1.; return textureLod(tShC, vec3(s.xy, s.z - bias / 12.), 0.); }
+`;
+const prog = (vs, fs, def = '') => {
+  const p = gl.createProgram(), sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s.replace('\nlayout(std140)', def + '\nlayout(std140)')); gl.compileShader(o); gl.attachShader(p, o); return [o, s]; }, a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs);
+  for (const [i, n] of ['aP', 'aU', 'aB', 'i0', 'i1', 'i2', 'i3', 'tP', 'tN', 'tC'].entries()) gl.bindAttribLocation(p, i, n); gl.linkProgram(p); return {p, a, b, u: null};
+};
+const ready = P => {
+  if (P.u) return P; if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) { for (const [o, s] of [P.a, P.b]) { const l = gl.getShaderInfoLog(o); if (l) { const m = /0:(\d+)/.exec(l); console.error(l, m ? s.split('\n').slice(m[1] - 2, +m[1] + 1).join('\n').slice(0, 600) : ''); } } throw Error('shader ' + gl.getProgramInfoLog(P.p)); }
+  P.u = {}; const n = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(P.p, i), k = a.name.replace('[0]', ''); if (gl.getUniformLocation(P.p, a.name)) P.u[k] = gl.getUniformLocation(P.p, a.name); }
+  const b = gl.getUniformBlockIndex(P.p, 'Fr'); if (b < 1e6) gl.uniformBlockBinding(P.p, b, 0); gl.useProgram(P.p); for (const [k, v] of Object.entries(UNIT)) if (P.u[k]) gl.uniform1i(P.u[k], v); return P;
+};
+const UNIT = {tA: 0, tB: 1, tC: 2, tS: 3, tScreen: 4, tNoise: 5, tN3: 6, tCmd: 7, tBone: 8, tDepth: 9, tAlb: 10, tNrm: 11, tShC: 12, tShR: 13, tSrc: 14, tFog: 15, tHaze: 15, tBloom: 13, tLens: 12, tFont: 0, tIcon: 1, tGlit: 6, tSpray: 4};
+
+// ---------------------------------------------------------------- shaders
+const MESHV = HEAD + `
+in vec3 aP; in vec2 aU; in uvec4 aB; uniform vec3 uLo, uSz; uniform int uId; uniform sampler2D tCmd, tBone;
+vec4 cm(int i) { return texelFetch(tCmd, ivec2(i, uId), 0); }
+vec3 xf(vec4 a, vec4 b, vec4 c, vec3 p) { return vec3(dot(a.xyz, p) + a.w, dot(b.xyz, p) + b.w, dot(c.xyz, p) + c.w); }
+void bone(int i, out vec4 a, out vec4 b, out vec4 c) { ivec2 t = ivec2((i & 63) * 3, i >> 6); a = texelFetch(tBone, t, 0); b = texelFetch(tBone, t + ivec2(1, 0), 0); c = texelFetch(tBone, t + ivec2(2, 0), 0); }
+vec3 world(vec3 o, out mat3 N) {
+  vec4 c0 = cm(0), a = cm(1), b = cm(2), c = cm(3);
+  if (c0.z >= 0.) { int k = int(c0.z); vec4 a2, b2, c2; bone(k + int(aB.x), a, b, c); if (aB.z < 255u) { float w = float(aB.z) / 255.; bone(k + int(aB.y), a2, b2, c2); a = mix(a2, a, w); b = mix(b2, b, w); c = mix(c2, c, w); } N = transpose(mat3(normalize(a.xyz), normalize(b.xyz), normalize(c.xyz))); }
+  else { vec4 n0 = cm(4), n1 = cm(5), n2 = cm(6); N = transpose(mat3(n0.xyz, vec3(n0.w, n1.xy), vec3(n1.zw, n2.x))); }
+  return xf(a, b, c, o);
+}
+`;
+const GV = MESHV + `
+out vec2 vU; out vec3 vN0, vN1, vN2, vO; flat out vec4 vT, vX; flat out int vFl;
+void main() {
+  vec3 o = uLo + aP * uSz; mat3 N; vec3 w = world(o, N) - CP; vN0 = N[0]; vN1 = N[1]; vN2 = N[2]; vU = aU; vO = o; vec4 c0 = cm(0), c6 = cm(6), c7 = cm(7); vFl = int(c0.y); vT = vec4(c6.yzw, c7.x); vX = c7;
+  float X = dot(w, CR), Y = dot(w, CU), Z = dot(w, CF); gl_Position = vec4(2. * FL / GWH.x * X + (2. * CX / GWH.x - 1.) * Z, 2. * FL / GWH.y * Y + (1. - 2. * CY / GWH.y) * Z, (FAR + NEAR) / (FAR - NEAR) * Z - 2. * FAR * NEAR / (FAR - NEAR), Z);
+}`;
+const GF = HEAD + `
+in vec2 vU; in vec3 vN0, vN1, vN2, vO; flat in vec4 vT, vX; flat in int vFl; uniform sampler2D tA, tB, tC, tS, tScreen; uniform sampler3D tN3; uniform vec4 uDet; layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1;
+vec3 h3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+void main() {
+  vec3 a = texture(tA, vU).rgb, n = (texture(tB, vU).rgb * 255. - 128.) / 127.; vec2 c = texture(tC, vU).rg; float sp = c.r, em = c.g;
+  if ((vFl & 32) != 0) { vec2 g = vU * vec2(96, 72), f = fract(g); a = texture(tScreen, vU).rgb; float l = .62 + .38 * smoothstep(.0, .35, f.y) * smoothstep(1., .65, f.y); a *= l * (.86 + .14 * cos(g.x * 2. * PI)); em = 1.; sp = .5; }
+  else if ((vFl & 16) != 0) { float d = vX.y * 255. - em * 255.; em = 0.; if (d > 0.) { if (d < 10.) { a = vec3(.886, .839, .769); sp = .16; } else { a = vec3(.02, .016, .024); sp = 0.; n = -n; } } }
+  else if ((vFl & 256) != 0) { vec3 p = vO * 170., ip = floor(p), bestn = vec3(0); float bd = 9.; for (int i = 0; i < 27; i++) { vec3 k = ip + vec3(i % 3, (i / 3) % 3, i / 9) - 1., h = h3(k), q = k + h - p; float d = dot(q, q); if (d < bd) { bd = d; bestn = h3(k + 17.) - .5; } } a = vec3(.62, .63, .66); sp = .92; em = 0.; n = normalize(n + bestn * 1.7); }
+  if (uDet.x > 0.) { vec4 d = texture(tN3, vO * uDet.x), e = texture(tN3, vO * uDet.x * .29 + .37); n += (d.yzw + e.yzw - 1.) * uDet.y; float k = (d.x + e.x - 1.) * uDet.z; a *= 1. + k; sp *= 1. + k * min(uDet.w, .6); }
+  a = min(a * vT.rgb, vec3(1));
+  if (uDet.w > 2.) a *= smoothstep(uDet.w - 2., uDet.w - 2.6, vO.y); if (uDet.x < 0.) { float r = length(vO - vec3(0, -.03, 0)); em = max(em, 0.); if (n.y < .15 && r < .4) { float k = 1. / (1. + r * r * 260.); a = mix(a, vec3(1., .86, .62), .35 * k); em = clamp(LON * vT.r * (.10 + .74 * k), 0., 1.); } }
+  if (vX.z > .5) { float b = texture(tS, vU).r * 255.; b = smoothstep(24., 128., b) * .98; float dk = (.50 + dot(a, vec3(.125))) * (.72 + .5 * texture(tN3, vO * 9.).x); a = mix(a, F[45].rgb * dk, b); sp = vX.z > 1.5 ? mix(sp, F[45].w, smoothstep(.5, .8, b)) : mix(sp, .03, b); em *= 1. - b; }
+  em = min(em + vX.x, 1.); vec3 N = normalize(vN0 * n.x + vN1 * n.y + vN2 * n.z); if ((vFl & 8) != 0 && !gl_FrontFacing) N = -N; o0 = vec4(a, em); o1 = vec4(N, sp);
+}`;
+const TV = HEAD + `in vec3 tP, tN; in vec4 tC; out vec3 vN; out vec4 vC; void main() { vec3 w = tP - CP; float X = dot(w, CR), Y = dot(w, CU), Z = dot(w, CF); vN = tN; vC = tC; gl_Position = vec4(2. * FL / GWH.x * X + (2. * CX / GWH.x - 1.) * Z, 2. * FL / GWH.y * Y + (1. - 2. * CY / GWH.y) * Z, (FAR + NEAR) / (FAR - NEAR) * Z - 2. * FAR * NEAR / (FAR - NEAR), Z); }`;
+const TF = HEAD + `in vec3 vN; in vec4 vC; layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; void main() { o0 = vec4(vC.rgb, 0); o1 = vec4(normalize(vN), vC.a); }`;
+const SV = MESHV + `out float vC; void main() { mat3 N; vec3 q = world(uLo + aP * uSz, N) - LP; float r = length(q) + 1e-6, c = 1. + dot(q, LD) / r; vC = c; gl_Position = vec4(vec2(dot(q, LU), dot(q, LV)) / (r * max(c, .30)) / LEXT, r / 6. - 1., 1); }`;
+const SF = HEAD + `in float vC; void main() { if (vC < .5) discard; }`;
+const LIGHTF = HEAD + COMMON + `
+in vec2 q; out vec4 o;
+#ifndef TAPS
+#define TAPS 16
+#endif
+vec2 vogel(int i, int n, float a) { float r = sqrt((float(i) + .5) / float(n)), t = float(i) * 2.39996323 + a; return r * vec2(cos(t), sin(t)); }
+float soft(vec3 qv, float r, float nd) {
+  vec3 s = shp(qv, r); if (any(lessThan(s.xy, vec2(0))) || any(greaterThan(s.xy, vec2(1)))) return ZOOMED && LP.z + qv.z > 0. ? 0. : 1.; float bias = (.0035 + .012 * (1. - nd)) / 12., k = .5 / (LEXT * r * (1. + dot(qv, LD) / r)), a = ign(gl_FragCoord.xy) * 6.2831853, ls = ZOOMED ? .05 : .017, bl = 0., nb = 0., px = 1. / float(textureSize(tShR, 0).x), sr = max(ls * 1.2 * k, 2.5 * px);
+  for (int i = 0; i < 12; i++) { float d = textureLod(tShR, s.xy + (i == 0 ? vec2(0) : vogel(i, 12, a) * sr), 0.).r; if (d < s.z - bias) { bl += d; nb++; } } if (nb < .5) return 1.; bl /= nb;
+  float w = clamp(ls * (s.z - bl) / bl * k, 1.1 * px, 22. * px), v = 0.; for (int i = 0; i < TAPS; i++) v += textureLod(tShC, vec3(s.xy + vogel(i, TAPS, a) * w, s.z - bias - w * .10), 0.); return v / float(TAPS);
+}
+void main() {
+  float d = texelFetch(tDepth, ivec2(gl_FragCoord.xy), 0).r; if (d >= 1.) { o = vec4(0); return; }
+  float z = zof(d); vec3 rel = ray(q) * z, wp = CP + rel; vec4 A = texelFetch(tAlb, ivec2(gl_FragCoord.xy), 0), Nn = texelFetch(tNrm, ivec2(gl_FragCoord.xy), 0); vec3 al = lin(A.rgb), N = normalize(Nn.xyz), E = -normalize(rel); float sp = Nn.w, em = A.a;
+  vec3 di = AMB * (.55 + .45 * N.y), sc = vec3(0); float glossy = sp * sp * 6.;
+  if (LON > .002) {
+    vec3 v = wp - LP; float d2 = dot(v, v), r = sqrt(d2), c = dot(v, LD) / r;
+    if (c > .26) { float nd = -dot(N, v) / r; if (nd > 0.) { float s = soft(v, r, nd); if (s > 0.) {
+      float k = sat((c - .26) / .36); k = k * k * (3. - 2. * k); float at = s * k / (d2 + .12); di += LC * LON * at * nd;
+      if (sp > .02) { vec3 h = normalize(E - v / r); float x = max(dot(N, h), 0.), e = sp > .4 ? 64. : 16.; sc += LC * LON * min(pow(x, e) * glossy * min(at, 1.9), 1.5); } } } }
+  }
+  int nl = int(F[9].w); for (int i = 0; i < nl; i++) {
+    vec4 a = F[10 + i * 3], b = F[11 + i * 3], c = F[12 + i * 3]; float side = i < 4 ? F[34][i] : F[35][i - 4]; if (side > .5 && (side < 1.5 ? wp.z >= 0. : wp.z < -.7)) continue;
+    vec3 v = a.xyz - wp; float d2 = dot(v, v), R = a.w; if (d2 > R * R) continue; float r = sqrt(d2), f = 1. - r / R; f = f * f / (d2 + .03); v /= r; if (side > 1.5 && wp.z < 0.) f *= 1. + wp.z / .7; if (b.w > -1.) f *= sat((-dot(v, c.xyz) - b.w) / (c.w - b.w));
+    float nd = dot(N, v) * .85 + .15; if (nd > 0.) di += b.rgb * nd * f; if (sp > .1) { float x = max(dot(N, normalize(E + v)), 0.); sc += b.rgb * pow(x, mix(16., 70., smoothstep(.35, .7, sp))) * glossy * min(f, 3.); }
+  }
+  float met = max(sp - .55, 0.) * 2.; o = vec4(al * (di + em * em * 3.2) + sc * mix(vec3(1), al * 1.6, met), 1);
+}`;
+const CLUBC = `
+uniform vec4 uBeam[36];
+#define ENT(o, d) enter(o, d)
+float enter(vec3 o, vec3 d) { if (o.z <= 0.) return 0.; if (d.z > -1e-4) return -1.; float t = -o.z / d.z; vec2 p = o.xy + d.xy * t; return abs(p.x) < F[48].y + .03 && p.y > -.05 && p.y < F[48].z + .03 ? t : -1.; }
+`;
+const FOGF = HEAD + COMMON + CLUBC + `
+in vec2 q; out vec4 o;
+void main() {
+  o = vec4(0); vec3 d = ray(q); float dl = length(d), t0 = enter(CP, d); if (t0 < 0.) return; float z = zat(q), back = d.z < -.02 ? (F[55].w - CP.z) / d.z : 9.; if (z < t0 - .03) z = back; else if (z < t0) z = t0; z = min(min(z, back), 12.); d /= dl; t0 *= dl; float t1 = z * dl, dt = (t1 - t0) / 6., t = t0 + dt * ign(gl_FragCoord.xy), nn = 0.; vec3 r = vec3(0);
+  for (int i = 0; i < 6; i++, t += dt) { vec3 p = CP + d * t, s = p - F[53].xyz; float m = mix(vn(vec2(p.x * 1.5 + TM * .20 + 40., p.y * 1.9 + p.z * 1.1 - TM * .13 + 40.)), vn(vec2(p.x * 4.1 - TM * .23 + 9., p.y * 4.6 - p.z * 2.7 - TM * .31 + 3.)), .28), k = F[49].w * dt * (.15 + 1.7 * m * m) * sat(.10 - p.z * .30), e = 1. / (1. + .75 * dot(s, s)); r += k * (F[51].rgb * e + F[52].rgb); nn += m / 6.; }
+  int nb = int(F[56].z); for (int i = 0; i < nb; i++) {
+    vec4 a = uBeam[i * 3], b = uBeam[i * 3 + 1]; vec3 w = CP - a.xyz; float L = a.w, bd = dot(d, b.xyz), dn = max(1. - bd * bd, 1e-3), dw = dot(d, w), ew = dot(b.xyz, w), s = clamp((ew - bd * dw) / dn, 0., L), tc = max(s * bd - dw, t0); s = clamp(tc * bd + ew, 0., L); vec3 e = w + d * tc - b.xyz * s; float R = .035 + s * b.w, g = max(1. - dot(e, e) / (R * R) * .30, 0.); g *= g; g *= g;
+    float vis = sat((t1 - tc) / (R * 1.2) + .5) * sat((t1 - t0 - .45) * 1.1), fd = min(1.1 - s / L, 1.); vec3 p = a.xyz + b.xyz * s; float st = .30 + 1.25 * mix(nn, vn(vec2(p.x * 3. + p.z * 1.6 + 60. - TM * .35, p.y * 3. + 60. + TM * .2)), .5); r += uBeam[i * 3 + 2].rgb * g * vis * fd * st / ((R * 7. * sqrt(dn) + .10) * (1. + s * .27 + s * s * .05));
+  }
+  o = vec4(r, 1);
+}`;
+const CLUBF = HEAD + COMMON + CLUBC + `
+in vec2 q; out vec4 o; uniform sampler2D tFog; uniform sampler2DArray tGlit;
+float glit(vec3 d) { vec3 a = abs(d); vec2 p; float m; int f; if (a.x >= a.y && a.x >= a.z) { m = a.x; f = d.x > 0. ? 0 : 1; p = d.zy; } else if (a.y >= a.z) { m = a.y; f = d.y > 0. ? 2 : 3; p = d.xz; } else { m = a.z; f = d.z > 0. ? 4 : 5; p = d.xy; } return texture(tGlit, vec3(p / m * .5 + .5, f)).r; }
+float spade(vec2 p) { p.x = abs(p.x); float c = length(p - vec2(.30, -.08)) - .34, t = max(p.x * .88 + (p.y - .64) * .60, -(p.y + .08)), s = max(p.x - .06 - .55 * max(-p.y - .42, 0.), max(p.y + .10, -(p.y + .78))); return min(min(c, t), s); }
+vec3 led(vec2 uv) {
+  vec2 N = vec2(150, 105), g = uv * N, c = (floor(g) + .5) / N, f = fract(g) - .5; vec2 p = vec2((c.x - .5) * 2. * 60. / 42., (c.y - .5) * 2.); float b = F[51].w, pu = F[52].w, I = 0., J = 0.; int pt = int(F[53].w); float aa = 2. / N.y;
+  if (pt == 0) { float d = spade(p * .95); I = (.55 + .75 * pu) * smoothstep(aa, -aa, d); float r = d * 2.6 - b * .5; r -= floor(r); J = (d > 0. ? 1. : 0.) * (smoothstep(.36, .32, r) * smoothstep(-.02, .02, r) * .82 + .03) * sat(1.3 - d * .55); }
+  else if (pt == 1) { float x = c.x * 30., i = floor(x), h = .12 + .80 * pow(abs(sin(i * 1.71 + floor(b * 2.) * 2.3)), 1.6) * (.35 + .65 * pu), t = (p.y + 1.) * .5; float y = fract(c.y * 21.); if (fract(x) < .78 && y < .72 && t < h) { I = .85; J = t > h - .07 ? 1.2 : 0.; } }
+  else { float a = atan(p.y, p.x) * (6. / 6.28318) + b * .25, r = length(p), s = a - floor(a); J = (s < .5 ? .75 : .02) * sat(r * 3.) * (.5 + .5 * pu); I = spade(p * 1.5) < 0. ? 1.1 : 0.; if (I > 0.) J = 0.; }
+  vec3 v = lin(min(F[54].rgb * I + F[55].rgb * J, vec3(1))) * 2.6; float px = fwidth(g.y), dot_ = mix(smoothstep(.52, .30, length(f)) * 1.9, 1., smoothstep(.25, .6, px)); return v * dot_;
+}
+void main() {
+  vec3 d = ray(q); float t0 = enter(CP, d), z = zat(q); if (t0 < 0. || z < t0 - .02) { o = vec4(0, 0, 0, 1); return; } bool sky = z > 900.; z = min(z, 12.); vec3 p = CP + d * z, add = vec3(0); float T = exp(-max(z - t0 - .4, 0.) * .13);
+  if (p.z < F[55].w + .07 && abs(p.x) < F[54].w && p.y > F[56].x + .05 && p.y < F[56].y - .05) { add = led(vec2(p.x / F[54].w * .5 + .5, (p.y - F[56].x) / (F[56].y - F[56].x))) * T; T = 0.; }
+  else if (!sky) {
+    vec3 A = lin(texelFetch(tAlb, ivec2(gl_FragCoord.xy), 0).rgb), N = texelFetch(tNrm, ivec2(gl_FragCoord.xy), 0).xyz; vec3 v = p - F[49].xyz; float r2 = dot(v, v), cy = cos(F[48].w), sy = sin(F[48].w);
+    if (r2 > .09) { float g = glit(vec3(v.x * cy + v.z * sy, v.y, -v.x * sy + v.z * cy)); if (g > .01) add += (A + .03) * F[50].rgb * sat(-dot(N, v) / sqrt(r2) * 1.6 + .12) * g * 7.5 / (1.6 + r2 * .55); }
+    if (p.z > F[55].w + .3 && p.y > .03) { float rim = 1. - sat(-dot(N, d) / length(d)); rim *= rim; rim *= rim; vec3 l = F[53].xyz - p; float il = 1. / length(l); add += F[51].rgb * rim * sat(.35 + .9 * dot(N, l) * il) * F[50].w * (.25 + 2. * il); }
+    add *= T;
+  }
+  vec2 fs = vec2(textureSize(tFog, 0)), g = q * fs - .5, i = floor(g), f = g - i; vec3 s = vec3(0); float ws = 0., iz = 1. / z; for (int k = 0; k < 4; k++) { vec2 e = vec2(k & 1, k >> 1), uv = (i + e + .5) / fs; float w = mix(1. - f.x, f.x, e.x) * mix(1. - f.y, f.y, e.y) / (.004 + abs(1. / min(zat(uv), 12.) - iz)); s += texture(tFog, uv).rgb * w; ws += w; }
+  o = vec4(add + s / ws, T);
+}`;
+const WETF = HEAD + COMMON + `
+in vec2 q; out vec4 o; uniform sampler2D tSrc;
+void main() {
+  o = vec4(0); float d0 = texelFetch(tDepth, ivec2(gl_FragCoord.xy), 0).r; if (d0 >= 1.) discard; vec4 Nn = texelFetch(tNrm, ivec2(gl_FragCoord.xy), 0); if (Nn.y < .88) discard; vec3 d = ray(q), p = CP + d * zof(d0); if (p.z < .14 || p.y > .02) discard;
+  float glw = Nn.w; vec3 r = normalize(d); float fr = 1. + r.y; fr = .07 + .93 * fr * fr * fr; r.y = -r.y; float pud = smoothstep(.42, .62, vn(p.xz * 2.3 + 20.)); glw = max(glw, pud * .85); r.x += (vn(p.xz * 26. + 20.) - .5) * .05 * (1.3 - glw); r.y += (vn(p.xz * 21. + 70.) - .5) * .07 * (1.3 - glw); if (r.z > -.05) discard; vec3 h = p + r * (-p.z / r.z) - CP; float Z = dot(h, CF); if (Z < .02) discard;
+  vec2 s = vec2(CX + FL * dot(h, CR) / Z, CY - FL * dot(h, CU) / Z) / GWH; s.y = 1. - s.y; if (s.x < 0. || s.x > 1. || s.y > 1. || s.y < q.y + .004) discard; vec3 c = vec3(0); float n = 0., j = ign(gl_FragCoord.xy), sp = (1. + (1. - glw) * 5.) / GWH.y * 1.6; for (int k = 0; k < 9; k++) { float e = (float(k) + j) / 4.5 - 1., w = 1. - e * e * .8; vec2 u = s + vec2((j - .5) * .004 * (1.2 - glw), e * sp); if (u.y <= q.y) continue; c += min(textureLod(tSrc, u, 0.).rgb, vec3(3)) * w; n += w; }
+  if (n > 0.) o = vec4(c / n * fr * (.20 + .95 * glw) * 1.5, 0);
+}`;
+const HAZEF = HEAD + COMMON + `
+in vec2 q; out vec4 o; const float B4[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+void main() {
+  float zm = min(zat(q), 2.6); vec3 d = ray(q); ivec2 ip = ivec2(gl_FragCoord.xy) & 3; float dz = zm / 14., z = dz * (B4[ip.y * 4 + ip.x] + .5) / 16., ac = 0.;
+  for (int i = 0; i < 14; i++, z += dz) { vec3 w = CP + d * z, v = w - LP; float d2 = dot(v, v), r = sqrt(d2), c = dot(v, LD) / r; if (c < .26) continue; float s = shHard(v, r, .012); if (s <= 0.) continue; float den = .35 + .9 * mix(vn(vec2(w.x * 7. + TM * .11, w.y * 6. - w.z * 5. + TM * .07)), vn(vec2(w.x * 19. - TM * .16, w.y * 17. + w.z * 13. - TM * .21)), .3); ac += sat((c - .26) / .29) * s * den * dz / (d2 + .05); }
+  o = vec4(ac * F[7].w * LON * F[8].rgb, 1);
+}`;
+const BOXF = HEAD + `in vec2 q; out vec4 o; uniform sampler2D tSrc; void main() { vec2 t = 1. / vec2(textureSize(tSrc, 0)); vec3 s = vec3(0); for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) s += texture(tSrc, q + (vec2(x, y) * 2. - 1.) * t).rgb; o = vec4(s * .25, 1); }`;
+const BRIGHTF = HEAD + `in vec2 q; out vec4 o; uniform sampler2D tSrc; void main() { vec2 t = 1. / vec2(textureSize(tSrc, 0)); vec3 s = vec3(0); for (int i = 0; i < 4; i++) { vec3 c = min(texture(tSrc, q + (vec2(i & 1, i >> 1) * 2. - 1.) * t).rgb, vec3(40)); float m = max(c.r, max(c.g, c.b)), k = max(m - .75, 0.) / max(m, 1e-4); if (m > 6.) k *= 6. / m; s += c * k; } o = vec4(s * .25, 1); }`;
+const DOWNF = HEAD + `in vec2 q; out vec4 o; uniform sampler2D tSrc; void main() { vec2 t = 1. / vec2(textureSize(tSrc, 0)); vec3 s = texture(tSrc, q).rgb * 4.; for (int i = 0; i < 4; i++) s += texture(tSrc, q + (vec2(i & 1, i >> 1) * 2. - 1.) * t).rgb; o = vec4(s / 8., 1); }`;
+const UPF = HEAD + `in vec2 q; out vec4 o; uniform sampler2D tSrc; uniform float uK; void main() { vec2 t = 1. / vec2(textureSize(tSrc, 0)); vec3 s = vec3(0); for (int i = 0; i < 4; i++) { vec2 e = vec2(i & 1, i >> 1) * 2. - 1.; s += texture(tSrc, q + e * t * .5).rgb * 2. + texture(tSrc, q + (i < 2 ? vec2(e.x, 0) : vec2(0, e.x)) * t).rgb; } o = vec4(s / 12. * uK, 1); }`;
+const TONEF = HEAD + COMMON + `
+in vec2 q; out vec4 o; uniform sampler2D tSrc, tHaze, tBloom, tLens; uniform float uRetro; const float B8[64] = float[64](0.,32.,8.,40.,2.,34.,10.,42.,48.,16.,56.,24.,50.,18.,58.,26.,12.,44.,4.,36.,14.,46.,6.,38.,60.,28.,52.,20.,62.,30.,54.,22.,3.,35.,11.,43.,1.,33.,9.,41.,51.,19.,59.,27.,49.,17.,57.,25.,15.,47.,7.,39.,13.,45.,5.,37.,63.,31.,55.,23.,61.,29.,53.,21.);
+void main() {
+  vec4 a = F[36], b = F[37], e = F[38], t = F[39], g = F[40]; vec2 v = vec2(q.x, 1. - q.y) * 2. - 1.; float r2 = dot(v, v), vg = max(1. - a.x * r2 * .5, 0.), eg = e.w * smoothstep(.45, 2.3, r2); vec3 c = (texture(tSrc, q).rgb + texture(tHaze, q).rgb + texture(tBloom, q).rgb) * F[8].w * vg; vec2 lp = vec2(q.x, 1. - q.y) * GWH;
+  if (g.z > 0.) { float n = vn(vec2(lp.x * .035 + TM * .16, lp.y * .035 - TM * .22)) * .65 + vn(vec2(lp.x * .09 - TM * .2, lp.y * .08 - TM * .35)) * .25 + vn(vec2(lp.x * .24 - TM * .3, lp.y * .21 - TM * .6)) * .10, k = min(sat(g.z * (.45 + n * 1.1) - .12), .97), s = (.15 + .22 * n) * (1.1 - .35 * r2) * vg; c = mix(c, s * vec3(1.12, .92, .80), k); }
+  c += e.rgb * eg; float lum = dot(c, vec3(.3, .59, .11)); c = lum + (c - lum) * g.y; if (t.w > 0.) c = mix(c, lum * t.rgb * 1.6, t.w);
+  if (g.w > .004) { vec2 u = vec2(q.x, 1. - q.y), px = 1. / vec2(textureSize(tLens, 0)), l = texture(tLens, u).rg; if (l.r > .01) { float k = l.r * g.w * sat((F[41].x * 255. - l.g * 255.) * .09 + .02), lm = dot(c, vec3(.4, .5, .1)), hi = smoothstep(.10, .5, l.r - texture(tLens, u - px * 4.).r); c = mix(c, vec3(.062, .002, .002) + vec3(.17, .008, .006) * lm + vec3(.11, .030, .026) * hi, k * .96); } }
+  c = max(c, 0.); c = c * (1. + c * .16) / (1. + c); c *= 1. - sat(b.x); c = mix(c, vec3(1), sat(a.w)); c = pow(sat(c), vec3(1. / 2.2));
+  if (uRetro > .5) { ivec2 p = ivec2(gl_FragCoord.xy); p.y = int(uRes.y) - 1 - p.y; float n = h21(p + ivec2(F[42].xy)) - .5; vec3 x = c * 255.; x += n * a.y * (26. + x * .10) + (B8[(p.y & 7) * 8 + (p.x & 7)] / 64. - .5) * 8.; x = clamp(floor((x + 4.) / 8.) * 8., 0., 255.); c = (x + floor(x / 32.)) / 255.; }
+  o = vec4(c, dot(c, vec3(.3, .59, .11)));
+}`;
+const FINALF = HEAD + COMMON + `
+in vec2 q; out vec4 o; uniform sampler2D tSrc; uniform float uRetro; uniform vec2 uOut;
+vec3 fxaa(vec2 uv) {
+  vec2 t = 1. / uRes; vec4 m = textureLod(tSrc, uv, 0.); float a = textureLod(tSrc, uv + vec2(-.5, -.5) * t, 0.).a, b = textureLod(tSrc, uv + vec2(.5, -.5) * t, 0.).a, c = textureLod(tSrc, uv + vec2(-.5, .5) * t, 0.).a, d = textureLod(tSrc, uv + vec2(.5, .5) * t, 0.).a; float lo = min(m.a, min(min(a, b), min(c, d))), hi = max(m.a, max(max(a, b), max(c, d))); if (hi - lo < max(.018, hi * .07)) return m.rgb;
+  vec2 dir = vec2(-((a + b) - (c + d)), (a + c) - (b + d)); float k = 1. / (min(abs(dir.x), abs(dir.y)) + max((a + b + c + d) * .03, .008)); dir = clamp(dir * k, -8., 8.) * t; vec3 x = .5 * (textureLod(tSrc, uv + dir * (1. / 3. - .5), 0.).rgb + textureLod(tSrc, uv + dir * (2. / 3. - .5), 0.).rgb); vec4 y = vec4(x * .5, 0) + .25 * (textureLod(tSrc, uv - dir * .5, 0.) + textureLod(tSrc, uv + dir * .5, 0.)); float l = dot(y.rgb, vec3(.3, .59, .11)); return l < lo || l > hi ? x : y.rgb;
+}
+vec3 at(vec2 uv) { return uRetro > .5 ? texelFetch(tSrc, ivec2(clamp(uv, 0., .9999) * uRes), 0).rgb : fxaa(uv); }
+void main() {
+  vec4 a = F[36], b = F[37], g = F[40]; vec2 uv = q; vec3 c;
+  if (b.y > .001 || b.w > .001 || a.z > .05 || g.x > .001) {
+    vec2 v = vec2(q.x, 1. - q.y) * 2. - 1.; float wp = b.y, ox = wp * 7. * sin(v.y * 4. + b.z * 2.1), oy = wp * 5. * sin(b.z * 1.7), gx = 0.; if (g.x > 0.) { float row = floor((1. - q.y) * GWH.y / 6.), h = fract(sin(row * 12.9898 + floor(TM * 24.) * 78.233) * 43758.5453); if (h * 255. < g.x * 150.) gx = floor(fract(h * 91.7) * 31.) - 15.; }
+    float r2 = dot(v, v), k = 1. + b.w * (r2 - 2.) * .16, asp = GWH.x / GWH.y; vec2 s = v * k + vec2((ox * (1. + .3 * v.y) + gx) / GWH.x * 2., oy * v.x / GWH.y * 2.); float ca = a.z * (.4 + r2) / GWH.x * 2.; s.y = -s.y; vec2 u = s * .5 + .5, d = vec2(ca * .5, 0); c = vec3(at(u + d).r, at(u).g, at(u - d).b);
+  } else c = at(q);
+  if (uRetro < .5) { vec2 p = floor(gl_FragCoord.xy / uOut.x * 640.); float n = h21(ivec2(p) + ivec2(F[42].xy)) + h21(ivec2(p.yx) + ivec2(F[42].zw)) - 1.; c += n * a.y * (.034 + c * .022); c += (ign(gl_FragCoord.xy + F[42].xy) - .5) / 200.; }
+  o = vec4(c, 1);
+}`;
+const SPRV = HEAD + `
+in vec4 i0, i1, i2; out vec2 vP; flat out vec4 vC; flat out vec4 vK; uniform highp sampler2DShadow tShC; uniform vec2 uRes;
+float lampAt(vec3 p) { vec3 v = p - LP; float d2 = dot(v, v), r = sqrt(d2), c = dot(v, LD) / r; if (c < .26 || LON < .002) return 0.; vec2 s = vec2(dot(v, LU), dot(v, LV)) / (r * (1. + c)) / LEXT * .5 + .5; return LON * sat((c - .26) / .36) * textureLod(tShC, vec3(s, (r - .02) / 12.), 0.) / (d2 + .12); }
+void main() {
+  vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; vec3 w = i0.xyz - CP; float Z = dot(w, CF); float kind = i2.x; vec3 col = i1.xyz; if (Z < .05) { gl_Position = vec4(2, 2, 2, 1); vP = c; vC = vec4(0); vK = vec4(0); return; }
+  if (kind == 1.) col *= (min(lampAt(i0.xyz), .85) * .42 + .03) * LC + AMB * 2.; float R = i0.w * FL / Z, mn = .55; float a = i1.w; if (kind == 2. && R < mn) { a *= max(R / mn, .35); R = mn; } vec2 h = kind == 3. ? vec2(1, 1.9) : vec2(1); vec2 s = vec2(CX + FL * dot(w, CR) / Z, CY - FL * dot(w, CU) / Z); vec2 p = s + vec2(c.x, c.y < 0. && kind == 3. ? c.y * 1.9 : c.y) * R; vP = vec2(c.x, c.y < 0. && kind == 3. ? c.y * 1.9 : c.y); vC = vec4(col, a); vK = vec4(kind, Z, i0.w, i2.y + i0.x * 3.);
+  gl_Position = vec4(p.x / GWH.x * 2. - 1., 1. - p.y / GWH.y * 2., 0, 1);
+}`;
+const SPRF = HEAD + COMMON + `
+in vec2 vP; flat in vec4 vC, vK; out vec4 o;
+void main() {
+  float k = vK.x, z = vK.y, dz = zat(gl_FragCoord.xy / uRes) - z, a; if (k == 2. && dz < -.004) discard; float df = sat(dz / max(vK.z * .8, .004) + .6); if (df <= 0.) discard;
+  if (k == 2.) a = smoothstep(1.05, .75, max(abs(vP.x), abs(vP.y)));
+  else if (k == 3.) { float t = (1. - vP.y) * .345, w = t < .3 ? .62 * sqrt(max(t, 0.) / .3) : .62 * (1. - (t - .3) / .7); if (t > 1. || t < 0.) discard; float wob = (vn(vec2(t * 3. - TM * 3.2, vK.w)) - .5) * .30 * t, e = abs(vP.x + wob) / (w + 1e-4); a = e < 1. ? (1. - e * e) : 0.; float core = sat(1.3 - t * 1.5); a *= vC.a * df; o = vec4(vC.r * a, vC.g * a * (.55 + .45 * core), vC.b * a * core, 0); return; }
+  else { float d = dot(vP, vP); if (d >= 1.) discard; a = 1. - d; a *= a; if (k == 1.) a *= .25 + 1.05 * (vn(vec2(vP.x * 2.3 + vK.w, vP.y * 2.3 + vK.w * .7 - TM * .4)) * .7 + vn(vec2(vP.x * 6.1 + vK.w - TM * .15, vP.y * 6.1 - TM * .9)) * .3); }
+  a *= vC.a * df; if (k == 1.) { a = min(a, .95); o = vec4(vC.rgb * a, a); } else o = vec4(vC.rgb * a, 0);
+}`;
+const STRV = HEAD + `in vec4 i0, i1, i2; out vec3 vA; flat out vec3 vC; uniform vec2 uRes;
+void main() {
+  vec3 a = i0.xyz - CP, b = i1.xyz - CP; float za = dot(a, CF), zb = dot(b, CF), t = float(gl_VertexID & 1); if (za < .03 && zb < .03) { gl_Position = vec4(2, 2, 2, 1); vA = vec3(0); vC = vec3(0); return; } if (zb < .03) { float k = (za - .03) / (za - zb); b = mix(a, b, k); zb = .03; } if (za < .03) { float k = (zb - .03) / (zb - za); a = mix(b, a, k); za = .03; }
+  vec2 sa = vec2(FL * dot(a, CR) / za, FL * dot(a, CU) / za), sb = vec2(FL * dot(b, CR) / zb, FL * dot(b, CU) / zb), d = sb - sa; float l = length(d); d = l > 1e-3 ? d / l : vec2(1, 0); float w = .9, s = float(gl_VertexID >> 1) * 2. - 1.; vec2 p = mix(sa, sb, t) + vec2(-d.y, d.x) * s * w + d * (t * 2. - 1.) * .4; vA = vec3(s, t, mix(1. / za, 1. / zb, t)); vC = i2.rgb * i0.w; gl_Position = vec4((CX + p.x) / GWH.x * 2. - 1., 1. - (CY - p.y) / GWH.y * 2., 0, 1);
+}`;
+const STRF = HEAD + COMMON + `in vec3 vA; flat in vec3 vC; out vec4 o; void main() { if (1. / zat(gl_FragCoord.xy / uRes) > vA.z * 1.006) discard; float e = 1. - vA.x * vA.x; o = vec4(vC * e * e * (1. - vA.y * .6), 0); }`;
+const GLASSV = MESHV + `out vec2 vU; out vec3 vN0, vN1, vN2, vW; void main() { mat3 N; vec3 p = world(uLo + aP * uSz, N), w = p - CP; vN0 = N[0]; vN1 = N[1]; vN2 = N[2]; vU = aU; vW = p; float X = dot(w, CR), Y = dot(w, CU), Z = dot(w, CF); gl_Position = vec4(2. * FL / GWH.x * X + (2. * CX / GWH.x - 1.) * Z, 2. * FL / GWH.y * Y + (1. - 2. * CY / GWH.y) * Z, (FAR + NEAR) / (FAR - NEAR) * Z - 2. * FAR * NEAR / (FAR - NEAR), Z); }`;
+const GLASSF = HEAD + COMMON + `
+in vec2 vU; in vec3 vN0, vN1, vN2, vW; out vec4 o; uniform sampler2D tA, tB; uniform int uPass;
+void main() {
+  if (gl_FragCoord.z > texelFetch(tDepth, ivec2(gl_FragCoord.xy), 0).r) discard; vec3 t = lin(texture(tA, vU).rgb); if (uPass == 0) { o = vec4(.72 + .28 * t, 1); return; }
+  vec3 n = (texture(tB, vU).rgb * 255. - 128.) / 127., N = normalize(vN0 * n.x + vN1 * n.y + vN2 * n.z), E = normalize(CP - vW); float fr = 1. - abs(dot(N, E)); fr = fr * fr * fr; vec3 v = LP - vW; float d2 = dot(v, v), r = sqrt(d2), c = -dot(v, LD) / r, at = c < .26 ? 0. : LON * sat((c - .26) / .36) * shHard(-v, r, .02) / (d2 + .12); float s = pow(abs(dot(N, normalize(v / r + E))), 48.), k = (s * 2.6 + fr * .30) * at * (gl_FrontFacing ? 1. : .5); vec3 R = reflect(-E, N); float win = smoothstep(.55, .9, R.y) * .05 * at;
+  o = vec4((k * .5 + win) * LC + fr * vec3(.015, .02, .02), 0);
+}`;
+const STAINV = MESHV + `uniform vec2 uOff; uniform vec4 uM[3]; out vec3 vW; out vec2 vU; void main() { vec3 o = uLo + aP * uSz; vW = xf(uM[0], uM[1], uM[2], o); vU = aU; gl_Position = vec4((aU + uOff) * 2. - 1., 0, 1); }`;
+const STAINF = HEAD + `in vec3 vW; in vec2 vU; out vec4 o; uniform sampler2D tB, tSpray; uniform vec3 uFrom, uF, uR, uUp; uniform vec4 uP, uQ; uniform float uThin;
+void main() { vec3 q = vW - uFrom, n = texture(tB, vU).rgb * 255. - 128.; if (uThin < .5 && dot(n, q) > 0.) discard; float z = dot(q, uF), L = length(q); if (z < .001 || L > uP.x) discard; vec2 e = vec2(dot(q, uR), dot(q, uUp)) / z * uP.z; vec2 s = vec2(e.x * uQ.x - e.y * uQ.y, (e.x * uQ.y + e.y * uQ.x) * uQ.z); if (any(greaterThan(abs(s), vec2(.99)))) discard; o = vec4(texture(tSpray, s * .5 + .5).r * uP.y * sat((1. - L / uP.x) * 3.)); }`;
+const UIV = HEAD + `in vec4 i0, i1; in uvec4 i2; in vec4 i3; out vec2 vP; out vec2 vU; flat out vec4 vR, vA, vB, vC, vX; uniform vec2 uUi; vec4 un(uint c) { return vec4((c >> 16) & 255u, (c >> 8) & 255u, c & 255u, c >> 24) / 255.; }
+void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); vec2 p = i0.yz + c * vec2(i0.w, i1.x); vP = c * vec2(i0.w, i1.x); vU = mix(i1.yz, vec2(i1.w, uintBitsToFloat(i2.x)), c); vR = vec4(i0.x, i0.w, i1.x, i3.x); vA = un(i2.y); vB = un(i2.z); vC = un(i2.w); vX = i3; gl_Position = vec4(p.x / uUi.x * 2. - 1., 1. - p.y / uUi.y * 2., 0, 1); }`;
+const UIF = HEAD + COMMON + `
+in vec2 vP; in vec2 vU; flat in vec4 vR, vA, vB, vC, vX; out vec4 o; uniform sampler2D tFont, tIcon;
+void main() {
+  int t = int(vR.x + .5); vec2 s = vR.yz; float a = vR.w, px = fwidth(vP.x);
+  if (t == 0) o = vec4(vA.rgb, a);
+  else if (t == 1) { float f = texture(tFont, vU, -.4).r; o = vec4(vA.rgb, a * f); }
+  else if (t == 2) {
+    vec2 q = min(vP, s - vP); float ch = vX.y, d = min(min(q.x, q.y), (q.x + q.y - ch) * .7071), in_ = sat(d / px + .5); if (in_ <= 0.) discard; vec4 b = mix(vA, vB, vP.y / s.y); b.a = vA.a; vec2 g = gl_FragCoord.xy / px * .0; float n = ign(floor(gl_FragCoord.xy * .75)), bl = vn(vP * .11 + s.x), sc = smoothstep(.72, .86, vn(vec2(vP.x * .022 + s.y, vP.y * .9 + s.x))); vec3 c = b.rgb + (n - .5) * .022 + (bl - .5) * .030 + sc * .018; c += vec3(1., .9, .75) * .055 * smoothstep(5., 2., vP.y) * smoothstep(1.5, 3., vP.y);
+    float A = b.a; if (vC.a > 0. && d < 3.4) { float worn = smoothstep(.70, .80, vn(gl_FragCoord.xy / px * .0 + vP * .19 + s.y * 3.)), e = vC.a * mix(1., .30, worn) * smoothstep(3.0 + px, 3.0 - px, d + .6) * (d < 1.2 ? 1. : mix(1., .62, sat((d - 1.2) / 1.4))); c = mix(c, vC.rgb, e); A = max(e, b.a * .92); } o = vec4(c, A * a * in_);
+  }
+  else if (t == 3) { vec2 v = vP / s - .5; v.y *= 1.25; float r = dot(v, v), roll = mod(TM * 90., s.y + 120.) - 60., bd = 1. - smoothstep(26., 40., abs(vP.y - roll)), k = 1.15 - r * 1.3 + bd * .10, l = .72 + .28 * smoothstep(.0, .5, abs(fract(vP.y / 4.) - .5)); float n = h21(ivec2(vP * .6) + ivec2(F[42].xy)) * 7.; o = vec4(vec3(4., 24. + n, 13.) * k * l / 255., a); }
+  else if (t == 4) { float l = smoothstep(.30, .5, abs(fract(vP.y / 4.) - .5)); o = vec4(0, 0, 0, a * .34 * l); }
+  else if (t == 5) { float u = vP.y / s.y * 2. - 1.; o = vec4(vec3(12., 9., 9.) / 255., (1. - u * u) * a); }
+  else if (t == 6) { float u = sat(vP.y / 90.); o = vec4(vec3(8., 5., 6.) / 255., u * (2. - u) * a); }
+  else if (t == 7) { vec4 c = texture(tIcon, vU); c.rgb /= max(c.a, .01); if (vX.y > .5) c.rgb = vec3(dot(c.rgb, vec3(.156, .281, .063))) + vec3(6., 4., 3.) / 255.; o = vec4(c.rgb, c.a * a); }
+  else { vec2 q = (vP / s) * 2. - 1.; int d = int(vX.y + .5); q = d == 1 ? vec2(-q.x, q.y) : d == 7 ? vec2(-q.y, q.x) : d == 8 ? vec2(q.y, q.x) : q; float e = max(-q.x - .5, (abs(q.y) * .8 + q.x * .9 - .45)), w = fwidth(e); o = vec4(vA.rgb, a * sat(.5 - e / w)); }
+  o.rgb *= o.a;
+}`;
+const P = {g: prog(GV, GF), tube: prog(TV, TF), sh: prog(SV, SF), light: prog(FSV, LIGHTF, opt.taps ? '\n#define TAPS ' + opt.taps : ''), fog: prog(FSV, FOGF), club: prog(FSV, CLUBF), wet: prog(FSV, WETF), haze: prog(FSV, HAZEF), box: prog(FSV, BOXF), bright: prog(FSV, BRIGHTF), down: prog(FSV, DOWNF), up: prog(FSV, UPF), tone: prog(FSV, TONEF), fin: prog(FSV, FINALF), spr: prog(SPRV, SPRF), str: prog(STRV, STRF), glass: prog(GLASSV, GLASSF), stain: prog(STAINV, STAINF), ui: prog(UIV, UIF)};
+
+// ---------------------------------------------------------------- buffers
+const bind = (u, t, k = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(k, t); };
+const par = (k, min, mag, wrap) => { gl.texParameteri(k, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(k, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(k, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(k, gl.TEXTURE_WRAP_T, wrap); };
+const tex2 = (w, h, fi, f, t, data, flt = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => { const x = gl.createTexture(); bind(14, x); gl.texImage2D(gl.TEXTURE_2D, 0, fi, w, h, 0, f, t, data); par(gl.TEXTURE_2D, flt, flt, wrap); return x; };
+const fbo = (cols, depth) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); cols.forEach((c, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, c, 0)); if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0); gl.drawBuffers(cols.length ? cols.map((_, i) => gl.COLOR_ATTACHMENT0 + i) : [gl.NONE]); const s = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (s !== gl.FRAMEBUFFER_COMPLETE) throw Error('fbo ' + s); return f; };
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+const shTex = tex2(SMS, SMS, gl.DEPTH_COMPONENT32F, gl.DEPTH_COMPONENT, gl.FLOAT, null, gl.NEAREST), shF = fbo([], shTex), smpC = gl.createSampler(), smpR = gl.createSampler();
+for (const [s, c] of [[smpC, 1], [smpR, 0]]) { gl.samplerParameteri(s, gl.TEXTURE_MIN_FILTER, c ? gl.LINEAR : gl.NEAREST); gl.samplerParameteri(s, gl.TEXTURE_MAG_FILTER, c ? gl.LINEAR : gl.NEAREST); gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (c) { gl.samplerParameteri(s, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.samplerParameteri(s, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); } }
+const ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, ubo); gl.bufferData(gl.UNIFORM_BUFFER, 1024, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ubo);
+const cmdT = tex2(8, 640, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST), boneT = tex2(192, 20, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST), scrT = tex2(96, 72, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, null), white = tex2(1, 1, gl.R8, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+const geo = gl.createBuffer(), geoI = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, geo); gl.bufferData(gl.ARRAY_BUFFER, geoBuf, gl.STATIC_DRAW); gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geoI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geoBuf, gl.STATIC_DRAW);
+const DET = {lamp: [-1, 0, 0, 0], head: [38, .10, .16, .5], mask: [38, .10, .16, .4], hand: [46, .12, .16, .4], glove: [60, .10, .14, .2], hat: [70, .10, .22, .3], torso: [60, .10, .20, .3], table: [40, .16, .46, .6], gun: [55, .035, .16, .7], gun_pump: [40, .05, .16, .6], gun_tip: [55, .035, .16, .7], case: [34, .07, .18, .6], case_lid: [34, .07, .18, .6], wall_back: [11, .16, .26, 4.36], wall_side: [11, .16, .26, 4.36], floor: [9, .14, .30, .6], props: [16, .08, .22, .5], cage: [32, .06, .20, .6], cage_in: [22, .08, .22, .5], seller: [42, .10, .18, .4], seller_body: [50, .12, .24, .3], bouncer: [44, .10, .22, .3], cl_corr: [9, .16, .30, 5.03], cl_door: [18, .08, .28, .7], cl_coat: [50, .12, .24, .2], cl_hall: [6, .10, .22, .5], monitor: [40, .05, .16, .5], chair: [30, .1, .2, .4], slots: [26, .06, .2, .5]};
+const M = idx.map(e => {
+  const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, geo); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 8, e.p); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.UNSIGNED_SHORT, true, 4, e.u);
+  if (e.nb) { gl.enableVertexAttribArray(2); gl.vertexAttribIPointer(2, 4, gl.UNSIGNED_BYTE, 4, e.b); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geoI); gl.bindVertexArray(null); const d = DET[e.n] || (e.n.startsWith('dn_') ? [44, .10, .20, .2] : e.n.startsWith('it_') || e.n.startsWith('sh_') || e.n.startsWith('till') ? [60, .03, .12, .5] : [30, .05, .14, .4]);
+  return {v, n: e.nt * 3, o: e.i, lo: e.lo, sz: e.sz, t: [null, null, null], st: null, det: d, w: e.w, h: e.h, name: e.n, thin: e.nt <= 200 && e.n !== 'glove'};
+});
+gl.vertexAttribI4ui(2, 0, 0, 255, 0);      // models without bones
+const dyn = (stride, at, max) => { const b = gl.createBuffer(), v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, max, gl.DYNAMIC_DRAW); for (const [l, n, o, i, d] of at) { gl.enableVertexAttribArray(l); if (i) gl.vertexAttribIPointer(l, n, gl.UNSIGNED_INT, stride, o); else gl.vertexAttribPointer(l, n, gl.FLOAT, false, stride, o); gl.vertexAttribDivisor(l, d === 0 ? 0 : 1); } return {b, v}; };
+const sprB = dyn(48, [[3, 4, 0], [4, 4, 16], [5, 4, 32]], 900 * 48), strB = dyn(48, [[3, 4, 0], [4, 4, 16], [5, 4, 32]], 160 * 48), uiB = dyn(64, [[3, 4, 0], [4, 4, 16], [5, 4, 32, 1], [6, 4, 48]], 9000 * 64), tubB = dyn(40, [[7, 3, 0, 0, 0], [8, 3, 12, 0, 0], [9, 4, 24, 0, 0]], 24000 * 40), tubI = gl.createBuffer(); gl.bindVertexArray(tubB.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tubI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, 90000 * 4, gl.DYNAMIC_DRAW); const none = gl.createVertexArray(); gl.bindVertexArray(null);
+// noise in space: value and slope, wraps around
+const n3 = (() => { const S = 32, r = new Float32Array(S * S * S); let s = 99; for (let i = 0; i < r.length; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; r[i] = (s >>> 0) / 4294967296; } const at = (x, y, z) => r[(z & 31) * 1024 + (y & 31) * 32 + (x & 31)], v = new Float32Array(S * S * S), o = new Uint8Array(S * S * S * 4); for (let z = 0, i = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++, i++) v[i] = (at(x, y, z) * 2 + at(x + 1, y, z) + at(x, y + 1, z) + at(x, y, z + 1)) / 5; const w = (x, y, z) => v[(z & 31) * 1024 + (y & 31) * 32 + (x & 31)]; for (let z = 0, i = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++, i += 4) { o[i] = w(x, y, z) * 255; o[i + 1] = 127.5 + (w(x + 1, y, z) - w(x - 1, y, z)) * 127; o[i + 2] = 127.5 + (w(x, y + 1, z) - w(x, y - 1, z)) * 127; o[i + 3] = 127.5 + (w(x, y, z + 1) - w(x, y, z - 1)) * 127; } const t = gl.createTexture(); bind(6, t, gl.TEXTURE_3D); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, S, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, o); gl.generateMipmap(gl.TEXTURE_3D); par(gl.TEXTURE_3D, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.REPEAT); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.REPEAT); return t; })();
+let T = null, noiseT, sprayT, glitT, lensT = null, fontT, iconT, stF = gl.createFramebuffer(), retro = false, frameNo = 0;
+function targets(rw, rh, ow, oh) {
+  if (T && T.rw === rw && T.rh === rh && T.ow === ow && T.oh === oh) return; if (T) { for (const t of T.all) gl.deleteTexture(t); for (const f of T.fb) gl.deleteFramebuffer(f); }
+  const H = gl.RGBA16F, all = [], fb = [], mk = (w, h, fi, f, t, flt) => { const x = tex2(w, h, fi, f, t, null, flt); all.push(x); return x; }, F = (c, d) => { const f = fbo(c, d); fb.push(f); return f; }, half = (w, h) => mk(w, h, H, gl.RGBA, gl.HALF_FLOAT), d2 = x => Math.max(1, x >> 1);
+  const alb = mk(rw, rh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST), nrm = mk(rw, rh, H, gl.RGBA, gl.HALF_FLOAT, gl.NEAREST), dep = mk(rw, rh, gl.DEPTH_COMPONENT32F, gl.DEPTH_COMPONENT, gl.FLOAT, gl.NEAREST), hdr = half(rw, rh), hw = d2(rw), hh = d2(rh), qw = d2(hw), qh = d2(hh), big = rw > 500, bw = big ? qw : hw, bh = big ? qh : hh;
+  T = {rw, rh, ow, oh, all, fb, alb, nrm, dep, hdr, g: F([alb, nrm], dep), hf: F([hdr]), hw, hh, fog: half(hw, hh), qw: bw, qh: bh, haze: half(bw, bh), haze2: half(bw, bh), ldr: mk(rw, rh, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE), cp: half(hw, hh), bl: []}; T.fogF = F([T.fog]); T.hzF = F([T.haze]); T.hz2F = F([T.haze2]); T.ldF = F([T.ldr]); T.cpF = F([T.cp]);
+  let w = bw, h = bh; for (let i = 0; i < 6 && w > 3 && h > 3; i++) { const t = half(w, h); T.bl.push({t, f: F([t]), w, h}); w = d2(w); h = d2(h); }
+}
+const full = (Q, fb, w, h) => { ready(Q); gl.useProgram(Q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); if (Q.u.uRes) gl.uniform2f(Q.u.uRes, T.rw, T.rh); gl.bindVertexArray(none); return Q; }, tri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+function drawMesh(Q, m, i) { gl.uniform1i(Q.u.uId, i); gl.uniform3fv(Q.u.uLo, m.lo); gl.uniform3fv(Q.u.uSz, m.sz); gl.bindVertexArray(m.v); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, m.o); }
+
+// ---------------------------------------------------------------- one frame
+function frame(X, mem) {
+  const f32 = (p, n) => new Float32Array(mem, p, n), Fv = f32(X.p_ptr(0), 256), I = new Int32Array(mem, X.p_ptr(1), 32); frameNo++; Fv[168] = Math.random() * 128 | 0; Fv[169] = Math.random() * 128 | 0; Fv[170] = Math.random() * 128 | 0; Fv[171] = Math.random() * 128 | 0; gl.bindBuffer(gl.UNIFORM_BUFFER, ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, Fv);
+  gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindSampler(12, null); gl.bindSampler(13, null); const nc = I[0], dark = Fv[148] >= .999 && Fv[147] <= 0;
+  // blood goes into the textures first
+  if (I[7]) for (const m of M) if (m.st) { gl.deleteTexture(m.st); m.st = null; }
+  if (I[6]) stains(f32(X.p_ptr(8), I[6] * 31), I[6]);
+  if (I[8]) { if (lensT) gl.deleteTexture(lensT); lensT = tex2(I[9], I[10], gl.RG8, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(mem, X.p_ptr(10), I[9] * I[10] * 2)); }
+  bind(5, noiseT);
+  if (!dark) {
+    const C = f32(X.p_ptr(2), nc * 32); bind(7, cmdT); if (nc) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 8, nc, gl.RGBA, gl.FLOAT, C); bind(8, boneT); if (I[1]) { const r = Math.ceil(I[1] / 64); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 192, r, gl.RGBA, gl.FLOAT, f32(X.p_ptr(3), r * 768)); } bind(4, scrT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 96, 72, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(mem, X.p_ptr(9), 96 * 72 * 3)); bind(6, n3, gl.TEXTURE_3D);
+    // shadow of the lamp
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); let Q = ready(P.sh); gl.useProgram(Q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, shF); gl.viewport(0, 0, SMS, SMS); gl.clear(gl.DEPTH_BUFFER_BIT); if (Fv[23] > .001) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); for (let i = 0; i < nc; i++) { const fl = C[i * 32 + 1]; if (fl & 513) drawMesh(Q, M[C[i * 32]], i); } gl.disable(gl.POLYGON_OFFSET_FILL); }
+    // what is where
+    Q = ready(P.g); gl.useProgram(Q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, T.g); gl.viewport(0, 0, T.rw, T.rh); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.CULL_FACE); let ccw = true, cull = true, glass = false; gl.frontFace(gl.CCW);
+    for (let i = 0; i < nc; i++) { const o = i * 32, fl = C[o + 1]; if (fl & 4) { glass = true; continue; } if (fl & 1536) continue; const m = M[C[o]]; if (!m.t[0]) continue; const w = !(fl & 2), cu = !(fl & 8); if (w !== ccw) { gl.frontFace(w ? gl.CCW : gl.CW); ccw = w; } if (cu !== cull) { cu ? gl.enable(gl.CULL_FACE) : gl.disable(gl.CULL_FACE); cull = cu; } bind(0, m.t[0]); bind(1, m.t[1]); bind(2, m.t[2]); bind(3, m.st || white); gl.uniform4fv(Q.u.uDet, retro ? [0, 0, 0, 0] : m.det); drawMesh(Q, m, i); }
+    gl.frontFace(gl.CCW); gl.disable(gl.CULL_FACE); if (I[5]) { Q = ready(P.tube); gl.useProgram(Q.p); gl.bindVertexArray(tubB.v); gl.bindBuffer(gl.ARRAY_BUFFER, tubB.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f32(X.p_ptr(6), I[4] * 10)); gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, new Uint32Array(mem, X.p_ptr(7), I[5])); gl.drawElements(gl.TRIANGLES, I[5], gl.UNSIGNED_INT, 0); }
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false); bind(9, T.dep); bind(10, T.alb); bind(11, T.nrm); bind(12, shTex); gl.bindSampler(12, smpC); bind(13, shTex); gl.bindSampler(13, smpR);
+    full(P.light, T.hf, T.rw, T.rh); tri(); const clubOn = Fv[188] > .5;
+    if (clubOn) {
+      if (Fv[192] > 0) { Q = full(P.fog, T.fogF, T.hw, T.hh); const nb = Fv[226] | 0, b = f32(X.p_ptr(11), nb * 11), B = new Float32Array(144); for (let i = 0; i < nb; i++) { const s = i * 11, d = i * 12; B[d] = b[s]; B[d + 1] = b[s + 1]; B[d + 2] = b[s + 2]; B[d + 3] = b[s + 9]; B[d + 4] = b[s + 3]; B[d + 5] = b[s + 4]; B[d + 6] = b[s + 5]; B[d + 7] = b[s + 10]; B[d + 8] = b[s + 6]; B[d + 9] = b[s + 7]; B[d + 10] = b[s + 8]; } gl.uniform4fv(Q.u.uBeam, B); tri(); Q = full(P.club, T.hf, T.rw, T.rh); bind(15, T.fog); bind(6, glitT, gl.TEXTURE_2D_ARRAY); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.SRC_ALPHA); tri(); gl.disable(gl.BLEND); }
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.hf); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.cpF); gl.blitFramebuffer(0, 0, T.rw, T.rh, 0, 0, T.hw, T.hh, gl.COLOR_BUFFER_BIT, gl.LINEAR); full(P.wet, T.hf, T.rw, T.rh); bind(14, T.cp); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); tri(); gl.disable(gl.BLEND);
+    }
+    gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
+    if (glass) for (let i = 0; i < nc; i++) { const o = i * 32; if (!(C[o + 1] & 4) || C[o + 1] & 1024) continue; const m = M[C[o]]; Q = full(P.glass, T.hf, T.rw, T.rh); bind(0, m.t[0]); bind(1, m.t[1]); gl.uniform1i(Q.u.uPass, 0); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); drawMesh(Q, m, i); gl.uniform1i(Q.u.uPass, 1); gl.blendFunc(gl.ONE, gl.ONE); drawMesh(Q, m, i); }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (I[2]) { full(P.spr, T.hf, T.rw, T.rh); gl.bindVertexArray(sprB.v); gl.bindBuffer(gl.ARRAY_BUFFER, sprB.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f32(X.p_ptr(4), I[2] * 12)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, I[2]); }
+    if (I[3]) { full(P.str, T.hf, T.rw, T.rh); gl.bindVertexArray(strB.v); gl.bindBuffer(gl.ARRAY_BUFFER, strB.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f32(X.p_ptr(5), I[3] * 12)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, I[3]); }
+    gl.disable(gl.BLEND); full(P.haze, T.hzF, T.qw, T.qh); if (Fv[31] > 0 && Fv[23] > .002) { tri(); full(P.box, T.hz2F, T.qw, T.qh); bind(14, T.haze); tri(); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, T.hz2F); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+    // glow
+    full(P.bright, T.bl[0].f, T.bl[0].w, T.bl[0].h); bind(14, T.hdr); tri(); for (let i = 1; i < T.bl.length; i++) { full(P.down, T.bl[i].f, T.bl[i].w, T.bl[i].h); bind(14, T.bl[i - 1].t); tri(); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.CONSTANT_COLOR); for (let i = T.bl.length - 1; i > 0; i--) { const k = i === 1 ? [.34, .80] : [.55, .80]; gl.blendColor(k[0], k[0], k[0], 1); Q = full(P.up, T.bl[i - 1].f, T.bl[i - 1].w, T.bl[i - 1].h); gl.uniform1f(Q.u.uK, k[1]); bind(14, T.bl[i].t); tri(); } gl.disable(gl.BLEND);
+  } else { gl.clearColor(0, 0, 0, 1); for (const f of [T.hf, T.hz2F, T.bl[0].f]) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clear(gl.COLOR_BUFFER_BIT); } }
+  gl.bindSampler(12, null); gl.bindSampler(13, null); let Q = full(P.tone, T.ldF, T.rw, T.rh); gl.uniform1f(Q.u.uRetro, retro ? 1 : 0); bind(14, T.hdr); bind(15, T.haze2); bind(13, T.bl[0].t); bind(12, lensT || white); tri();
+  Q = full(P.fin, null, T.ow, T.oh); gl.uniform1f(Q.u.uRetro, retro ? 1 : 0); gl.uniform2f(Q.u.uOut, T.ow, T.oh); bind(14, T.ldr); tri();
+  // words and buttons, straight onto the screen
+  const nu = X.p_nui(); if (nu) { Q = full(P.ui, null, T.ow, T.oh); gl.uniform2f(Q.u.uUi, Fv[16] * 2, Fv[17] * 2); bind(0, fontT); bind(1, iconT || white); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(uiB.v); gl.bindBuffer(gl.ARRAY_BUFFER, uiB.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f32(X.p_ui(), nu * 16)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nu); gl.disable(gl.BLEND); }
+  gl.bindVertexArray(null);
+}
+function stains(S, n) {
+  const Q = ready(P.stain); gl.useProgram(Q.p); bind(4, sprayT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, stF); gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+  for (let i = 0; i < n; i++) {
+    const s = S.subarray(i * 31, i * 31 + 31), m = M[s[0]]; if (!m.t[1]) continue; const nw = !m.st; if (nw) { m.st = tex2(m.w, m.h, gl.R8, gl.RED, gl.UNSIGNED_BYTE, null); } gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, m.st, 0); gl.viewport(0, 0, m.w, m.h); if (nw) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+    bind(1, m.t[1]); gl.uniform4fv(Q.u.uM, s.subarray(1, 13)); gl.uniform3fv(Q.u.uFrom, s.subarray(13, 16)); gl.uniform3fv(Q.u.uF, s.subarray(16, 19)); gl.uniform3fv(Q.u.uR, s.subarray(19, 22)); gl.uniform3fv(Q.u.uUp, s.subarray(22, 25)); gl.uniform4f(Q.u.uP, s[25], s[26], s[27], 0); gl.uniform4f(Q.u.uQ, s[28], s[29], s[30], 0); gl.uniform1f(Q.u.uThin, m.n < 120 ? 1 : 0);
+    for (const [x, y] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { gl.uniform2f(Q.u.uOff, x * 1.3 / m.w, y * 1.3 / m.h); gl.uniform3fv(Q.u.uLo, m.lo); gl.uniform3fv(Q.u.uSz, m.sz); gl.bindVertexArray(m.v); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, m.o); }
+  }
+  gl.disable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD);
+}
+const MASKF = HEAD + COMMON + `in vec2 q; out vec4 o; void main() { o = vec4(texture(tDepth, q).r < .99999 ? 1. : 0.); }`;
+return {
+  mask() { const Q = prog(FSV, MASKF); full(Q, T.ldF, T.rw, T.rh); bind(9, T.dep); tri(); const a = new Uint8Array(T.rw * T.rh * 4); gl.readPixels(0, 0, T.rw, T.rh, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; },
+  gl, frame, targets, programs: P, warm() { for (const k in P) ready(P[k]); }, retro(b) { retro = b; },
+  tables(X, mem) { noiseT = tex2(128, 128, gl.R8, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(mem, X.p_noise(), 16384), gl.LINEAR, gl.REPEAT); sprayT = tex2(512, 512, gl.R8, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(mem, X.p_spray(), 262144)); glitT = gl.createTexture(); bind(6, glitT, gl.TEXTURE_2D_ARRAY); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.R8, 256, 256, 6, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(mem, X.p_glit(), 393216)); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); par(gl.TEXTURE_2D_ARRAY, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE); },
+  picture(i, k, bmp) { const t = gl.createTexture(); bind(14, t); gl.texImage2D(gl.TEXTURE_2D, 0, k === 2 ? gl.RG8 : gl.RGBA8, k === 2 ? gl.RG : gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D); par(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); M[i].t[k] = t; },
+  letters(bmp) { fontT = gl.createTexture(); bind(14, fontT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bmp); gl.generateMipmap(gl.TEXTURE_2D); par(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE); },
+  icons(bmp) { iconT = gl.createTexture(); bind(14, iconT); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); par(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE); },
+};
+}
+
+</script>
+<script>
+{
+const SIZE = {"recoil.wasm": 386442, "meta.bin": 65300, "geo.bin": 3152500, "tex.bin": 5318256, "font.webp": 327220, "icons.webp": 92238, "sounds.bin": 10165769}, HASH = {"recoil.wasm": "efda080d", "meta.bin": "95da196b", "geo.bin": "c7af05bb", "tex.bin": "96cf0149", "font.webp": "25c7264c", "icons.webp": "1a03c4ec", "sounds.bin": "005c9a44"}, BUILD = 'ada6985e', PWA = 1;
+const SOUNDS = {"beep":[0,15232],"beep_low":[15232,23444],"blank":[38676,19502],"blow":[58178,19822],"bottle_gulp":[78000,54324],"breath":[132324,355016],"buzz":[487340,28500],"can_crush":[515840,28374],"can_open":[544214,28738],"cash":[572952,5064],"cash_big":[578016,33736],"casing":[611752,44144],"coin_flip":[655896,8956],"coin_land":[664852,21996],"cork":[686848,15872],"crack":[702720,45214],"door":[747934,64702],"door_open":[812636,104260],"door_slam":[916896,82106],"dry":[999002,25142],"exhale":[1024144,65176],"flap_buzz":[1089320,22094],"flap_ok":[1111414,14028],"flap_smash":[1125442,29336],"flap_type":[1154778,8864],"flatline":[1163642,102622],"foil":[1266264,27656],"gasp":[1293920,25312],"glass_break":[1319232,22132],"glass_down":[1341364,12992],"gulp":[1354356,31392],"gun_down":[1385748,19122],"gun_up":[1404870,30206],"hammer_up":[1435076,3310],"hatch_close":[1438386,43350],"hatch_open":[1481736,57292],"heart":[1539028,23010],"heart_slow":[1562038,65182],"hmm":[1627220,57766],"hmm2":[1684986,69570],"inject":[1754556,34132],"key":[1788688,11070],"lamp_on":[1799758,23798],"lamp_swing":[1823556,46728],"latch":[1870284,15174],"laugh":[1885458,135508],"lighter":[2020966,26496],"lights_off":[2047462,131508],"line_static":[2178970,48554],"loop_club":[2227524,1304077],"loop_club_open":[3531601,2173432],"loop_menu":[5705033,661544],"loop_room":[6366577,485144],"loop_rush":[6851721,141164],"loop_tension":[6992885,198494],"loop_void":[7191379,529244],"lose":[7720623,133644],"metal_drop":[7854267,59664],"misfire":[7913931,29842],"murmur":[7943773,7604],"phone_down":[7951377,19948],"phone_up":[7971325,14022],"place":[7985347,10456],"puff":[7995803,35324],"rack":[8031127,34132],"rack_back":[8065259,27106],"rack_fwd":[8092365,25754],"rake":[8118119,69348],"register_":[8187467,57716],"revive":[8245183,74856],"ring":[8320039,52808],"ring_ears":[8372847,141164],"rise":[8514011,16612],"rush":[8530623,68192],"saw":[8598815,9746],"shell_in":[8608561,15392],"shell_up":[8623953,11004],"shot":[8634957,71344],"shot_far":[8706301,118306],"shot_self":[8824607,79686],"slide":[8904293,30914],"smash":[8935207,30266],"spark":[8965473,37976],"step":[9003449,67180],"sting":[9070629,164062],"tape_press":[9234691,20438],"tape_rip":[9255129,19006],"tension":[9274135,118280],"throw":[9392415,21686],"tick":[9414101,1948],"torch":[9416049,4614],"ui_back":[9420663,11060],"ui_no":[9431723,15232],"ui_ok":[9446955,11168],"ui_open":[9458123,15196],"v1":[9473319,52910],"v2":[9526229,57410],"v3":[9583639,48844],"v4":[9632483,50188],"v5":[9682671,51266],"v6":[9733937,56458],"v7":[9790395,58256],"v8":[9848651,48920],"vblank":[9897571,24500],"vlive":[9922071,26296],"vnobody":[9948367,52962],"wax":[10001329,41530],"whoosh":[10042859,23692],"win":[10066551,70874],"wire_cut":[10137425,28344]};
+const INDEX = [{"n":"head","nv":8561,"nt":11840,"w":1078,"h":1112,"nb":2,"tx":0.0004852941176470588,"lo":[-0.086038,-0.170099,-0.130174],"sz":[0.173878,0.28623,0.219521],"p":0,"u":68488,"i":102732,"b":173772,"t":[0,87840,87840,182184,270024,74868]},{"n":"teeth","nv":556,"nt":768,"w":351,"h":303,"nb":2,"tx":0.00036666666666666667,"lo":[-0.03536,-0.091262,0.009413],"sz":[0.07072,0.037575,0.051082],"p":208016,"u":212464,"i":214688,"b":219296,"t":[344892,11290,356184,8746,364932,132]},{"n":"eye","nv":680,"nt":976,"w":231,"h":231,"nb":0,"tx":0.0003333333333333333,"lo":[-0.014749,-0.0149,-0.014749],"sz":[0.029497,0.0298,0.029497],"p":221520,"u":226960,"i":229680,"t":[365064,9084,374148,6522,380672,112]},{"n":"lid","nv":385,"nt":632,"w":150,"h":114,"nb":0,"tx":0.00046666666666666666,"lo":[-0.016,0.0,-0.016],"sz":[0.032,0.016,0.032],"p":235536,"u":238616,"i":240156,"t":[380784,606,381392,2316,383708,82]},{"n":"hat","nv":1798,"nt":2616,"w":810,"h":936,"nb":0,"tx":0.0007999999999999999,"lo":[-0.143651,0.017478,-0.209339],"sz":[0.287328,0.127022,0.355651],"p":243948,"u":258332,"i":265524,"t":[383792,19734,403528,53506,457036,2658]},{"n":"glove","nv":5898,"nt":8653,"w":717,"h":692,"nb":16,"tx":0.0004861111111111111,"lo":[-0.085584,-0.068148,-0.0468],"sz":[0.141976,0.09172,0.240712],"p":281220,"u":328404,"i":351996,"b":403916,"t":[459696,30542,490240,63004,553244,1476]},{"n":"hand","nv":6811,"nt":9394,"w":713,"h":850,"nb":16,"tx":0.0004583333333333333,"lo":[-0.084685,-0.067669,-0.0468],"sz":[0.140147,0.092773,0.240039],"p":427508,"u":481996,"i":509240,"b":565604,"t":[554720,43644,598364,93084,691448,3474]},{"n":"mask","nv":5252,"nt":7039,"w":720,"h":759,"nb":2,"tx":0.0007,"lo":[-0.08218,-0.157928,-0.129543],"sz":[0.164326,0.268274,0.222723],"p":592848,"u":634864,"i":655872,"b":698108,"t":[694924,111176,806100,150668,956768,342]},{"n":"gun","nv":2787,"nt":3276,"w":788,"h":944,"nb":0,"tx":0.000675,"lo":[-0.026654,-0.105,-0.402],"sz":[0.053337,0.133,0.794],"p":719116,"u":741412,"i":752560,"t":[957112,71772,1028884,57576,1086460,6546]},{"n":"gun_tip","nv":796,"nt":780,"w":231,"h":240,"nb":0,"tx":0.0007999999999999999,"lo":[-0.013961,-0.002,0.392],"sz":[0.027922,0.0327,0.135],"p":772216,"u":778584,"i":781768,"t":[1093008,4196,1097204,6182,1103388,920]},{"n":"gun_pump","nv":2293,"nt":2120,"w":411,"h":426,"nb":0,"tx":0.0007999999999999999,"lo":[-0.0238,-0.0388,0.065],"sz":[0.0476,0.0476,0.235],"p":786448,"u":804792,"i":813964,"t":[1104308,19846,1124156,28754,1152912,1478]},{"n":"it_light","nv":974,"nt":1154,"w":288,"h":300,"nb":0,"tx":0.00055,"lo":[-0.032507,-0.0005,-0.047384],"sz":[0.074565,0.041,0.10234],"p":826684,"u":834476,"i":838372,"t":[1154392,12234,1166628,9962,1176592,1474]},{"n":"it_glass","nv":444,"nt":376,"w":303,"h":297,"nb":0,"tx":0.00066,"lo":[-0.034375,0.0,-0.034375],"sz":[0.06875,0.0675,0.06875],"p":845296,"u":848848,"i":850624,"t":[1178068,236,1178304,13336,1191640,130]},{"n":"it_glass_in","nv":310,"nt":204,"w":252,"h":261,"nb":0,"tx":0.00055,"lo":[-0.0315,0.014375,-0.0315],"sz":[0.063,0.035935,0.063],"p":852880,"u":855360,"i":856600,"t":[1191772,4148,1195920,7318,1203240,554]},{"n":"it_can","nv":592,"nt":648,"w":294,"h":237,"nb":0,"tx":0.00055,"lo":[-0.024013,0.0,-0.02408],"sz":[0.048025,0.083888,0.04816],"p":857824,"u":862560,"i":864928,"t":[1203796,8118,1211916,6460,1218376,392]},{"n":"it_coin","nv":592,"nt":544,"w":285,"h":282,"nb":0,"tx":0.00038333333333333334,"lo":[-0.029966,0.0001,-0.03],"sz":[0.059932,0.0042,0.06],"p":868816,"u":873552,"i":875920,"t":[1218768,5192,1223960,16116,1240076,124]},{"n":"it_phone","nv":202,"nt":114,"w":294,"h":288,"nb":0,"tx":0.000495,"lo":[-0.029325,0.0,-0.076299],"sz":[0.064752,0.018,0.124561],"p":879184,"u":880800,"i":881608,"t":[1240200,3442,1243644,7230,1250876,220]},{"n":"it_adren","nv":894,"nt":746,"w":240,"h":240,"nb":0,"tx":0.00055,"lo":[-0.036067,-0.0025,-0.059442],"sz":[0.071965,0.03,0.105707],"p":882292,"u":889444,"i":893020,"t":[1251096,8348,1259444,8978,1268424,1718]},{"n":"it_knife","nv":467,"nt":244,"w":276,"h":276,"nb":0,"tx":0.000495,"lo":[-0.060266,-0.0025,-0.039225],"sz":[0.083853,0.015,0.093409],"p":897496,"u":901232,"i":903100,"t":[1270144,12600,1282744,10886,1293632,1120]},{"n":"it_swap","nv":667,"nt":602,"w":228,"h":246,"nb":0,"tx":0.00055,"lo":[-0.034661,0.002292,-0.046475],"sz":[0.082257,0.010381,0.099227],"p":904564,"u":909900,"i":912568,"t":[1294752,7228,1301980,8012,1309992,976]},{"n":"it_hammer","nv":983,"nt":916,"w":237,"h":240,"nb":0,"tx":0.00055,"lo":[-0.05774,0.00076,-0.0302],"sz":[0.097596,0.02208,0.083646],"p":916180,"u":924044,"i":927976,"t":[1310968,6506,1317476,7862,1325340,928]},{"n":"it_flapper","nv":676,"nt":458,"w":324,"h":372,"nb":0,"tx":0.00045099999999999996,"lo":[-0.035387,0.0,-0.058593],"sz":[0.066274,0.021375,0.10953],"p":933472,"u":938880,"i":941584,"t":[1326268,19852,1346120,22638,1368760,2804]},{"n":"flap_broken","nv":1632,"nt":748,"w":387,"h":429,"nb":0,"tx":0.00055,"lo":[-0.06394,-0.001126,-0.076472],"sz":[0.127728,0.014251,0.147118],"p":944332,"u":957388,"i":963916,"t":[1371564,25480,1397044,28738,1425784,1258]},{"n":"flap_screen","nv":4,"nt":2,"w":18,"h":29,"nb":0,"tx":0.0011,"lo":[-0.016585,0.0082,-0.012118],"sz":[0.03317,1e-06,0.024235],"p":968404,"u":968436,"i":968452,"t":[1427044,434,1427480,84,1427564,68]},{"n":"it_bottle","nv":795,"nt":772,"w":264,"h":288,"nb":0,"tx":0.00055,"lo":[-0.024656,0.00115,-0.024725],"sz":[0.049312,0.11385,0.04945],"p":968464,"u":974824,"i":978004,"t":[1427632,5078,1432712,8074,1440788,782]},{"n":"it_tape","nv":660,"nt":692,"w":270,"h":288,"nb":0,"tx":0.00055,"lo":[-0.032445,0.0,-0.0325],"sz":[0.065545,0.024,0.065],"p":982636,"u":987916,"i":990556,"t":[1441572,8402,1449976,7244,1457220,232]},{"n":"tape_strip","nv":20,"nt":16,"w":72,"h":78,"nb":0,"tx":0.000825,"lo":[-0.055,0.0012,-0.0125],"sz":[0.11,0.0248,0.025],"p":994708,"u":994868,"i":994948,"t":[1457452,644,1458096,1024,1459120,82]},{"n":"it_foil","nv":945,"nt":1388,"w":288,"h":312,"nb":0,"tx":0.00055,"lo":[-0.045231,-0.001482,-0.054739],"sz":[0.080171,0.027021,0.098606],"p":995044,"u":1002604,"i":1006384,"t":[1459204,7782,1466988,13964,1480952,1100]},{"n":"it_cigar","nv":941,"nt":850,"w":372,"h":348,"nb":0,"tx":0.00055,"lo":[-0.034902,0.001,-0.036338],"sz":[0.069804,0.033948,0.077559],"p":1014712,"u":1022240,"i":1026004,"t":[1482052,12550,1494604,15606,1510212,2702]},{"n":"cigar","nv":294,"nt":316,"w":177,"h":174,"nb":0,"tx":0.00055,"lo":[-0.008354,0.0,-0.0084],"sz":[0.016708,0.091,0.0168],"p":1031104,"u":1033456,"i":1034632,"t":[1512916,4602,1517520,3040,1520560,502]},{"n":"ashtray","nv":592,"nt":520,"w":324,"h":291,"nb":0,"tx":0.00055,"lo":[-0.034902,0.001,-0.035],"sz":[0.069804,0.007,0.07],"p":1036528,"u":1041264,"i":1043632,"t":[1521064,4792,1525856,11126,1536984,134]},{"n":"it_candle","nv":1545,"nt":2070,"w":339,"h":360,"nb":0,"tx":0.00055,"lo":[-0.040511,-0.001268,-0.040625],"sz":[0.081023,0.09147,0.08125],"p":1046752,"u":1059112,"i":1065292,"t":[1537120,9072,1546192,19078,1565272,1862]},{"n":"sh_live","nv":579,"nt":544,"w":240,"h":240,"nb":0,"tx":0.00045000000000000004,"lo":[-0.012186,0.0,-0.012145],"sz":[0.024372,0.06,0.024345],"p":1077712,"u":1082344,"i":1084660,"t":[1567136,7232,1574368,7840,1582208,1264]},{"n":"sh_blank","nv":579,"nt":544,"w":240,"h":240,"nb":0,"tx":0.00045000000000000004,"lo":[-0.012186,0.0,-0.012145],"sz":[0.024372,0.06,0.024345],"p":1087924,"u":1092556,"i":1094872,"t":[1583472,6764,1590236,7840,1598076,1264]},{"n":"cash","nv":96,"nt":44,"w":192,"h":201,"nb":0,"tx":0.00055,"lo":[-0.033,0.0,-0.015],"sz":[0.066,0.011,0.03],"p":1098136,"u":1098904,"i":1099288,"t":[1599340,3942,1603284,2062,1605348,90]},{"n":"case","nv":889,"nt":452,"w":873,"h":855,"nb":0,"tx":0.0011333333333333332,"lo":[-0.2,0.0,-0.14],"sz":[0.4,0.066,0.311984],"p":1099552,"u":1106664,"i":1110220,"t":[1605440,17886,1623328,23758,1647088,2586]},{"n":"case_lid","nv":576,"nt":264,"w":879,"h":882,"nb":0,"tx":0.001,"lo":[-0.2,0.0,-0.14],"sz":[0.4,0.033,0.28],"p":1112932,"u":1117540,"i":1119844,"t":[1649676,17450,1667128,14810,1681940,1104]},{"n":"table","nv":600,"nt":284,"w":2096,"h":2121,"nb":0,"tx":0.0011904761904761904,"lo":[-0.62,0.0,-0.5],"sz":[1.24,0.762,1.0],"p":1121428,"u":1126228,"i":1128628,"t":[1683044,185894,1868940,223468,2092408,9382]},{"n":"wall_back","nv":16,"nt":8,"w":679,"h":520,"nb":0,"tx":0.004807692307692308,"lo":[-1.6,0.0,-1.75],"sz":[3.2,2.45,1e-06],"p":1130332,"u":1130460,"i":1130524,"t":[2101792,16924,2118716,35638,2154356,470]},{"n":"wall_side","nv":8,"nt":4,"w":524,"h":356,"nb":0,"tx":0.0095,"lo":[-1.6,0.0,-1.75],"sz":[3.2,2.45,3.35],"p":1130572,"u":1130636,"i":1130668,"t":[2154828,16328,2171156,21414,2192572,274]},{"n":"floor","nv":4,"nt":2,"w":452,"h":430,"nb":0,"tx":0.0075,"lo":[-1.6,0.0,-1.75],"sz":[3.2,1e-06,3.35],"p":1130692,"u":1130724,"i":1130740,"t":[2192848,5492,2198340,12572,2210912,176]},{"n":"lamp","nv":979,"nt":1388,"w":348,"h":489,"nb":0,"tx":0.0016666666666666668,"lo":[-0.164,-0.002,-0.164],"sz":[0.328,0.902,0.328],"p":1130752,"u":1138584,"i":1142500,"t":[2211088,9552,2220640,14866,2235508,1064]},{"n":"bulb","nv":245,"nt":256,"w":68,"h":68,"nb":0,"tx":0.0025,"lo":[-0.023869,0.012,-0.024],"sz":[0.047737,0.054,0.048],"p":1150828,"u":1152788,"i":1153768,"t":[2236572,84,2236656,1882,2238540,90]},{"n":"monitor","nv":2860,"nt":2243,"w":648,"h":708,"nb":0,"tx":0.0017333333333333333,"lo":[-0.143926,-1.0,-0.24],"sz":[0.287851,1.52,0.263],"p":1155304,"u":1178184,"i":1189624,"t":[2238632,37198,2275832,39430,2315264,4008]},{"n":"screen","nv":25,"nt":32,"w":96,"h":72,"nb":0,"tx":0.003,"lo":[-0.106,-0.057,0.0175],"sz":[0.176,0.138,0.007],"p":1203084,"u":1203284,"i":1203384,"t":[2319272,74,2319348,96,2319444,90]},{"n":"neon","nv":1001,"nt":1404,"w":207,"h":174,"nb":0,"tx":0.002,"lo":[-0.120545,-0.135898,-0.006],"sz":[0.241132,0.288567,0.011999],"p":1203576,"u":1211584,"i":1215588,"t":[2319536,150,2319688,9916,2329604,104]},{"n":"neon_back","nv":96,"nt":48,"w":54,"h":58,"nb":0,"tx":0.004,"lo":[-0.106,-0.134,-0.037],"sz":[0.212,0.25,0.03],"p":1224012,"u":1224780,"i":1225164,"t":[2329708,90,2329800,892,2330692,78]},{"n":"props","nv":848,"nt":612,"w":676,"h":598,"nb":0,"tx":0.005384615384615384,"lo":[-1.6,0.0,-1.709662],"sz":[3.2,2.16345,2.05017],"p":1225452,"u":1232236,"i":1235628,"t":[2330772,49428,2380200,29504,2409704,2256]},{"n":"slots","nv":397,"nt":284,"w":368,"h":382,"nb":0,"tx":0.00425,"lo":[-0.18,0.0,-0.16],"sz":[0.418959,1.24,0.32],"p":1239300,"u":1242476,"i":1244064,"t":[2411960,13086,2425048,6300,2431348,786]},{"n":"chair","nv":528,"nt":248,"w":316,"h":312,"nb":0,"tx":0.0045,"lo":[-0.21,0.0,-0.2],"sz":[0.42,0.99,0.4],"p":1245768,"u":1249992,"i":1252104,"t":[2432136,13026,2445164,6714,2451880,126]},{"n":"torso","nv":2796,"nt":4435,"w":972,"h":948,"nb":0,"tx":0.0008666666666666666,"lo":[-0.219581,-0.500222,-0.132946],"sz":[0.439368,0.435363,0.200668],"p":1253592,"u":1275960,"i":1287144,"t":[2452008,23676,2475684,56104,2531788,2276]},{"n":"shutter","nv":288,"nt":132,"w":495,"h":510,"nb":0,"tx":0.0026666666666666666,"lo":[-0.36,-0.661,-0.004],"sz":[0.72,0.661,0.022],"p":1313756,"u":1316060,"i":1317212,"t":[2534064,20860,2554924,13370,2568296,708]},{"n":"cage","nv":10483,"nt":7434,"w":1008,"h":1212,"nb":0,"tx":0.002416666666666667,"lo":[-1.25,0.628,-1.83],"sz":[0.94,1.162,0.304],"p":1318004,"u":1401868,"i":1443800,"t":[2569004,126988,2695992,119488,2815480,12768]},{"n":"cage_in","nv":9582,"nt":6150,"w":905,"h":1173,"nb":0,"tx":0.00409090909090909,"lo":[-1.38,0.88,-2.55],"sz":[1.2,0.98,0.8],"p":1488404,"u":1565060,"i":1603388,"t":[2828248,97032,2925280,98716,3023996,12010]},{"n":"till","nv":5443,"nt":3422,"w":828,"h":1074,"nb":0,"tx":0.001,"lo":[-0.103,0.0,-0.099],"sz":[0.236,0.300297,0.198],"p":1640288,"u":1683832,"i":1705604,"t":[3036008,98052,3134060,84190,3218252,4100]},{"n":"till_drawer","nv":2934,"nt":1386,"w":525,"h":681,"nb":0,"tx":0.0011333333333333332,"lo":[-0.078,0.018,-0.08],"sz":[0.156,0.046,0.183],"p":1726136,"u":1749608,"i":1761344,"t":[3222352,38294,3260648,39454,3300104,2644]},{"n":"desk_lamp","nv":1171,"nt":1104,"w":330,"h":369,"nb":0,"tx":0.0012,"lo":[-0.085,0.0,-0.054],"sz":[0.17,0.246971,0.108],"p":1769660,"u":1779028,"i":1783712,"t":[3302748,7234,3309984,16654,3326640,2522]},{"n":"seller","nv":9458,"nt":12504,"w":741,"h":873,"nb":0,"tx":0.0012333333333333335,"lo":[-0.117892,-0.307328,-0.137635],"sz":[0.235784,0.465328,0.295246],"p":1790336,"u":1866000,"i":1903832,"t":[3329164,73354,3402520,89264,3491784,9740]},{"n":"seller_body","nv":3077,"nt":4959,"w":514,"h":512,"nb":0,"tx":0.0023333333333333335,"lo":[-0.327936,-0.720107,-0.154976],"sz":[0.655844,0.598988,0.267976],"p":1978856,"u":2003472,"i":2015780,"t":[3501524,20336,3521860,28684,3550544,1484]},{"n":"dn_tank","nv":2351,"nt":2496,"w":670,"h":596,"nb":19,"tx":0.003541666666666667,"lo":[-0.62602,0.000661,-0.040671],"sz":[1.252335,2.002937,0.468596],"p":2045536,"u":2064344,"i":2073748,"b":2088724,"t":[3552028,34294,3586324,80034,3666360,3400]},{"n":"dn_tank_far","nv":966,"nt":800,"w":135,"h":131,"nb":19,"tx":0.01785,"lo":[-0.625753,-0.001083,-0.03849],"sz":[1.251516,1.998895,0.463935],"p":2098128,"u":2105856,"i":2109720,"b":2114520,"t":[3669760,5818,3675580,11092,3686672,646]},{"n":"dn_cap","nv":2710,"nt":2976,"w":567,"h":622,"nb":19,"tx":0.003541666666666667,"lo":[-0.573062,0.000261,-0.071897],"sz":[1.14617,1.850764,0.487952],"p":2118384,"u":2140064,"i":2150904,"b":2168760,"t":[3687320,42818,3730140,85780,3815920,4166]},{"n":"dn_cap_far","nv":1048,"nt":960,"w":126,"h":134,"nb":19,"tx":0.01785,"lo":[-0.572603,-0.000316,-0.070478],"sz":[1.145427,1.851337,0.484836],"p":2179600,"u":2187984,"i":2192176,"b":2197936,"t":[3820088,6318,3826408,10720,3837128,594]},{"n":"dn_hood","nv":2598,"nt":2496,"w":584,"h":617,"nb":19,"tx":0.003541666666666667,"lo":[-0.552114,-0.000891,-0.082468],"sz":[1.10428,1.788981,0.482758],"p":2202128,"u":2222912,"i":2233304,"b":2248280,"t":[3837724,34584,3872308,105482,3977792,5164]},{"n":"dn_hood_far","nv":1010,"nt":800,"w":132,"h":134,"nb":19,"tx":0.01785,"lo":[-0.551987,0.001152,-0.081726],"sz":[1.103869,1.787865,0.483957],"p":2258672,"u":2266752,"i":2270792,"b":2275592,"t":[3982956,5928,3988884,11620,4000504,820]},{"n":"dn_long","nv":2900,"nt":3080,"w":555,"h":608,"nb":19,"tx":0.003541666666666667,"lo":[-0.681189,-0.000516,-0.026324],"sz":[1.212445,1.811162,0.40939],"p":2279632,"u":2302832,"i":2314432,"b":2332912,"t":[4001324,42302,4043628,85218,4128848,5442]},{"n":"dn_long_far","nv":1128,"nt":1032,"w":127,"h":136,"nb":19,"tx":0.01785,"lo":[-0.681189,-0.000496,-0.02775],"sz":[1.213549,1.80801,0.408958],"p":2344512,"u":2353536,"i":2358048,"b":2364240,"t":[4134292,6368,4140660,10776,4151436,906]},{"n":"dn_bob","nv":2708,"nt":2976,"w":512,"h":557,"nb":19,"tx":0.003541666666666667,"lo":[-0.478373,-0.000555,-0.0302],"sz":[0.957758,1.638326,0.372186],"p":2368752,"u":2390416,"i":2401248,"b":2419104,"t":[4152344,34068,4186412,76400,4262812,2614]},{"n":"dn_bob_far","nv":1043,"nt":960,"w":115,"h":127,"nb":19,"tx":0.01785,"lo":[-0.479096,2e-06,-0.033351],"sz":[0.959819,1.637219,0.375263],"p":2429936,"u":2438280,"i":2442452,"b":2448212,"t":[4265428,5536,4270964,9732,4280696,404]},{"n":"dn_pony","nv":2711,"nt":2936,"w":526,"h":560,"nb":19,"tx":0.003541666666666667,"lo":[-0.480429,-0.001014,-0.06988],"sz":[0.983804,1.604391,0.409468],"p":2452384,"u":2474072,"i":2484916,"b":2502532,"t":[4281100,38144,4319244,73728,4392972,4216]},{"n":"dn_pony_far","nv":1084,"nt":943,"w":121,"h":122,"nb":19,"tx":0.01785,"lo":[-0.481583,-0.001327,-0.069892],"sz":[0.98046,1.612887,0.408598],"p":2513376,"u":2522048,"i":2526384,"b":2532044,"t":[4397188,6358,4403548,9974,4413524,662]},{"n":"dn_dj","nv":2930,"nt":3074,"w":362,"h":402,"nb":19,"tx":0.0055,"lo":[-0.552124,-6.8e-05,-0.061539],"sz":[1.104212,1.767213,0.46396],"p":2536380,"u":2559820,"i":2571540,"b":2589984,"t":[4414188,25258,4439448,48100,4487548,3132]},{"n":"bouncer","nv":8431,"nt":11036,"w":918,"h":943,"nb":19,"tx":0.0022608695652173915,"lo":[-0.572777,0.000141,-0.065906],"sz":[1.145615,1.82847,0.472536],"p":2601704,"u":2669152,"i":2702876,"b":2769092,"t":[4490680,50708,4541388,153106,4694496,7640]},{"n":"cl_corr","nv":5630,"nt":4238,"w":1209,"h":1220,"nb":0,"tx":0.007692307692307692,"lo":[-1.9,-0.07,-0.155],"sz":[3.8,3.07,4.355],"p":2802816,"u":2847856,"i":2870376,"t":[4702136,97396,4799532,87590,4887124,8944]},{"n":"cl_door","nv":4054,"nt":1881,"w":695,"h":714,"nb":0,"tx":0.004285714285714286,"lo":[0.01,0.012,-0.035],"sz":[1.1,2.14,0.143728],"p":2895804,"u":2928236,"i":2944452,"t":[4896068,49642,4945712,44376,4990088,1174]},{"n":"cl_hall","nv":3510,"nt":2272,"w":1122,"h":1300,"nb":0,"tx":0.018,"lo":[-4.205963,0.0,-7.0],"sz":[8.411926,4.3,6.88],"p":2955740,"u":2983820,"i":2997860,"t":[4991264,126326,5117592,45956,5163548,8530]},{"n":"cl_stack","nv":2182,"nt":1984,"w":524,"h":572,"nb":0,"tx":0.00909090909090909,"lo":[-0.43,0.0,-0.33],"sz":[0.86,2.21,0.68],"p":3011492,"u":3028948,"i":3037676,"t":[5172080,15632,5187712,33744,5221456,3066]},{"n":"cl_cone","nv":582,"nt":711,"w":87,"h":168,"nb":0,"tx":0.004666666666666667,"lo":[-0.179695,-0.18,-0.055],"sz":[0.359391,0.36,0.065],"p":3049580,"u":3054236,"i":3056564,"t":[5224524,1674,5226200,2424,5228624,86]},{"n":"cl_ball","nv":1441,"nt":964,"w":675,"h":690,"nb":0,"tx":0.01,"lo":[-0.234444,-0.23472,-0.234444],"sz":[0.468889,0.469439,0.468889],"p":3060832,"u":3072360,"i":3078124,"t":[5228712,12370,5241084,39834,5280920,2134]},{"n":"cl_spot","nv":696,"nt":580,"w":228,"h":234,"nb":0,"tx":0.005333333333333333,"lo":[-0.13,-0.17,-0.095],"sz":[0.26,0.385,0.19],"p":3083908,"u":3089476,"i":3092260,"t":[5283056,1508,5284564,8310,5292876,1122]},{"n":"cl_coat","nv":2798,"nt":3864,"w":258,"h":282,"nb":0,"tx":0.008,"lo":[-0.328917,0.005,-0.223142],"sz":[0.657833,1.52284,0.383142],"p":3095740,"u":3118124,"i":3129316,"t":[5294000,5436,5299436,17406,5316844,1396]}];
+const $ = id => document.getElementById(id), cv = $('cv'), gate = $('gate'), Q = new URLSearchParams(location.search);
+// ---- loading, with real progress
+const total = Object.values(SIZE).reduce((a, b) => a + b, 0); let got = 0;
+const show = () => { document.querySelector('#bar i').style.width = Math.min(100, got / total * 100) + '%'; };
+async function get(path, key) {
+  for (let n = 0; ; n++) {
+    let mine = 0;
+    try {
+      const r = await fetch(HASH[path] ? path + '?v=' + HASH[path] : path); if (!r.ok) throw Error(path + ' ' + r.status);
+      if (!r.body) { const b = await r.arrayBuffer(); got += SIZE[key]; show(); return b; }
+      const rd = r.body.getReader(), parts = []; let len = 0;
+      for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); len += value.length; const add = Math.min(value.length, SIZE[key] - mine); mine += add; got += add; show(); }
+      const out = new Uint8Array(len); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer;
+    } catch (e) { got -= mine; if (n > 2) throw e; await new Promise(r => setTimeout(r, 600 * (n + 1))); }
+  }
+}
+async function gunzip(buf) { const h = new Uint8Array(buf, 0, 2); if (h[0] !== 0x1f || h[1] !== 0x8b) return buf; return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+
+// ---- sound
+let ac, master, clubAt = 0, clubPos = 0, clubOn = false; const bufs = {}, loops = {}, CLUB = ['loop_club', 'loop_club_open'], CLUBLEN = 4767744 / 44100, PAD = .25;
+const names = [];
+function level(l) { const n = ac.currentTime; return n >= l.t1 ? l.v1 : l.v0 + (l.v1 - l.v0) * Math.max(0, (n - l.t0) / (l.t1 - l.t0)); }
+function fade(l, v, t) { const n = ac.currentTime, c = level(l); t = Math.max(t, .006); l.v0 = c; l.v1 = v; l.t0 = n; l.t1 = n + t; const p = l.gain.gain; p.cancelScheduledValues(n); p.setValueAtTime(c, n); p.linearRampToValueAtTime(v, n + t); }
+function loop(name) { if (!loops[name]) { const gain = ac.createGain(); gain.gain.value = 0; gain.connect(master); loops[name] = {gain, v0: 0, v1: 0, t0: 0, t1: 0, src: null}; } return loops[name]; }
+function startClub(pos) { const at = ac.currentTime + .05; for (const c of CLUB) { const l = loop(c); if (l.src) { try { l.src.stop(at); } catch {} } const s = ac.createBufferSource(); s.buffer = bufs[c]; s.loop = true; s.loopStart = PAD / 2; s.loopEnd = PAD / 2 + CLUBLEN; s.connect(l.gain); s.start(at, PAD / 2 + (pos + PAD / 2) % CLUBLEN); l.src = s; } clubOn = true; }
+function sound(e) {
+  if (!ac) return; const name = names[e.id];
+  if (e.kind === 0) { const b = bufs[name]; if (!b) return; const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; v.gain.value = Math.min(1, Math.max(0, e.value)); s.connect(v).connect(master); s.start(); }
+  else if (e.kind === 3) { if (!bufs[name]) return; const l = loop(name); if (e.value > .001 && !l.src) { if (CLUB.includes(name)) { if (!clubOn) startClub(clubPos); } else { const s = ac.createBufferSource(); s.buffer = bufs[name]; s.loop = true; s.connect(l.gain); s.start(); l.src = s; } } fade(l, e.value, e.extra); }
+  else if (e.kind === 4) { clubPos = e.value; if (clubOn) startClub(clubPos); }
+}
+
+
+// ---- the game
+let W, G, GW = 248, GH = 539; const mem = () => W.memory.buffer;
+const store = { load() { try { const s = localStorage.getItem('recoil.save'); return s && Uint8Array.from(atob(s), c => c.charCodeAt(0)); } catch { return null; } }, save() { try { localStorage.setItem('recoil.save', btoa(String.fromCharCode(...new Uint8Array(mem(), W.rc_save_data(), W.rc_save_size())))); } catch (e) { console.warn('save', e.message); } } };
+const buzz = id => { try { if (navigator.vibrate) navigator.vibrate([8, 10, 12, 22, 34, 40, 60, 26][id] || 10); else $('hap').click(); } catch {} };
+function pump() { let p; while ((p = W.web_poll())) { const d = new DataView(mem(), p, 16), e = {kind: d.getInt32(0, true), id: d.getInt32(4, true), value: d.getFloat32(8, true), extra: d.getFloat32(12, true)}; if (e.kind === 2) store.save(); else if (e.kind === 1) buzz(e.id); else sound(e); } }
+// the picture: every pixel of the screen if the phone keeps up, a little less if it does not
+let scale = +Q.get('scale') || 1, dpr = 1, cssW = 0, cssH = 0;
+const inset = n => { const e = document.createElement('i'); e.style.cssText = `position:fixed;visibility:hidden;padding-top:env(safe-area-inset-${n})`; document.body.append(e); const v = parseFloat(getComputedStyle(e).paddingTop) || 0; e.remove(); return v; };
+// from the Home Screen the page owns the whole glass, but the phone sometimes reports the height without the status bar
+const whole = () => { if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) return innerHeight; const e = document.createElement('i'); e.style.cssText = 'position:fixed;top:0;visibility:hidden;height:100vh'; document.body.append(e); const v = e.offsetHeight; e.remove(); return Math.max(innerHeight, Math.min(v, Math.max(screen.width, screen.height))); };
+function layout() {
+  cssW = innerWidth; cssH = whole(); cv.style.height = gate.style.height = cssH + 'px'; dpr = Math.min(3, devicePixelRatio || 1); const a = cssH / cssW; GW = a > 1.25 ? 248 : 211; GH = Math.round(GW * a); if (GH < 257) { GH = 257; GW = Math.round(257 / a); }
+  const ow = Math.round(cssW * dpr), oh = Math.round(cssH * dpr); if (cv.width !== ow || cv.height !== oh) { cv.width = ow; cv.height = oh; } W.web_size(GW, GH); const u = GW / cssW; W.p_pads(inset('top') * u, inset('bottom') * u); targets();
+}
+function targets() { const r = G.isRetro ? [GW, GH] : [Math.round(cv.width * scale) & ~1, Math.round(cv.height * scale) & ~1]; G.targets(r[0], r[1], cv.width, cv.height); }
+function draw() { W.web_draw(); G.frame(W, mem()); }
+let last = 0, live = false, sum = 0, cnt = 0, trial = null, locked = Q.has('scale'), skip = 20;
+// 45 frames at a time: too slow, then fewer pixels. If that does not help, the phone itself limits the speed (low power mode), and the pixels come back
+function pace(raw) {
+  if (locked || G.isRetro || raw > 200) return; if (skip > 0) { skip--; return; } sum += raw; if (++cnt < 45) return; const a = sum / cnt; sum = cnt = 0;
+  if (trial) { if (a > trial.a * .88) { scale = trial.s; locked = true; targets(); } trial = null; skip = 20; return; }
+  if (a > 20.5 && scale > .5) { trial = {s: scale, a}; scale = Math.max(.5, scale - (a > 30 ? .25 : .15)); targets(); skip = 12; }
+}
+function step(t) {
+  requestAnimationFrame(step); if (!live || away) return; const raw = t - last; if (raw < 7) return; const dt = Math.min(.1, raw / 1000); last = t; W.rc_tick(dt); pump(); draw(); pace(raw);
+}
+const wasi = new Proxy({}, {get: (_, k) => (...a) => { if (k === 'fd_write') new DataView(mem()).setUint32(a[3], 0, true); return 0; }});
+const put = d => { const p = W.malloc(d.length); new Uint8Array(mem(), p, d.length).set(d); return p; }, bmp = (b, half) => createImageBitmap(b, {premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...half}).catch(() => createImageBitmap(b)), e_ = i => INDEX[i].w > 256 ? {resizeWidth: INDEX[i].w >> 1, resizeHeight: INDEX[i].h >> 1, resizeQuality: 'medium'} : null;
+// everything the video chip needs. Built again from the same files if the phone takes the chip away while the game is asleep
+// If a start died twice without a goodbye, the phone ran out of memory: from then on the textures are half the size
+let P, away = false, lite = Q.has('lite'); const mark = (k, v) => { try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, v); } catch {} return 0; };
+if (!Q.has('manual')) { const n = mark('recoil.boot'); if (n >= 2) mark('recoil.lite', 1); lite ||= !!mark('recoil.lite'); mark('recoil.boot', n + 1); addEventListener('pagehide', () => mark('recoil.boot', 0)); document.addEventListener('visibilitychange', () => { if (document.hidden) mark('recoil.boot', 0); }); }
+async function build() {
+  const g = makeGL(cv, INDEX, P.geo, {shadow: +Q.get('shadow') || 2048, taps: +Q.get('taps') || 0, keep: Q.has('keep')}); g.tables(W, mem()); g.letters(await bmp(P.font)); g.icons(await createImageBitmap(P.icons, {premultiplyAlpha: 'premultiply'}));
+  const jobs = []; INDEX.forEach((e, i) => { for (let k = 0; k < 3; k++) jobs.push([i, k, e.t[k * 2], e.t[k * 2 + 1]]); }); await Promise.all(Array.from({length: 6}, async () => { while (jobs.length) { const [i, k, o, n] = jobs.shift(), b = await bmp(new Blob([new Uint8Array(P.tex, o + 16, n)], {type: 'image/webp'}), lite && e_(i)); g.picture(i, k, b); b.close?.(); } })); G = g;
+}
+let tries = 0; const again = async () => { try { await build(); layout(); G.warm(); away = false; last = performance.now(); } catch (e) { console.warn('restore', e.message); location.reload(); } };
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); away = true; if (!document.hidden) lite = true; setTimeout(() => { if (away && !document.hidden && cv.getContext('webgl2')?.isContextLost()) location.reload(); }, 9000); });
+cv.addEventListener('webglcontextrestored', again);
+(async () => {
+  try {
+    const f = n => get(n, n), wasm = get(Q.get('core') || 'recoil.wasm', 'recoil.wasm'), meta = f('meta.bin'), geo = f('geo.bin'), tex = f('tex.bin'), font = f('font.webp'), icons = f('icons.webp'), dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
+    const all = f('sounds.bin').then(async pack => { const list = Object.entries(SOUNDS); const worker = async () => { while (list.length) { const [name, [a, n]] = list.shift(); try { bufs[name] = await dec.decodeAudioData(pack.slice(a, a + n)); } catch (e) { console.warn('sound', name, e); } } }; await Promise.all(Array.from({length: 6}, worker)); });
+    W = (await WebAssembly.instantiate(await wasm, {wasi_snapshot_preview1: wasi})).instance.exports; W._initialize?.();
+    const d = new Uint8Array(await meta), sv = store.load(), sp = sv ? put(sv) : 0; if (!W.web_start(put(d), d.length, GW, GH, sp, sv ? sv.length : 0, Q.has('seed') ? +Q.get('seed') : crypto.getRandomValues(new Int32Array(1))[0])) throw Error('start');
+    for (let i = 0; i < W.rc_sound_count(); i++) { const m = new Uint8Array(mem(), W.rc_sound_name(i)); let s = ''; for (let j = 0; m[j]; j++) s += String.fromCharCode(m[j]); names.push(s); }
+    P = {geo: await geo, font: new Blob([await font], {type: 'image/webp'}), icons: new Blob([await icons], {type: 'image/webp'}), tex: await tex}; await build();
+    layout(); addEventListener('resize', () => layout()); G.warm(); if (!Q.has('manual')) { W.rc_tick(.016); draw(); } await all; window.R = {W, G, mem, draw, layout, pump, tick(dt) { W.rc_tick(dt); pump(); }, size: () => [GW, GH], setScale(s) { scale = s; targets(); }};
+    $('go').textContent = 'Tap to enter'; $('bar').style.visibility = 'hidden'; gate.disabled = false; document.documentElement.dataset.ready = 1; if (PWA) setTimeout(keep, 1500);
+  } catch (e) { console.error(e); $('go').textContent = /webgl/.test(e.message) ? 'This browser cannot show 3D' : 'Could not load. Tap to try again'; gate.disabled = false; gate.onclick = () => location.reload(); }
+})();
+gate.addEventListener('click', () => {
+  if (live || !document.documentElement.dataset.ready) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  try { ac = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'}); master = ac.createGain(); master.gain.value = .92; const c = ac.createDynamicsCompressor(); c.threshold.value = -4; c.knee.value = 4; c.ratio.value = 16; c.attack.value = .002; c.release.value = .12; master.connect(c).connect(ac.destination); ac.resume(); } catch (e) { console.warn(e); ac = null; }
+  awake(); gate.classList.add('off'); setTimeout(() => gate.remove(), 600); live = true; setTimeout(() => mark('recoil.boot', 0), 12000); last = performance.now(); if (!Q.has('manual')) requestAnimationFrame(step);
+});
+document.addEventListener('visibilitychange', () => { if (!W || !live) return; W.rc_set_active(document.hidden ? 0 : 1); if (document.hidden) ac?.suspend(); else { last = performance.now(); ac?.resume(); awake(); } });
+function awake() { try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} }
+
+// ---- fingers. A slide does what the crown does on the watch
+const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * GW / r.width, (e.clientY - r.top) * GH / r.height]; }; let finger = null, px = 0, py = 0, way = 0;
+cv.addEventListener('pointerdown', e => { if (!live || finger !== null) return; finger = e.pointerId; try { cv.setPointerCapture(finger); } catch {} if (ac && ac.state !== 'running') ac.resume(); px = e.clientX; py = e.clientY; way = 0; W.rc_touch(0, ...at(e)); e.preventDefault(); });
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId !== finger) return; W.rc_touch(1, ...at(e)); const dx = e.clientX - px, dy = e.clientY - py; if (!way && Math.hypot(dx, dy) > 18) { way = Math.abs(dx) > Math.abs(dy) ? 1 : 2; px = e.clientX; py = e.clientY; return; } if (way) { const d = way === 1 ? dx : -dy; W.rc_crown(d / 14); px = e.clientX; py = e.clientY; }
+});
+addEventListener('pointerup', () => { if (live && ac && ac.state !== 'running' && !document.hidden) ac.resume(); });
+for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, e => { if (e.pointerId === finger) { finger = null; W.rc_touch(k === 'pointerup' ? 2 : 3, ...at(e)); } });
+addEventListener('wheel', e => { if (live) W.rc_crown(-Math.sign(e.deltaY)); }, {passive: true});
+for (const k of ['touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(k, e => { if (!e.target.closest('#gate')) e.preventDefault(); }, {passive: false});
+// ---- offline: once everything is here, the worker keeps this page and its files
+async function keep() {
+  if (!('serviceWorker' in navigator)) return; try {
+    const other = navigator.serviceWorker.controller; const reg = await navigator.serviceWorker.register('sw.js', {scope: './'}); const w = reg.active || await new Promise(f => { const s = reg.installing || reg.waiting; s.addEventListener('statechange', () => { if (s.state === 'activated') f(s); }); });
+    w.postMessage({page: new URL('./', location.href).href, build: BUILD, files: [...Object.keys(HASH).map(f => new URL(f + '?v=' + HASH[f], location.href).href), ...["cover.webp?v=820c0ab1", "logo.webp?v=94e4bca0", "icon-180.png", "icon-192.png", "manifest.webmanifest"].map(f => new URL(f, location.href).href)]});
+    if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+    // the first visit can go through the worker of the game in the root of this site, and it files every page as its own: give it its page back
+    if (other && new URL(other.scriptURL).pathname === '/sw.js') { const r = await fetch('/?u=1'); if (r.ok) for (const n of await caches.keys()) if (!n.startsWith('recoil')) { const c = await caches.open(n); if (await c.match('/')) await c.put('/', r.clone()); for (const k of await c.keys()) if (new URL(k.url).pathname.startsWith('/recoil/')) await c.delete(k); } }
+  } catch (e) { console.warn('offline', e.message); }
+}
+}
+</script>
+</body>
+</html>
