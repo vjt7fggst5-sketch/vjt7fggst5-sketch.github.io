@@ -34,6 +34,12 @@
 
 </style>
 <style>
+/* the letters on the playing cards: their own, older hand. The interface may change its letters, the cards do not */
+@font-face{font-family:TiltCards;font-display:block;src:url(data:font/ttf;base64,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) format("truetype");unicode-range:U+0030-0039;font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:TiltCards;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAMAABAAAAAABqAAAAKkAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgQocKgZgP1NUQVQqAEQRCAqCIIIHATYCJAMOCwwABCAFhAwHIAwHG2EFAB6DbevxmD/NaZ00ppMG0W0+OPHw337/22fuPLvvgyfV5B4iST3hiSaWSCxKUs3mSa1Smam5TSwt0/i4DdEkatHmVjqlEeE6mZBJCb//W3+zooDbtZdw2MyZoTRqt93qb2QfeSX5/3NNvQrR+3hFOLAJRodleAXQCQ10z0enA0qQFJgNbLpNCslHYZhZFh5PHy3QA0hCyEKgNkYRsnyQF6B3X8YatAylCMQuvq9BIRCypC20JRNgmKoBlQEAKJ8pf3OixkMl8LcrpNsYjsPQiVMAyGlWuq1Bup2uOG2H450Y/4GIHuA/yQ+KD7TEujr7/yfVufBAAuJluo0RUCG0BQaCMQRyUKxGC5KAyOk2SKgwECowEGYySFtbwhJT61IUm/xtuV+ul5cAEKIUfUAD1GhiM8guEMjVO5T6tvuOGZhXoN1AVDXVUXNZTLZeafZXqp7otZqxohGJ1N5AXo13+TpiaYMdr7r7zlzr2tqt6gfvhYR3PpG+9ufnZ/kXCmUkeNR0em/PX+ScmMz6UsK3dOLtIpFhJffFMmnJVxZf+NxZpWwsKy4XJnG9um3r3SWQwzafox9AIDgUa8PSnf+PQquf8CnppID4cU4m1MsUGZYOQ5CmRLayhtLbCEZdAwzcabW5Oa2C6jgOo2HMGVPgWMceqMgdXGYOYZA3JL09gcpCP8gmxSBoGBTLhaYJsVYU9MTRR8jaccYyJkvMIRNJPEBRXlEBsCPhASuyCE8jE8SArQuDC1hxmBS8Gw/Q5vNITE6MPobE47G4KnJyRDL/su8q68aky+HJBDxPJJeVzuzK3kjPBk/k01w4CrLyWK1aWLJ2X/UEx9iQaTO/e1J05YD33n0ykwHkXky+4hFfg6/qMGnuUKBcMRX0Xo//kfP5AQAA) format("woff2");font-weight:100 900;unicode-range:U+41,U+4A,U+4B,U+51}
+
+</style>
+<style>
 /* VOICE: a back room under a nightclub. Grimy, quiet, a little dangerous. Every action is slow and heavy and makes a sound.
    IDEA: each game is a worn physical object under one hanging lamp: stained felt, yellowed cards, chipped clay, a dying slot cabinet.
    PICTURE: the table or machine fills the stage in a pool of tungsten light; the rest falls off into black. Grain, scanlines, flicker over everything.
@@ -46,6 +52,7 @@
   --red:#b3261e;--red2:#e0473c;--sick:#a7b86e;--line:rgba(217,210,189,.12);--panel:rgba(14,13,11,.86);
   --gold:var(--amber);--ivory:var(--bone);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cdirt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .04 0 0 0 .75 -.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");   /* the wear of the cards, as it always was */
   --dirt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .04 0 0 0 .75 -.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
   --cw:104px;--ch:146px;
   --hf:Tilt,ui-monospace,monospace;--led:VT323,monospace;
@@ -85,14 +92,14 @@ body.shake .app{animation:quake .35s}
 .card.down .ci{transform:rotateY(180deg)}
 .cf,.cb{position:absolute;inset:0;border-radius:calc(var(--cw)*.07);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 2px 3px rgba(0,0,0,.6),0 10px 18px rgba(0,0,0,.45)}
 .cf svg{display:block;width:100%;height:100%}
-.cf::after{content:"";position:absolute;inset:0;background:var(--dirt);opacity:.55;mix-blend-mode:multiply;pointer-events:none}
+.cf::after{content:"";position:absolute;inset:0;background:var(--cdirt);opacity:.55;mix-blend-mode:multiply;pointer-events:none}
 .cb{transform:rotateY(180deg);background:
   radial-gradient(circle at 50% 50%,rgba(224,162,74,.35) 0 8%,transparent 9%),
   repeating-linear-gradient(45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 9px),
   repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 9px),
   linear-gradient(160deg,#6e1b16,#3b0c09);
   border:calc(var(--cw)*.06) solid #cfc6ad;box-shadow:inset 0 0 0 2px #5a1410,inset 0 0 18px rgba(0,0,0,.6),0 2px 3px rgba(0,0,0,.6),0 10px 18px rgba(0,0,0,.45)}
-.cb::after{content:"";position:absolute;inset:0;background:var(--dirt);opacity:.7;mix-blend-mode:multiply}
+.cb::after{content:"";position:absolute;inset:0;background:var(--cdirt);opacity:.7;mix-blend-mode:multiply}
 .card.play{cursor:pointer}
 .card.play:hover .ci{transform:translateY(-22px)}
 .card.pick .ci{transform:translateY(-30px)}
@@ -1489,7 +1496,14 @@ html:not(.ph) .room.mpc-room:not(.mpb,.pkr)~.mp-says{top:64px}
 .gt{--dh:226px;--cap:62px;position:relative;display:block;height:var(--dh);overflow:hidden;color:var(--bone);text-decoration:none;background:#120c08}
 .gt[hidden]{display:none}
 .gt canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
-.gt::after{content:"";position:absolute;inset:0;box-shadow:var(--line);pointer-events:none}
+.gt::after{content:"";position:absolute;inset:0;z-index:3;box-shadow:var(--line);pointer-events:none}
+.gt>span{z-index:2}
+.gt .art{position:absolute;left:0;top:0;width:318px;height:180px;overflow:hidden;background:radial-gradient(60% 80% at 50% 0,rgba(255,190,110,.2),transparent 70%),#080706}
+.gt .art canvas{position:absolute;top:6px;image-rendering:pixelated}.gt .art .card{--cw:64px;--ch:90px;transition:none;z-index:2}
+.gt .art:not(.a-baccarat)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(#1d3a29,#0f2318);border-top:4px solid #3a2616;z-index:1}
+.gt .hand{position:absolute;left:0;top:0;width:318px;height:180px;z-index:2}
+.gt .a-baccarat{background:radial-gradient(90% 90% at 50% 20%,#2f6244,#12281b)}
+.gt .art s{position:absolute;top:124px;width:106px;text-align:center;text-decoration:none;font:400 50px/1 var(--led);color:#ffe3a8}.gt .art s:first-child{left:28px}.gt .art s+s{left:186px;color:rgba(226,206,160,.55)}
 .gt>span{position:absolute;left:0;right:0;bottom:0;height:var(--cap);padding:0 16px 3px;display:grid;align-content:center;gap:7px;background:#15100b;box-shadow:0 -2px 0 var(--edge)}
 .gt b{font:600 23px/1 var(--hf);white-space:nowrap}.gt small{font:500 16px/1.1 var(--hf);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gt:hover::after,.gt:focus-visible::after{box-shadow:inset 0 0 0 2px var(--gold2)}.gt:hover canvas{filter:brightness(1.2)}.gt:focus-visible{outline:0}
@@ -2012,7 +2026,7 @@ const Phone = (() => {
   /* ---------- new versions ----------
      A phone keeps an app from the home screen in memory and shows the old page again. So each time the game comes back
      into view it asks which version is the newest, and changes over as soon as you are in the lobby with nothing at stake. */
-  const VER = 'f23263c7'; let found = null, busy = false;
+  const VER = 'ca5c76ca'; let found = null, busy = false;
   const idle = () => App.view === 'lobby' && !App.pending() && !document.querySelector('.gate') && document.getElementById('modal').hidden && !document.hidden;
   async function newest() { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const v = (await r.text()).trim(); if (!/^[0-9a-f]{8}$/.test(v)) throw 0; return v; }
   async function change(v) {
@@ -3044,12 +3058,12 @@ const Cards = (() => {
     if (LAY[r]) mid = LAY[r].map(([x, y]) => `<use ${u} x="${x - 24}" y="${y - 24}" width="48" height="48"${y > 175 ? ` transform="rotate(180 ${x} ${y})"` : ''}/>`).join('');
     else if (r === 'A') mid = `<use ${u} x="65" y="115" width="120" height="120"/>` + (s === 'S' ? '<circle cx="125" cy="175" r="80" fill="none" stroke="#1d1b18" stroke-width="3" stroke-dasharray="2 6"/>' : '');
     else {
-      const half = `<text x="125" y="160" text-anchor="middle" font-family="Tilt" font-weight="700" font-size="92">${r}</text><g transform="translate(125 76)">${EMB[r]}</g><use ${u} x="150" y="100" width="34" height="34"/><use ${u} x="66" y="100" width="34" height="34"/>`;
+      const half = `<text x="125" y="160" text-anchor="middle" font-family="TiltCards" font-weight="700" font-size="92">${r}</text><g transform="translate(125 76)">${EMB[r]}</g><use ${u} x="150" y="100" width="34" height="34"/><use ${u} x="66" y="100" width="34" height="34"/>`;
       mid = `<rect x="44" y="42" width="162" height="266" rx="6" fill="#cfc4a5" stroke="${col}" stroke-width="3"/>` +
         `<rect x="52" y="50" width="146" height="250" rx="3" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 3"/>` +
         `<g>${half}</g><g transform="rotate(180 125 175)">${half}</g><path d="M52 175H198" stroke="${col}" stroke-width="2"/>`;
     }
-    const corner = `<text x="27" y="54" text-anchor="middle" font-family="Tilt" font-weight="700" font-size="${r === '10' ? 36 : 44}">${r}</text><use ${u} x="12" y="62" width="30" height="30"/>`;
+    const corner = `<text x="27" y="54" text-anchor="middle" font-family="TiltCards" font-weight="700" font-size="${r === '10' ? 33 : 44}">${r}</text><use ${u} x="12" y="62" width="30" height="30"/>`;
     return `<svg viewBox="0 0 250 350" fill="${col}"><rect width="250" height="350" rx="16" fill="${PAPER}"/><rect x="4" y="4" width="242" height="342" rx="13" fill="none" stroke="#b8ad90" stroke-width="2"/>` +
       corner + `<g transform="rotate(180 125 175)">${corner}</g>` + mid + `</svg>`;
   }
@@ -9030,7 +9044,7 @@ const DurakAI = (() => {
   const CW = 92, CH = 129;
   const G = () => {
     const W = room.clientWidth, cx = W / 2;
-    if (Phone.on) { const me = room.clientHeight - 129 - 44, tall = me > 590, up = Math.min(34, Math.max(0, 531 - me)); return { W, cx, tall, deck: { x: 14, y: tall ? 446 : 376 }, disc: { x: tall ? W - 122 : W - 44, y: tall ? 398 : 300 }, ai: 236 - up, tab: 366 - up, me }; }
+    if (Phone.on) { const me = room.clientHeight - 129 - 44, tall = me > 590, up = Math.min(34, Math.max(0, 531 - me)); return { W, cx, tall, deck: { x: 24, y: tall ? 446 : 376 }, disc: { x: tall ? W - 122 : W - 44, y: tall ? 398 : 300 }, ai: 236 - up, tab: 366 - up, me }; }
     return { W, cx, deck: { x: cx - 470, y: 300 }, disc: { x: cx + 380, y: 300 }, ai: 232, tab: 384, me: 556 };
   };
   const isT = c => c.s === trump.s;
@@ -9043,7 +9057,7 @@ const DurakAI = (() => {
   }
   function layout(ms = 420) {
     const g = G(), tr = ms ? `transform ${ms}ms cubic-bezier(.3,.7,.25,1)` : 'none';
-    deck.forEach((c, i) => { c.el.style.transition = tr; c.el.classList.toggle('mid', i > 1); if (i === 0) { if (Phone.on) Cards.place(c, g.deck.x, g.deck.y + (g.tall ? -48 : 46), 0, 3); else Cards.place(c, g.deck.x + 44, g.deck.y + 18, 90, 3); } else Cards.place(c, g.deck.x - i * .35, g.deck.y - i * .45, 0, 4 + i); });
+    deck.forEach((c, i) => { c.el.style.transition = tr; c.el.classList.toggle('mid', i > 1); if (i === 0) { if (Phone.on) Cards.place(c, g.deck.x, g.deck.y + (g.tall ? -48 : 46), 0, 3); else Cards.place(c, g.deck.x + 44, g.deck.y + 18, 90, 3); } else { const t = Phone.on ? .6 : 1; Cards.place(c, g.deck.x - i * .35 * t, g.deck.y - i * .45 * t, 0, 4 + i); } });
     const n = ai.length, sp = Math.min(30, (Phone.on ? 230 : 380) / Math.max(1, n));
     ai.forEach((c, i) => { c.el.classList.remove('mid'); c.el.style.transition = tr; Cards.place(c, g.cx - ((n - 1) * sp) / 2 + i * sp - CW / 2, g.ai - Math.abs(i - (n - 1) / 2) * 1.5, (i - (n - 1) / 2) * 2, 20 + i); });
     table.forEach((p, i) => {
@@ -11275,7 +11289,12 @@ const Scene = (() => {
     ['Cards', ['poker', 'Poker', 'All three of them at one table'], ['blackjack', 'Blackjack', 'Five hands against the dealer'], ['baccarat', 'Baccarat', 'Two hands. Say which one wins'], ['durak', 'Durak', 'The last one holding cards is the fool']],
     ['Tables', ['rr', 'Russian Roulette', 'One shotgun, two chairs'], ['roulette', 'Roulette', 'A number, a colour, anything between'], ['craps', 'Craps', 'Make your point before a seven'], ['rats', 'Rat Race', 'Six rats. One of them is yours']],
     ['The rest of the house', ['slots', 'Lucky 7', 'Three reels, five lines and a lever'], ['crash', 'Crash', 'Get out before the line dies'], ['mp', 'Multiplayer', 'Open a room and play with friends'], ['cashier', 'Cashier', 'Gene lends when you are broke']]];
-  const door = ([v, name, text]) => `<a class="gt gt-${v}" href="#${v}"><canvas data-door="${v}"></canvas><span><b>${name}</b><small>${text}</small></span></a>`;
+  const HANDS = {   // real cards, the ones he deals, over the men who hold them
+    poker: [[['sack', 0], ['pale', 1], ['tv', 2]], [['A', 'S', 68, 92, -5], ['K', 'S', 108, 87, -2], ['Q', 'H', 148, 86, 1], ['7', 'D', 188, 88, 3], ['2', 'C', 228, 93, 6]]],
+    blackjack: [[['pale', 0]], [['A', 'S', 182, 74, -8], ['K', 'H', 228, 72, 7]]],
+    durak: [[['sack', 0]], [['6', 'H', 136, 84, -15], ['9', 'C', 168, 75, -5], ['Q', 'D', 200, 74, 5], ['A', 'S', 232, 81, 15]]],
+    baccarat: [[], [['4', 'D', 28, 24, -4], ['5', 'S', 70, 22, 3], ['K', 'C', 186, 22, -3], ['6', 'H', 228, 24, 4]]] };
+  const door = ([v, name, text]) => `<a class="gt gt-${v}" href="#${v}">${HANDS[v] ? `<div class="art a-${v}" data-art="${v}"><div class="hand">${v === 'baccarat' ? '<s>9</s><s>6</s>' : ''}</div></div>` : `<canvas data-door="${v}"></canvas>`}<span><b>${name}</b><small>${text}</small></span></a>`;
   V.innerHTML = `
     <header class="vh" data-title="Lobby"></header>
     <div class="lb">
@@ -11289,9 +11308,20 @@ const Scene = (() => {
   /* the men at the top: Wendell and Static on a phone, all three where there is room */
   { const L = Phone.on ? [['pale', 0], ['tv', 73]] : [['sack', 0], ['pale', 90], ['tv', 184]], k = Phone.on ? pxs(1) : 2, c = $('#lb-men'), x = c.getContext('2d'), h = 106; c.width = L[L.length - 1][1] + 80; c.height = h; c.style.width = c.width * k + 'px'; c.style.height = h * k + 'px';
     Promise.all(L.map(([n]) => SpriteKit.ready(SpriteKit.img(SPRITES[n].bust)))).then(() => { x.imageSmoothingEnabled = false; L.forEach(([n, at]) => x.drawImage(SpriteKit.img(SPRITES[n].bust), SPRITES[n].frames.idle * 80, 0, 80, h, at, 0, 80, h)); x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.6, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.8)'); x.fillStyle = g; x.fillRect(0, 0, c.width, h); }); }
+  function bust(kind, frame) {
+    const S = SPRITES[kind], c = document.createElement('canvas'), im = SpriteKit.img(S.bust); c.width = S.fw; c.height = S.fh; c.className = 'pix';
+    SpriteKit.ready(im).then(() => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, S.frames[frame] * S.fw, 0, S.fw, S.fh, 0, 0, S.fw, S.fh); x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, 0, 0, S.fh); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.55, 'rgba(0,0,0,.1)'); g.addColorStop(1, 'rgba(0,0,0,.85)'); x.fillStyle = g; x.fillRect(0, 0, S.fw, S.fh); });
+    return c;
+  }
+  $$('[data-art]', V).forEach(h => { const [men, cards] = HANDS[h.dataset.art];
+    men.forEach(([k]) => h.prepend(bust(k, k === 'sack' ? 'sway' : 'idle')));
+    cards.forEach(([r, s, x, y, rot]) => { const e = Cards.make({ r, s }, true); e.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; $('.hand', h).appendChild(e); }); });
+  // the pictures are laid out 318 wide and shrunk to the door; the men keep whole pixels of the screen
+  function arts() { $$('[data-art]', V).forEach(h => { const a = h.parentElement, q = getComputedStyle(a), z = a.clientWidth / 318, H = (parseFloat(q.getPropertyValue('--dh')) - parseFloat(q.getPropertyValue('--cap'))) / z, v = h.dataset.art, k = pxs((v === 'poker' ? 1.12 : 1.5) * z) / z, m = $$('canvas', h); h.style.zoom = z; h.style.height = H + 'px'; $('.hand', h).style.top = (v === 'baccarat' ? (H - 142) / 2 - 22 : v === 'poker' ? (H - 180) * .25 : H - 180) + 'px';
+    m.forEach((c, i) => { const w = 80 * k; c.style.width = w + 'px'; c.style.height = SPRITES.pale.fh * k + 'px'; c.style.left = (v === 'poker' ? 159 + (1 - i) * 94 - w / 2 : 22) + 'px'; }); }); }
   /* the pictures on the doors: drawn once the page has its width */
   let doorsW = 0;
-  function doors() { const g = $('.gts', V); if (!g || !g.clientWidth || g.clientWidth === doorsW) return; doorsW = g.clientWidth; $$('canvas[data-door]', V).forEach(c => { const a = c.parentElement; if (a.hidden) return; const W = a.clientWidth, q = getComputedStyle(a), H = (parseFloat(q.getPropertyValue('--dh')) || 150) - (parseFloat(q.getPropertyValue('--cap')) || 42), w = Math.ceil(W / PX), h = Math.ceil(H / PX); c.style.width = w * PX + 'px'; c.style.height = h * PX + 'px'; Scene.door(c, c.dataset.door, w, h); }); }
+  function doors() { const g = $('.gts', V); if (!g || !g.clientWidth || g.clientWidth === doorsW) return; doorsW = g.clientWidth; arts(); $$('canvas[data-door]', V).forEach(c => { const a = c.parentElement; if (a.hidden) return; const W = a.clientWidth, q = getComputedStyle(a), H = (parseFloat(q.getPropertyValue('--dh')) || 150) - (parseFloat(q.getPropertyValue('--cap')) || 42), w = Math.ceil(W / PX), h = Math.ceil(H / PX); c.style.width = w * PX + 'px'; c.style.height = h * PX + 'px'; Scene.door(c, c.dataset.door, w, h); }); }
   /* the envelope */
   const ENV = `<svg viewBox="0 0 28 18" shape-rendering="crispEdges"><path fill="#6b5a3a" d="M0 0h28v18H0z"/><path fill="#d8c79c" d="M1 1h26v16H1z"/><path fill="#c2ae80" d="M1 1h26v2h-2v2h-3v2h-3v2h-3v1h-4V9H9V7H6V5H3V3H1z"/><path fill="#8f7a50" d="M1 3h2v2h3v2h3v2h3v1h4V9h3V7h3V5h3V3h2v1h-2v2h-3v2h-3v2h-3v1h-4v-1H9V8H6V6H3V4H1z"/><path fill="#a02a20" d="M12 8h4v4h-4z"/><path fill="#d0463a" d="M12 8h3v1h-3z"/></svg>`;
   function envelope() { const h = $('#lb-env'); if (!Envelope.ready()) { if (!h.dataset.open) h.innerHTML = ''; return; } const i = Envelope.step();
